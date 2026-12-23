@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum NewsCategory {
+  AI_MODELS
+  DEV_TOOLS
+  MARKETING_SEO
+  HYD_AP_INDIA
+}
+
+enum RoleType {
+  FULL_TIME
+  FREELANCE
+  CONTRACT
+  PART_TIME
+}
+
+enum CompanySize {
+  SMALL_STARTUP
+  MID_SIZE
+  ENTERPRISE
+}
+
+enum OpportunityStatus {
+  NEW
+  SAVED
+  APPLIED
+  INTERVIEWING
+  ARCHIVED
+}
+
+enum ResourceType {
+  VIDEO
+  REPO
+  DOCS
+  ARTICLE
+  PROJECT
+}
+
+enum LearningStatus {
+  TO_LEARN
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum RunStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+model NewsItem {
+  id             String       @id @default(cuid())
+  title          String
+  plainTitle     String
+  source         String
+  url            String       @unique
+  category       NewsCategory
+  excerpt        String       @default("")
+  summaryBullets String[]
+  actionableTip  String
+  toolTags       String[]
+  aiProcessed    Boolean      @default(false)
+  isRead         Boolean      @default(false)
+  isBookmarked   Boolean      @default(false)
+  publishedAt    DateTime
+  createdAt      DateTime     @default(now())
+
+  @@index([publishedAt])
+  @@index([category, publishedAt])
+}
+
+model Opportunity {
+  id             String            @id @default(cuid())
+  title          String
+  company        String
+  source         String
+  roleType       RoleType          @default(FULL_TIME)
+  location       String
+  salaryOrRate   String?
+  url            String?           @unique
+  description    String            @default("")
+  matchScore     Int
+  matchReason    String
+  skillsMatched  String[]
+  companySizeTag CompanySize?
+  contactInfo    String?
+  aiProcessed    Boolean           @default(false)
+  status         OpportunityStatus @default(NEW)
+  postedAt       DateTime
+  createdAt      DateTime          @default(now())
+
+  @@index([status, matchScore])
+}
+
+model LearningItem {
+  id               String         @id @default(cuid())
+  title            String
+  url              String?
+  track            String
+  resourceType     ResourceType   @default(ARTICLE)
+  tags             String[]
+  status           LearningStatus @default(TO_LEARN)
+  notes            String         @default("")
+  estimatedMinutes Int            @default(45)
+  sortOrder        Int            @default(1000)
+  // IST calendar day (YYYY-MM-DD) this item was pinned as the daily focus.
+  focusDay         String?
+  newsItemId       String?        @unique
+  completedAt      DateTime?
+  createdAt        DateTime       @default(now())
+  sessions         StudySession[]
+
+  @@index([track, sortOrder])
+}
+
+model StudySession {
+  id             String        @id @default(cuid())
+  // IST calendar day (YYYY-MM-DD)
+  day            String
+  minutes        Int
+  learningItemId String?
+  learningItem   LearningItem? @relation(fields: [learningItemId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+
+  @@index([day])
+}
+
+model BriefingNote {
+  id               String   @id @default(cuid())
+  title            String
+  rawContent       String
+  formattedSummary String[]
+  tags             String[]
+  source           String
+  createdAt        DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model CronRunLog {
+  id           String    @id @default(cuid())
+  jobType      String
+  itemsFetched Int       @default(0)
+  itemsSaved   Int       @default(0)
+  status       RunStatus
+  errorMessage String?
+  ranAt        DateTime  @default(now())
+
+  @@index([jobType, ranAt])
+}
+
+// Failed logins per client IP, so a short PIN cannot be brute-forced.
+model LoginThrottle {
+  ip       String   @id
+  failures Int      @default(0)
+  resetAt  DateTime
+}

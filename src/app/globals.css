@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --page: #f3f5f1;
+  --surface: #ffffff;
+  --sunken: #e9ede7;
+  --ink: #15201a;
+  --muted: #526058;
+  --line: #d9dfd7;
+  --accent: #0b6b4f;
+  --on-accent: #ffffff;
+  --violet: #6236b8;
+  --blue: #1a5aa8;
+  --amber: #8a5200;
+  --green: #0b6b4f;
+  --red: #b3261e;
+}
+.dark {
+  color-scheme: dark;
+  --page: #0e1311;
+  --surface: #171e1b;
+  --sunken: #212a26;
+  --ink: #e9efeb;
+  --muted: #a2b0a8;
+  --line: #2c3732;
+  --accent: #63d3a8;
+  --on-accent: #06251a;
+  --violet: #c0a5fa;
+  --blue: #8fc0fa;
+  --amber: #f2bd6b;
+  --green: #63d3a8;
+  --red: #ff9c93;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-violet: var(--violet);
+  --color-blue: var(--blue);
+  --color-amber: var(--amber);
+  --color-green: var(--green);
+  --color-red: var(--red);
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+}
+
+@layer base {
+  body { background: var(--page); color: var(--ink); }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-surface; }
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-sm font-medium whitespace-nowrap transition-colors hover:bg-sunken disabled:opacity-60; }
+  .btn-primary { @apply border-accent bg-accent text-on-accent hover:bg-accent hover:opacity-90; }
+  .btn-icon { @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-sunken hover:text-ink disabled:opacity-60; }
+  .field { @apply min-h-10 w-full rounded-lg border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-muted sm:text-sm; }
+  .chip { @apply inline-flex items-center rounded-md bg-sunken px-2 py-0.5 text-xs font-medium; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
