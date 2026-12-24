@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { privateRoute, readJson } from "@/lib/api";
-import { saveNote } from "@/lib/capture";
+import { privateRoute, readJson } from "@/modules/shared/api";
+import { saveNote } from "@/modules/news/capture";
 
 export const maxDuration = 120;
 

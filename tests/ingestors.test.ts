@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { basicJobScore, boostForSize, detectCompanySize, extractContact, guessClipKind } from "@/lib/ingestors/heuristics";
-import { parseHnPost, shortlistJobs, type RawJob } from "@/lib/ingestors/jobsIngestor";
-import { selectStories, type RawStory } from "@/lib/ingestors/newsIngestor";
-import { inBatches } from "@/lib/ingestors/run";
+import { guessClipKind } from "@/modules/news/clips";
+import { basicJobScore, boostForSize, detectCompanySize, extractContact } from "@/modules/opportunities/heuristics";
+import { parseHnPost, shortlistJobs, type RawJob } from "@/modules/opportunities/ingestor";
+import { selectStories, type RawStory } from "@/modules/news/ingestor";
+import { inBatches } from "@/modules/shared/run";
 
 const story = (title: string, source: string, extra: Partial<RawStory> = {}): RawStory => ({
   title, source, url: `https://x.com/${encodeURIComponent(title)}`, category: "AI_MODELS", excerpt: "", publishedAt: new Date(), ...extra,
 });
 
 test("selectStories removes repeats, prefers full text and balances sources", () => {
-  const quota = { AI_MODELS: 3, DEV_TOOLS: 0, MARKETING_SEO: 0, HYD_AP_INDIA: 0 };
+  const quota = { AI_MODELS: 3, DEV_TOOLS: 0, CYBERSECURITY: 0, MARKETING_SEO: 0, INDIA_TECH: 0, HYD_AP_INDIA: 0 };
   const picked = selectStories(
     [
       story("Acme ships tiny vision model", "Aggregator"),

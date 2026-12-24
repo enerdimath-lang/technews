@@ -1,6 +1,6 @@
-import { ApiError, route } from "@/lib/api";
-import { bearerMatches } from "@/lib/session";
-import { runDailySync } from "@/lib/sync";
+import { ApiError, route } from "@/modules/shared/api";
+import { bearerMatches } from "@/modules/shared/session";
+import { runDailySync } from "@/modules/shared/sync";
 
 export const maxDuration = 300;
 

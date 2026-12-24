@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { privateRoute, readJson, type IdContext } from "@/lib/api";
-import { SAVED_TRACK } from "@/lib/constants";
-import { db } from "@/lib/db";
-import { guessResourceType } from "@/lib/ingestors/heuristics";
+import { privateRoute, readJson, type IdContext } from "@/modules/shared/api";
+import { SAVED_TRACK } from "@/modules/shared/constants";
+import { db } from "@/modules/shared/db";
+import { guessResourceType } from "@/modules/news/clips";
 
 const patch = z.object({ isRead: z.boolean().optional(), isBookmarked: z.boolean().optional() });
 

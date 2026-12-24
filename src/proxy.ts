@@ -1,14 +1,32 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isValidSessionToken, SESSION_COOKIE } from "@/lib/session";
+import { isCrossSiteWrite, requestIdFrom } from "@/modules/shared/requestGuard";
+import { isValidSessionToken, SESSION_COOKIE } from "@/modules/shared/session";
 
-/** These check their own credentials: a password, CRON_SECRET, INGEST_TOKEN or TELEGRAM_BOT_SECRET. */
-const PUBLIC_PATHS = ["/login", "/api/auth/login", "/api/cron/daily-sync", "/api/ingest/note", "/api/webhooks/telegram"];
+/** These check their own secret (CRON_SECRET, INGEST_TOKEN or TELEGRAM_BOT_SECRET) and are called by machines, not browsers. */
+const TOKEN_PATHS = ["/api/cron/daily-sync", "/api/cron/morning-brief", "/api/ingest/note", "/api/webhooks/telegram"];
+/** Open to everyone: the sign-in form and the two health checks, which reveal nothing. */
+const OPEN_PATHS = ["/login", "/api/auth/login", "/api/health", "/api/readyz"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (PUBLIC_PATHS.includes(pathname) || isValidSessionToken(request.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
-  if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
-  return NextResponse.redirect(new URL("/login", request.url));
+  const requestId = requestIdFrom(request.headers);
+  const tagged = (response: NextResponse) => {
+    response.headers.set("x-request-id", requestId);
+    return response;
+  };
+  const isApi = pathname.startsWith("/api/");
+
+  if (!TOKEN_PATHS.includes(pathname) && isCrossSiteWrite(request.method, request.headers)) {
+    return tagged(NextResponse.json({ error: "This request came from another website and was blocked." }, { status: 403 }));
+  }
+  if (TOKEN_PATHS.includes(pathname) || OPEN_PATHS.includes(pathname) || isValidSessionToken(request.cookies.get(SESSION_COOKIE)?.value)) {
+    // Routes read the id from the request, so one id links the response header to the log lines.
+    const headers = new Headers(request.headers);
+    headers.set("x-request-id", requestId);
+    return tagged(NextResponse.next({ request: { headers } }));
+  }
+  if (isApi) return tagged(NextResponse.json({ error: "Please sign in again." }, { status: 401 }));
+  return tagged(NextResponse.redirect(new URL("/login", request.url)));
 }
 
 export const config = { matcher: ["/((?!_next/static|_next/image|icon.svg).*)"] };

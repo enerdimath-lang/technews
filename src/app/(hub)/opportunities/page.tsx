@@ -1,19 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilterPills, FilterSelect, SearchBox } from "@/components/Filters";
-import { OpportunityCard } from "@/components/OpportunityCard";
-import { RefreshButton } from "@/components/RefreshButton";
-import { EmptyState } from "@/components/ui";
+import { FilterPills, FilterSelect, SearchBox } from "@/modules/shared/components/Filters";
+import { RefreshButton } from "@/modules/shared/components/RefreshButton";
+import { EmptyState } from "@/modules/shared/components/ui";
 import type { Prisma } from "@/generated/prisma/client";
-import { requirePageSession } from "@/lib/api";
-import { COMPANY_SIZES, COMPANY_SIZE_KEYS, OPPORTUNITY_STATUSES, OPPORTUNITY_STATUS_KEYS, ROLE_TYPES, ROLE_TYPE_KEYS } from "@/lib/constants";
-import { db } from "@/lib/db";
-import { showParam, textParam } from "@/lib/params";
+import { requirePageSession } from "@/modules/shared/api";
+import { COMPANY_SIZES, COMPANY_SIZE_KEYS, OPPORTUNITY_STATUSES, OPPORTUNITY_STATUS_KEYS, ROLE_TYPES, ROLE_TYPE_KEYS } from "@/modules/shared/constants";
+import { db } from "@/modules/shared/db";
+import { showParam, textParam } from "@/modules/shared/params";
+import { WeeklyScoreboard } from "@/modules/growth/components/WeeklyScoreboard";
+import { weeklyScore } from "@/modules/growth/scoreboard";
+import { AddLead } from "@/modules/opportunities/components/AddLead";
+import { OpportunityCard } from "@/modules/opportunities/components/OpportunityCard";
+import { followUpCutoff, isFollowUpDue } from "@/modules/opportunities/followup";
 
 export const metadata: Metadata = { title: "Opportunities" };
+export const maxDuration = 60;
 const PAGE = 20;
 
 const PLACES: Record<string, string[]> = { remote: ["remote", "anywhere"], india: ["india", "hyderabad", "bangalore", "bengaluru"], hyderabad: ["hyderabad"], global: ["global", "worldwide", "anywhere"] };
+
+/** One-tap searches for the five kinds of work you want. Each is matched against the title, company and description. */
+const FOCUS = [
+  { value: "", label: "All focus areas" },
+  { value: "forward deployed", label: "FDE" },
+  { value: "automation", label: "AI Automation" },
+  { value: "typescript", label: "Node / TypeScript" },
+  { value: "email", label: "Email Infrastructure" },
+  { value: "seo", label: "SEO Automation" },
+];
 
 type Search = Promise<Record<"q" | "status" | "type" | "size" | "place" | "show", string | string[] | undefined>>;
 
@@ -21,6 +36,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   await requirePageSession();
   const params = await searchParams;
   const q = textParam(params.q);
+  const dueOnly = params.status === "due";
   const status = OPPORTUNITY_STATUS_KEYS.find((s) => s === params.status);
   const show = showParam(params.show, PAGE, 400);
   const contains = (text: string) => ({ contains: text, mode: "insensitive" as const });
@@ -28,8 +44,9 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const places = place && Object.hasOwn(PLACES, place) ? PLACES[place] : undefined;
   const type = ROLE_TYPE_KEYS.find((r) => r === params.type);
   const size = COMPANY_SIZE_KEYS.find((c) => c === params.size);
+  const dueWhere: Prisma.OpportunityWhereInput = { status: "APPLIED", appliedAt: { lte: followUpCutoff() } };
   const where: Prisma.OpportunityWhereInput = {
-    status: status ?? { not: "ARCHIVED" },
+    ...(dueOnly ? dueWhere : { status: status ?? { not: "ARCHIVED" } }),
     roleType: type,
     companySizeTag: size,
     AND: [
@@ -37,38 +54,61 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       q ? { OR: [{ title: contains(q) }, { company: contains(q) }, { description: contains(q) }] } : {},
     ],
   };
-  const [jobs, total, counts] = await Promise.all([
-    db().opportunity.findMany({ where, omit: { description: true }, orderBy: [{ matchScore: "desc" }, { postedAt: "desc" }, { id: "asc" }], take: show }),
+  const filtered = Boolean(q || params.status || type || size || places);
+  const [jobs, total, counts, dueJobs, score] = await Promise.all([
+    db().opportunity.findMany({ where, omit: { description: true }, orderBy: dueOnly ? [{ appliedAt: "asc" }] : [{ matchScore: "desc" }, { postedAt: "desc" }, { id: "asc" }], take: show }),
     db().opportunity.count({ where }),
     db().opportunity.groupBy({ by: ["status"], _count: true }),
+    db().opportunity.findMany({ where: dueWhere, omit: { description: true }, orderBy: { appliedAt: "asc" }, take: 50 }),
+    weeklyScore(),
   ]);
   const count = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
   const more = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => typeof e[1] === "string"));
   more.set("show", String(show + PAGE));
+  // On the unfiltered view the due ones sit in their own section at the top, so they are not repeated below.
+  const pinned = filtered ? [] : dueJobs;
+  const rest = filtered ? jobs : jobs.filter((job) => !isFollowUpDue(job));
 
   return (
     <>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Opportunities</h1>
-          <p className="mt-1 text-muted">Best matches first. Small startups get a boost.</p>
+          <h1 className="text-3xl font-bold tracking-tight">Opportunity hub</h1>
+          <p className="mt-1 text-muted">Jobs, contracts and freelance leads, scored 0 to 100 against your stack. Best fit first.</p>
         </div>
-        <RefreshButton />
+        <div className="flex flex-wrap items-start gap-2"><AddLead /><RefreshButton /></div>
       </div>
+
+      <WeeklyScoreboard score={score} />
+
       <div className="mb-5 grid gap-3">
-        <FilterPills name="status" label="Status" options={[{ value: "", label: "Active" }, ...OPPORTUNITY_STATUS_KEYS.map((s) => ({ value: s, label: `${OPPORTUNITY_STATUSES[s]} (${count(s)})` }))]} />
+        <FilterPills name="status" label="Status" options={[
+          { value: "", label: "Active" },
+          ...(dueJobs.length ? [{ value: "due", label: `Follow up today (${dueJobs.length})` }] : []),
+          ...OPPORTUNITY_STATUS_KEYS.map((s) => ({ value: s, label: `${OPPORTUNITY_STATUSES[s]} (${count(s)})` })),
+        ]} />
+        <FilterPills name="q" label="Focus area" options={FOCUS} />
         <div className="flex flex-wrap gap-2">
-          <SearchBox placeholder="Search roles, companies, skills" />
+          <SearchBox placeholder="Filter by keyword: KumoMTA, n8n, Shopify…" />
           <FilterSelect name="type" label="Role type" options={[{ value: "", label: "Any type" }, ...ROLE_TYPE_KEYS.map((r) => ({ value: r, label: ROLE_TYPES[r] }))]} />
           <FilterSelect name="place" label="Location" options={[{ value: "", label: "Any location" }, { value: "remote", label: "Remote" }, { value: "hyderabad", label: "Hyderabad" }, { value: "india", label: "India" }, { value: "global", label: "Global" }]} />
           <FilterSelect name="size" label="Company size" options={[{ value: "", label: "Any size" }, ...COMPANY_SIZE_KEYS.map((c) => ({ value: c, label: COMPANY_SIZES[c] }))]} />
         </div>
       </div>
-      {jobs.length ? (
-        <div className="grid gap-4">{jobs.map((job) => <OpportunityCard key={job.id} job={job} />)}</div>
-      ) : (
-        <EmptyState title={q ? `Nothing matches "${q}"` : type ? `No ${ROLE_TYPES[type].toLowerCase()} roles match these filters` : "Nothing here yet"} clearHref={q || status || type || size || places ? "/opportunities" : undefined}>
-          New roles arrive every morning. Press Refresh now to check the job boards sooner.
+
+      {pinned.length > 0 && (
+        <section aria-labelledby="due" className="mb-8">
+          <h2 id="due" className="mb-1 text-lg font-bold">Follow up today</h2>
+          <p className="mb-3 text-sm text-muted">Sent three or more days ago with no update. One short message is enough.</p>
+          <div className="grid gap-4">{pinned.map((job) => <OpportunityCard key={job.id} job={job} due />)}</div>
+        </section>
+      )}
+
+      {rest.length ? (
+        <div className="grid gap-4">{rest.map((job) => <OpportunityCard key={job.id} job={job} due={isFollowUpDue(job)} />)}</div>
+      ) : pinned.length === 0 && (
+        <EmptyState title={dueOnly ? "No follow-ups are due" : q ? `Nothing matches "${q}"` : type ? `No ${ROLE_TYPES[type].toLowerCase()} roles match these filters` : "Nothing here yet"} clearHref={filtered ? "/opportunities" : undefined}>
+          {dueOnly ? "Anything you mark Applied shows up here after three days." : "New roles arrive every morning. Press Refresh now to check the job boards sooner."}
         </EmptyState>
       )}
       {total > jobs.length && <div className="mt-6 text-center"><Link href={`/opportunities?${more}`} scroll={false} className="btn">Show more ({total - jobs.length} left)</Link></div>}

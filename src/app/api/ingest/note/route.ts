@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { ApiError, readJson, route } from "@/lib/api";
-import { saveNote } from "@/lib/capture";
-import { bearerMatches } from "@/lib/session";
+import { ApiError, readJson, route } from "@/modules/shared/api";
+import { saveNote } from "@/modules/news/capture";
+import { bearerMatches } from "@/modules/shared/session";
 
 export const maxDuration = 120;
 

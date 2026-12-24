@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { ApiError, privateRoute, readJson } from "@/lib/api";
-import { RESOURCE_TYPE_KEYS } from "@/lib/constants";
-import { db } from "@/lib/db";
-import { safeUrl } from "@/lib/text";
+import { ApiError, privateRoute, readJson } from "@/modules/shared/api";
+import { RESOURCE_TYPE_KEYS } from "@/modules/shared/constants";
+import { db } from "@/modules/shared/db";
+import { safeUrl } from "@/modules/shared/text";
 
 const input = z.object({
   title: z.string().trim().min(1, "Add a title.").max(200),

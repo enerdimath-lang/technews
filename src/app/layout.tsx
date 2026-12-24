@@ -5,8 +5,8 @@ import "./globals.css";
 const font = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
 
 export const metadata: Metadata = {
-  title: { default: "Tech Radar", template: "%s · Tech Radar" },
-  description: "My daily tech news, opportunities and learning hub.",
+  title: { default: "Command Center", template: "%s · Command Center" },
+  description: "My daily tech brief, opportunity hub, growth gym and portfolio launcher.",
   robots: { index: false, follow: false },
 };
 

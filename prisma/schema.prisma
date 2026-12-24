@@ -10,7 +10,9 @@ datasource db {
 enum NewsCategory {
   AI_MODELS
   DEV_TOOLS
+  CYBERSECURITY
   MARKETING_SEO
+  INDIA_TECH
   HYD_AP_INDIA
 }
 
@@ -31,6 +33,7 @@ enum OpportunityStatus {
   NEW
   SAVED
   APPLIED
+  FOLLOW_UP
   INTERVIEWING
   ARCHIVED
 }
@@ -66,6 +69,8 @@ model NewsItem {
   excerpt        String       @default("")
   summaryBullets String[]
   actionableTip  String
+  // One line you can say in an interview about this story.
+  talkingPoint   String       @default("")
   toolTags       String[]
   aiProcessed    Boolean      @default(false)
   isRead         Boolean      @default(false)
@@ -75,6 +80,7 @@ model NewsItem {
 
   @@index([publishedAt])
   @@index([category, publishedAt])
+  @@index([createdAt])
 }
 
 model Opportunity {
@@ -95,9 +101,15 @@ model Opportunity {
   aiProcessed    Boolean           @default(false)
   status         OpportunityStatus @default(NEW)
   postedAt       DateTime
+  // Set when the status first becomes APPLIED (an application or a pitch that was sent).
+  appliedAt      DateTime?
+  followedUpAt   DateTime?
   createdAt      DateTime          @default(now())
 
   @@index([status, matchScore])
+  @@index([status, appliedAt])
+  @@index([appliedAt])
+  @@index([createdAt])
 }
 
 model LearningItem {
@@ -162,4 +174,72 @@ model LoginThrottle {
   ip       String   @id
   failures Int      @default(0)
   resetAt  DateTime
+}
+
+// The three-line daily accountability scorecard. One row per IST calendar day.
+model DailyLog {
+  // IST calendar day (YYYY-MM-DD)
+  day       String   @id
+  priority  String   @default("")
+  decision  String   @default("")
+  promise   String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+// One finished two-minute speaking drill.
+model PracticeSession {
+  id         String   @id @default(cuid())
+  // IST calendar day (YYYY-MM-DD)
+  day        String
+  promptId   String
+  prompt     String
+  seconds    Int
+  transcript String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([day])
+}
+
+// A 60-second reflection after a real interview or client call.
+model Debrief {
+  id           String   @id @default(cuid())
+  company      String
+  // IST calendar day (YYYY-MM-DD) of the call
+  callDay      String
+  wentWell     String   @default("")
+  hesitated    String   @default("")
+  betterAnswer String   @default("")
+  createdAt    DateTime @default(now())
+
+  @@index([callDay])
+}
+
+// Proof of work: a finished fix or automation with its measurable outcome.
+model Win {
+  id        String   @id @default(cuid())
+  title     String
+  project   String   @default("")
+  problem   String
+  fix       String
+  impact    String
+  // IST calendar day (YYYY-MM-DD)
+  day       String
+  createdAt DateTime @default(now())
+
+  @@index([day])
+}
+
+// A single row ("me") holding the resume summary that pitches are written from.
+model Profile {
+  id            String   @id @default("me")
+  resumeSummary String
+  updatedAt     DateTime @updatedAt
+}
+
+// Demo and repository links for the portfolio launcher, keyed by project.
+model ProjectLink {
+  key       String   @id
+  demoUrl   String?
+  repoUrl   String?
+  updatedAt DateTime @updatedAt
 }

@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { ApiError, readJson, route } from "@/lib/api";
-import { saveClip } from "@/lib/capture";
-import { TELEGRAM_SOURCE } from "@/lib/constants";
-import { secretMatches } from "@/lib/session";
+import { ApiError, readJson, route } from "@/modules/shared/api";
+import { saveClip } from "@/modules/news/capture";
+import { TELEGRAM_SOURCE } from "@/modules/shared/constants";
+import { log } from "@/modules/shared/logger";
+import { secretMatches } from "@/modules/shared/session";
 
 export const maxDuration = 120;
 
@@ -19,7 +20,7 @@ const update = z.object({
     .optional(),
 });
 
-const LABELS = { NEWS: "Tech Radar", OPPORTUNITY: "Opportunities", LEARNING: "Learning", NOTE: "Briefings" };
+const LABELS = { NEWS: "Tech Radar", OPPORTUNITY: "Opportunities", LEARNING: "your Roadmap", NOTE: "Saved notes" };
 
 /** Telegram delivers a JSON reply in the webhook response, so no bot token is stored here. */
 const reply = (chatId: number, text: string) => Response.json({ method: "sendMessage", chat_id: chatId, text });
@@ -46,7 +47,7 @@ export const POST = route(async (request) => {
     return reply(chatId, `${duplicate ? "Already in" : "Saved to"} ${LABELS[kind]}: ${title}`);
   } catch (error) {
     // A 5xx would make Telegram resend the same message repeatedly.
-    console.error("Telegram clip failed", error);
+    log.error("telegram.clip_failed", { error });
     return reply(chatId, "Sorry, that could not be saved. Please try again.");
   }
 });

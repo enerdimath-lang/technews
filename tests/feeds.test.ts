@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CATEGORY_KEYS, type CategoryKey } from "@/lib/constants";
-import { basicNews, basicTip, detectRoleType } from "@/lib/ingestors/heuristics";
-import { parseReddit, shortlistJobs, type RawJob } from "@/lib/ingestors/jobsIngestor";
-import { showParam, textParam } from "@/lib/params";
-import { cleanFeedText, isUsableHeadline, sentences } from "@/lib/text";
+import { CATEGORY_KEYS, type CategoryKey } from "@/modules/shared/constants";
+import { basicNews, basicTip } from "@/modules/news/heuristics";
+import { detectRoleType } from "@/modules/opportunities/heuristics";
+import { parseReddit, shortlistJobs, type RawJob } from "@/modules/opportunities/ingestor";
+import { showParam, textParam } from "@/modules/shared/params";
+import { cleanFeedText, isUsableHeadline, sentences } from "@/modules/shared/text";
 
 test("feed text loses WordPress footers and double-encoded entities", () => {
   const html = "<p>Mueller says noopener is fine &amp;#8217;for now&amp;#8217;.</p><p>The post <a href='x'>Your Links</a> appeared first on <a href='y'>Search Engine Journal</a>.</p>";

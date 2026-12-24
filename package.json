@@ -1,6 +1,6 @@
 {
-  "name": "tech-radar-hub",
-  "version": "1.0.0",
+  "name": "command-center",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,6 +13,7 @@
     "start": "next start",
     "worker": "tsx src/worker/index.ts",
     "sync": "tsx src/worker/index.ts --once",
+    "brief": "tsx src/worker/index.ts --brief",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:setup": "prisma migrate deploy && prisma db seed",
@@ -20,6 +21,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "tsx --test tests/*.test.ts",
+    "test:smoke": "tsx scripts/smoke.mts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
