@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CATEGORY_KEYS, type CategoryKey } from "@/modules/shared/constants";
-import { askJson, batchSchema, isLlmConfigured, rowsById, tags, text, type Draft } from "@/modules/shared/llm";
+import { askJson, batchSchema, isLlmConfigured, rowsById, tags, text, type Draft } from "@/integrations/llm";
 import { log } from "@/modules/shared/logger";
 import { MY_PROFILE } from "@/modules/shared/profile";
 import { truncate } from "@/modules/shared/text";

@@ -1,4 +1,4 @@
-import { fetchText } from "@/modules/shared/http";
+import { fetchText } from "@/integrations/http";
 import { log } from "@/modules/shared/logger";
 import { safeUrl } from "@/modules/shared/text";
 

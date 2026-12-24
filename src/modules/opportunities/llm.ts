@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { COMPANY_SIZE_KEYS, ROLE_TYPE_KEYS } from "@/modules/shared/constants";
-import { askJson, batchSchema, isLlmConfigured, rowsById, tags, text } from "@/modules/shared/llm";
+import { askJson, batchSchema, isLlmConfigured, rowsById, tags, text } from "@/integrations/llm";
 import { MY_PROFILE } from "@/modules/shared/profile";
 import { truncate } from "@/modules/shared/text";
 import { basicJobScore, boostForSize, extractContact, labelledRoleType } from "@/modules/opportunities/heuristics";

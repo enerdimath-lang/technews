@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ROLE_TYPES, type RoleTypeKey } from "@/modules/shared/constants";
-import { askJson, isLlmConfigured, text, type Draft } from "@/modules/shared/llm";
+import { askJson, isLlmConfigured, text, type Draft } from "@/integrations/llm";
 import { sentences, truncate } from "@/modules/shared/text";
 import { pickProject } from "@/modules/portfolio/projects";
 

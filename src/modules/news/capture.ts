@@ -1,6 +1,6 @@
 import { SAVED_TRACK } from "@/modules/shared/constants";
 import { db } from "@/modules/shared/db";
-import { fetchPageMeta } from "@/modules/shared/http";
+import { fetchPageMeta } from "@/integrations/http";
 import { guessResourceType, type ClipKind } from "@/modules/news/clips";
 import { classifyClip, formatNote, processNews } from "@/modules/news/llm";
 import { scoreJobs } from "@/modules/opportunities/llm";

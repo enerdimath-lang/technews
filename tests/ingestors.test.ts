@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { guessClipKind } from "@/modules/news/clips";
 import { basicJobScore, boostForSize, detectCompanySize, extractContact } from "@/modules/opportunities/heuristics";
-import { parseHnPost, shortlistJobs, type RawJob } from "@/modules/opportunities/ingestor";
-import { selectStories, type RawStory } from "@/modules/news/ingestor";
+import { parseHnPost, type RawJob } from "@/integrations/jobFeeds";
+import { shortlistJobs } from "@/modules/opportunities/ingestor";
+import type { RawStory } from "@/integrations/newsFeeds";
+import { selectStories } from "@/modules/news/ingestor";
 import { inBatches } from "@/modules/shared/run";
 
 const story = (title: string, source: string, extra: Partial<RawStory> = {}): RawStory => ({

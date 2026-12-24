@@ -11,7 +11,7 @@ import { requirePageSession } from "@/modules/shared/api";
 import { CATEGORIES, CATEGORY_KEYS, SAMPLE_SOURCE, type CategoryKey } from "@/modules/shared/constants";
 import { formatDateTime } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
-import { isLlmConfigured } from "@/modules/shared/llm";
+import { isLlmConfigured } from "@/integrations/llm";
 import { basicTalkingPoint } from "@/modules/news/heuristics";
 import { showParam, textParam } from "@/modules/shared/params";
 

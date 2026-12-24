@@ -11,7 +11,7 @@ export const PATCH = privateRoute<IdContext>(async (request, { params }) => {
   const { id } = await params;
   const data = await readJson(request, patch);
   await db().$transaction(async (tx) => {
-    const item = await tx.newsItem.update({ where: { id }, data });
+    const item = await tx.newsItem.update({ where: { id }, data: { ...data, ...(data.isRead === undefined ? {} : { readAt: data.isRead ? new Date() : null }) } });
     if (data.isBookmarked === true) {
       await tx.learningItem.upsert({
         where: { newsItemId: id }, update: {},

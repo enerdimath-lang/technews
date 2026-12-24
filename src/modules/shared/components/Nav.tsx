@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, Download, Dumbbell, LogOut, Moon, Presentation, Radar, Sun } from "lucide-react";
+import { Briefcase, Download, LogOut, MessagesSquare, Moon, Presentation, Radar, Sun, Zap } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -9,7 +9,7 @@ import { api } from "@/modules/shared/components/client";
 const TABS = [
   { href: "/", label: "Tech Radar", short: "Radar", icon: Radar },
   { href: "/opportunities", label: "Opportunities", short: "Jobs", icon: Briefcase },
-  { href: "/growth", label: "Growth Gym", short: "Gym", icon: Dumbbell },
+  { href: "/growth", label: "Mentor & Gym", short: "Mentor", icon: MessagesSquare },
   { href: "/portfolio", label: "Portfolio", short: "Portfolio", icon: Presentation },
 ];
 
@@ -62,7 +62,7 @@ export function Nav() {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6 lg:gap-6">
           <Link href="/" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" className="size-8" /> Command Center
+            <img src="/icon.svg" alt="" className="size-8" /><span className="hidden lg:inline">Command Center</span>
           </Link>
           <nav aria-label="Main" className="hidden gap-1 md:flex">
             {TABS.map(({ href, label }) => (
@@ -70,6 +70,8 @@ export function Nav() {
             ))}
           </nav>
           <div className="ml-auto flex items-center">
+            {/* A full page load, so the drill restarts even if the mentor is already open. */}
+            <a href="/growth?sos=1" title="Five minutes of speaking practice instead of scrolling" className="btn btn-primary mr-2"><Zap size={16} /><span className="sm:hidden">5-min</span><span className="hidden sm:inline">5-Min Anti-Scroll Challenge</span></a>
             <details ref={exportMenu} className="relative">
               <summary className="btn list-none [&::-webkit-details-marker]:hidden" aria-label="Export a backup of your data"><Download size={16} /><span className="hidden sm:inline">Export</span></summary>
               <div className="card absolute right-0 z-40 mt-2 w-60 p-1.5 shadow-lg">

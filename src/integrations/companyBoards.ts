@@ -1,8 +1,8 @@
-import { fetchJson } from "@/modules/shared/http";
+import { fetchJson } from "@/integrations/http";
 import { log } from "@/modules/shared/logger";
 import { inBatches } from "@/modules/shared/run";
 import { cleanFeedText, safeUrl, truncate } from "@/modules/shared/text";
-import type { RawJob } from "@/modules/opportunities/ingestor";
+import type { RawJob } from "@/integrations/jobFeeds";
 
 /**
  * Career pages read straight from each company's applicant-tracking system.

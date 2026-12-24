@@ -2,7 +2,7 @@ import { CATEGORIES, CATEGORY_KEYS } from "@/modules/shared/constants";
 import { formatDay, istDay, istDayStart } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { log } from "@/modules/shared/logger";
-import { sendTelegram, sendWebhook } from "@/modules/shared/notify";
+import { sendTelegram, sendWebhook } from "@/integrations/notify";
 import { claimRun, finishRun } from "@/modules/shared/runLock";
 import { truncate } from "@/modules/shared/text";
 import { promptsFor } from "@/modules/growth/prompts";

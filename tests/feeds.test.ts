@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { CATEGORY_KEYS, type CategoryKey } from "@/modules/shared/constants";
 import { basicNews, basicTip } from "@/modules/news/heuristics";
 import { detectRoleType } from "@/modules/opportunities/heuristics";
-import { parseReddit, shortlistJobs, type RawJob } from "@/modules/opportunities/ingestor";
+import { parseReddit, type RawJob } from "@/integrations/jobFeeds";
+import { shortlistJobs } from "@/modules/opportunities/ingestor";
 import { showParam, textParam } from "@/modules/shared/params";
 import { cleanFeedText, isUsableHeadline, sentences } from "@/modules/shared/text";
 

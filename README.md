@@ -6,10 +6,10 @@ A private daily dashboard that merges the Tech News Reader and the Job Aggregato
 | --- | --- |
 | **Tech Radar** | Daily news in simple English across AI, dev tools, cybersecurity, marketing and SEO, Indian tech, and Hyderabad and Andhra Pradesh. Each story has up to 3 bullets and one interview talking point. A **Play 3-min audio briefing** button reads the top stories aloud with the browser's own voice. |
 | **Opportunities** | Full-time, contract, part-time and freelance leads from job boards, company career pages and Reddit, each with a 0 to 100 fit score. **Draft pitch** opens a drawer with a 4-line note that names your most relevant project. Statuses: New, Saved, Applied, Follow-Up, Interview, Archived. Anything applied 3 or more days ago gets a **Follow Up Today** badge and a ready 2-line message. |
-| **Growth Gym** | Two speaking drills a day with a 2-minute timer and an optional live transcript, a 3-line accountability scorecard with a streak, a question bank for calls, a 60-second debrief log, and the FDE skill roadmap. |
+| **Mentor & Gym** | A two-way voice mentor that talks and listens in the browser, with four modes and a speaking clarity meter. Also two timed speaking drills a day, a 3-line accountability scorecard with a streak, a question bank for calls, a 60-second debrief log, and the FDE skill roadmap. |
 | **Portfolio** | One-click cards for the QuoteRing, Mobius Mailer and SEO Automation Platform demos and repositories, a vault of career wins (problem, fix, impact), and the resume summary that pitches are written from. |
 
-Also included: a weekly output scoreboard above the Opportunities and Growth tabs, an **Export** button in the header (JSON or CSV), and an 8:00 AM push to Telegram.
+Also included: a weekly output scoreboard above the Opportunities and Mentor tabs, a **5-Min Anti-Scroll Challenge** button and an **Export** button in the header, an 8:00 AM push to Telegram, and a home-screen install for your phone.
 
 Built with Next.js, TypeScript, Tailwind CSS, PostgreSQL and Prisma.
 
@@ -74,6 +74,35 @@ For daily updates on your own machine, keep `npm run worker` running. It syncs a
 - Request bodies over 512 KB are refused, and a browser request from another website that tries to change data gets 403.
 - The full review is in `docs/audit/20-POINT-PRODUCTION-AUDIT.md`.
 
+## The voice mentor
+
+Open the **Mentor & Gym** tab, pick a mode and press **Start talking**. The mentor speaks its reply; you answer out loud or type.
+
+| Mode | What happens |
+| --- | --- |
+| **Daily check-in** | Asks whether you read today's news, applied to jobs and have follow-ups pending, and reacts to your real numbers. It then asks for your #1 priority, one fast decision and one promise kept, and saves each to today's scorecard. |
+| **Mock interviewer** | One question at a time from your resume summary and three projects. After each answer: a score from 1 to 10, what worked, what to fix, and an upgraded answer to repeat out loud. |
+| **Roleplay simulator** | Four scenes: HR exit and salary negotiation, a tough tech lead architecture grill, a contractor sales discovery call, and a 60-second decision helper that makes you choose Option A or Option B and saves the choice. |
+| **Telugu to English coach** | Speak Telugu or rough English. You get natural English back, with a short explanation in Telugu. |
+
+- **Clarity meter.** Every spoken answer shows your words per minute and highlights filler words (um, like, actually, basically, you know). It is measured in the browser from the transcript.
+- **Controls.** Choose English or Telugu for listening, turn spoken replies on or off, switch the voice between 1.0x and 0.85x, stop the voice at any time, and turn on hands-free so it listens again after each reply.
+- **5-Min Anti-Scroll Challenge.** The header button starts a 5-minute hands-free mock interview straight away.
+- **What it knows.** Before each reply the server reads today's numbers (stories read and unread, applications today and this week, follow-ups due, your scorecard) plus your saved resume summary and the three projects.
+- **Privacy.** Listening and speaking are done by your browser. This app sends only the transcript text to its own server. Note that Chrome's speech recognition itself uses Google's servers.
+- **Without an AI key** a built-in scripted mentor answers, so every mode still works: it uses your real numbers, asks from the question bank and scores answers with simple rules. Telugu translation needs `LLM_API_KEY`.
+- **Browser support.** Listening works in Chrome and Edge (desktop and Android) and in Safari. Firefox has no speech recognition, so you type there. Telugu speech output needs a Telugu voice installed on the device; without one the Telugu line is shown but not read aloud.
+- The endpoint is `POST /api/mentor/chat` with `{mode, preset, language, messages, spokenSeconds}`.
+
+## Install it on your phone
+
+The app has a web manifest and icons, so it installs like an app:
+
+- **Android (Chrome):** open the site, sign in, then menu > **Add to Home screen** (or **Install app**).
+- **iPhone (Safari):** open the site, then Share > **Add to Home Screen**.
+
+Long-pressing the installed icon on Android offers shortcuts to the 5-minute challenge, the mentor and Opportunities. The app needs a connection: there is no offline mode. The site must be served over HTTPS for the install option and the microphone to appear, which Vercel does for you. To change the icon, edit `scripts/make-icons.mjs` and run `node scripts/make-icons.mjs`.
+
 ## The 8:00 AM morning push
 
 `GET /api/cron/morning-brief` builds one plain-text message: the 5 highest-scoring new opportunities, 5 news lines, 1 speaking prompt, and any follow-ups that are due.
@@ -123,12 +152,15 @@ curl -X POST https://YOUR-APP.vercel.app/api/ingest/note \
 ## How the code is organised
 
 ```
-src/app/                  pages and API routes only; no logic lives here
-src/modules/news/         feeds, summaries, talking points, audio player, saved notes
-src/modules/opportunities/ job sources, fit scoring, pitches, follow-up rules
-src/modules/growth/       drills, scorecard, debriefs, question bank, roadmap, weekly scoreboard
-src/modules/portfolio/    project facts, links, career wins, resume summary
-src/modules/shared/       database, sign-in, logging, AI client, sync, morning brief, export, UI parts
+src/app/                   pages and API routes only; no logic lives here
+src/integrations/          everything that talks to the outside: AI client, HTTP client,
+                           news feeds, job boards, company career pages, Telegram and webhook
+src/modules/news/          choosing and summarising stories, talking points, audio player, saved notes
+src/modules/opportunities/ fit scoring, pitches, follow-up rules
+src/modules/mentor/        voice mentor: modes, live context, AI and scripted replies, clarity meter
+src/modules/growth/        drills, scorecard, debriefs, question bank, roadmap, weekly scoreboard
+src/modules/portfolio/     project facts, links, career wins, resume summary
+src/modules/shared/        database, sign-in, logging, sync, morning brief, export, UI parts
 ```
 
 Logs are one JSON object per line (`{"time","level","event",...}`), which Vercel can filter by field. Set `LOG_LEVEL` to `debug`, `info`, `warn` or `error`.
@@ -137,8 +169,9 @@ Logs are one JSON object per line (`{"time","level","event",...}`), which Vercel
 
 - `src/modules/shared/profile.ts`: your stack and its scoring weights. The resume summary itself is edited on the Portfolio tab.
 - `src/modules/portfolio/projects.ts`: the facts each pitch may state about a project. Demo and repository links are edited on the Portfolio tab.
-- `src/modules/news/ingestor.ts`: news sources and the number of stories per topic.
-- `src/modules/opportunities/ingestor.ts` and `sources/companyBoards.ts`: job boards and company career pages.
+- `src/integrations/newsFeeds.ts`: news sources. `src/modules/news/ingestor.ts`: the number of stories per topic.
+- `src/integrations/jobFeeds.ts` and `companyBoards.ts`: job boards and company career pages.
+- `src/modules/mentor/modes.ts` and `chat.ts`: the mentor's modes, roleplay scenes and instructions.
 - `src/modules/growth/prompts.ts`, `questions.ts` and `roadmap.ts`: drills, call questions and roadmap steps.
 
 ## Where the data comes from

@@ -14,33 +14,67 @@ import { Scorecard } from "@/modules/growth/components/Scorecard";
 import { WeeklyScoreboard } from "@/modules/growth/components/WeeklyScoreboard";
 import { FDE_PROMPTS, promptsFor, SPOKEN_PROMPTS } from "@/modules/growth/prompts";
 import { weeklyScore } from "@/modules/growth/scoreboard";
+import { isLlmConfigured } from "@/integrations/llm";
+import { MentorChat } from "@/modules/mentor/components/MentorChat";
+import { getMentorContext } from "@/modules/mentor/context";
 
-export const metadata: Metadata = { title: "Growth Gym" };
+export const metadata: Metadata = { title: "Mentor & Gym" };
+export const maxDuration = 60;
 
 const SECTIONS = [
-  { value: "", label: "Today's 10 minutes" },
+  { value: "", label: "AI mentor" },
+  { value: "today", label: "Today's 10 minutes" },
   { value: "debriefs", label: "Call debriefs" },
   { value: "roadmap", label: "FDE roadmap" },
 ];
 
-export default async function GrowthPage({ searchParams }: { searchParams: Promise<{ section?: string | string[] }> }) {
+export default async function GrowthPage({ searchParams }: { searchParams: Promise<{ section?: string | string[]; sos?: string | string[] }> }) {
   await requirePageSession();
   const params = await searchParams;
-  const section = SECTIONS.find((s) => s.value === params.section)?.value ?? "";
+  // The header's 5-minute challenge always opens the mentor.
+  const sos = params.sos === "1";
+  const section = sos ? "" : SECTIONS.find((s) => s.value === params.section)?.value ?? "";
   const today = istDay();
   const score = await weeklyScore(today);
 
   return (
     <>
       <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">Growth and confidence gym</h1>
-        <p className="mt-1 text-muted">Ten minutes a day: speak one answer out loud, write three lines, ask better questions.</p>
+        <h1 className="text-3xl font-bold tracking-tight">Voice mentor and confidence gym</h1>
+        <p className="mt-1 text-muted">Talk to your mentor out loud, practise one answer, write three lines. Ten minutes beats an hour of scrolling.</p>
       </div>
       <WeeklyScoreboard score={score} />
       <div className="mb-6"><FilterPills name="section" label="Section" options={SECTIONS} /></div>
-      {section === "debriefs" ? <Debriefs today={today} /> : section === "roadmap" ? <Roadmap /> : <Today today={today} />}
+      {section === "debriefs" ? <Debriefs today={today} /> : section === "roadmap" ? <Roadmap /> : section === "today" ? <Today today={today} /> : <Mentor today={today} sos={sos} />}
     </>
   );
+}
+
+async function Mentor({ today, sos }: { today: string; sos: boolean }) {
+  const ctx = await getMentorContext(today);
+  const lines = { priority: ctx.accountability.priority, decision: ctx.accountability.decision, promise: ctx.accountability.promise };
+  const filledToday = Object.values(lines).filter((l) => l.trim()).length;
+  const week = await scorecardWeek(today);
+  return (
+    <div className="grid gap-6">
+      <MentorChat key={sos ? "sos" : "chat"} sos={sos} aiEnabled={isLlmConfigured()} stats={{ readToday: ctx.news.readToday, unread: ctx.news.unread, appliedToday: ctx.jobs.appliedToday, followUpsDue: ctx.jobs.followUpsDue, streak: ctx.accountability.streak }} />
+      {/* The key changes when the mentor logs a line, so the form shows what was saved. */}
+      <Scorecard key={`${today}|${lines.priority}|${lines.decision}|${lines.promise}`} today={lines} streak={ctx.accountability.streak} week={week.map((d) => (d.isToday ? { ...d, filled: filledToday } : d))} />
+      <DebriefForm today={today} />
+    </div>
+  );
+}
+
+const filledLines = (log: { priority: string; decision: string; promise: string } | undefined) => (log ? [log.priority, log.decision, log.promise].filter((l) => l.trim()).length : 0);
+
+/** The last seven days of the accountability log, for the row of squares. */
+async function scorecardWeek(today: string) {
+  const logs = await db().dailyLog.findMany({ where: { day: { gte: shiftDay(today, -6) } } });
+  const byDay = new Map(logs.map((log) => [log.day, log]));
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = shiftDay(today, i - 6);
+    return { day, label: new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "narrow", timeZone: "UTC" }), filled: filledLines(byDay.get(day)), isToday: day === today };
+  });
 }
 
 async function Today({ today }: { today: string }) {

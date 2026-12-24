@@ -29,4 +29,4 @@ export function proxy(request: NextRequest) {
   return tagged(NextResponse.redirect(new URL("/login", request.url)));
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|icon.svg).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|icon.svg|manifest.json|icon-192.png|icon-512.png|icon-maskable-512.png|apple-touch-icon.png).*)"] };

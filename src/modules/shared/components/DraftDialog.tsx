@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/modules/shared/components/client";
 import { CopyButton, Dialog, ErrorText } from "@/modules/shared/components/ui";
-import type { Draft } from "@/modules/shared/llm";
+import type { Draft } from "@/integrations/llm";
 
 type Result = { drafts: Draft; ai: boolean; project?: string };
 

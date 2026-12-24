@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { shiftDay, istDay, dayStreak } from "@/modules/shared/dates";
-import { isPrivateAddress } from "@/modules/shared/http";
+import { isPrivateAddress } from "@/integrations/http";
 import { createSessionToken, isValidSessionToken, secretMatches } from "@/modules/shared/session";
 import { findUrls, safeUrl, sameStory, stripHtml, titleTokens } from "@/modules/shared/text";
 

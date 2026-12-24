@@ -6,7 +6,7 @@ import { ROADMAP_ITEMS } from "@/modules/growth/roadmap";
 import { basicTalkingPoint } from "@/modules/news/heuristics";
 import { followUpMessage, isFollowUpDue } from "@/modules/opportunities/followup";
 import { basicJobScore } from "@/modules/opportunities/heuristics";
-import { parseReddit } from "@/modules/opportunities/ingestor";
+import { parseReddit } from "@/integrations/jobFeeds";
 import { templatePitch, type PitchJob } from "@/modules/opportunities/pitch";
 import { pickProject, PROJECTS } from "@/modules/portfolio/projects";
 import { CATEGORY_KEYS, TRACKS } from "@/modules/shared/constants";
@@ -151,7 +151,7 @@ test("an oversized request body is refused before it is parsed", async () => {
 });
 
 test("the link-preview lookup refuses names that point at this machine or a private network", async () => {
-  const { publicLookup } = await import("@/modules/shared/http");
+  const { publicLookup } = await import("@/integrations/http");
   const resolve = (host: string) => new Promise<{ code?: string; address?: unknown }>((done) => publicLookup(host, { all: false }, (error, address) => done({ code: (error as { code?: string } | null)?.code, address })));
   assert.equal((await resolve("localhost")).code, "EPRIVATE");
 });
