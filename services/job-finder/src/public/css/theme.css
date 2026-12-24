@@ -1,0 +1,57 @@
+/* Colours for the whole app: light-dark(original look, dark mode).
+   color-scheme decides which side applies; js/theme.js sets data-theme. */
+:root { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+:root {
+  --bg: light-dark(#f5f7fa, #090d16);
+  --card: light-dark(#ffffff, #111827);
+  --head: light-dark(#f7f9fc, #1a2333);
+  --hover: light-dark(#fafbfd, #162032);
+  --chip: light-dark(#eef2f7, #243044);
+  --border: light-dark(#e0e0e0, #2a3648);
+  --line-soft: light-dark(#e3e8ef, #2a3648);
+  --text: light-dark(#333333, #e5e7eb);
+  --text-light: light-dark(#666666, #9ca3af);
+  --label: light-dark(#6b7684, #9ca3af);
+
+  --primary: #4472c4;
+  --primary-dark: #2f5496;
+  --nav: light-dark(#4472c4, #111827);
+  --th: light-dark(#4472c4, #22345a);
+  --success: #28a745;
+  --warning: #ffc107;
+  --danger: #dc3545;
+  --info: #17a2b8;
+
+  /* Same hues as text, lightened in dark mode so they stay readable. */
+  --link: light-dark(#4472c4, #8fb4f5);
+  --success-text: light-dark(#28a745, #4ade80);
+  --danger-text: light-dark(#dc3545, #f8838d);
+  --ok: light-dark(#1e7e46, #4ade80);
+  --err: light-dark(#c0392b, #f8938a);
+  --warn: light-dark(#b9770e, #fbbf4d);
+  --info-text: light-dark(#2f5496, #93b7f5);
+  --shadow: 0 2px 8px light-dark(rgba(0,0,0,0.08), rgba(0,0,0,0.4));
+}
+
+/* Form controls and plain buttons rely on browser defaults in light mode. */
+:root[data-theme='dark'] :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea) { background: #0b1220; color: var(--text); }
+:root[data-theme='dark'] .btn:not(.btn-primary, .btn-success, .btn-danger, .btn-warning) { background: #243044; color: var(--text); }
+:root[data-theme='dark'] nav { box-shadow: 0 1px 0 var(--border); }
+:root[data-theme='dark'] dialog { background: var(--card); color: var(--text); }
+
+.theme-toggle { margin-left: auto; padding: 0.25rem 0.7rem; border: 1px solid rgba(255,255,255,0.45); border-radius: 6px; background: transparent; color: #fff; font: inherit; font-size: 0.85rem; white-space: nowrap; cursor: pointer; }
+.theme-toggle:hover { background: rgba(255,255,255,0.15); }
+:root:not([data-theme='dark']) .theme-toggle .to-light, :root[data-theme='dark'] .theme-toggle .to-dark { display: none; }
+
+/* "More" menu in the shared navigation bar (js/nav.js). */
+nav .more { position: relative; }
+nav .more summary { list-style: none; cursor: pointer; color: rgba(255,255,255,0.85); padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.9rem; white-space: nowrap; }
+nav .more summary::-webkit-details-marker { display: none; }
+nav .more summary:hover, nav .more summary.active, nav .more[open] summary { background: rgba(255,255,255,0.15); color: #fff; }
+nav .more-list { position: absolute; left: 0; top: calc(100% + 6px); z-index: 50; min-width: 13rem; max-height: 70vh; overflow-y: auto; padding: 0.35rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+nav .more-list a { display: block; color: var(--text); padding: 0.45rem 0.7rem; border-radius: 6px; }
+nav .more-list a:hover, nav .more-list a.active { background: var(--bg); color: var(--text); }
+nav .more-list hr { border: 0; border-top: 1px solid var(--border); margin: 0.3rem 0; }
+@media (max-width: 700px) { nav .more-list { left: auto; right: 0; } }

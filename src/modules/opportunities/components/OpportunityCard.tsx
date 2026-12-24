@@ -8,6 +8,7 @@ import { CopyButton, Dialog, ErrorText } from "@/modules/shared/components/ui";
 import type { Opportunity } from "@/generated/prisma/client";
 import { COMPANY_SIZES, OPPORTUNITY_STATUSES, OPPORTUNITY_STATUS_KEYS, ROLE_TYPES, type OpportunityStatusKey } from "@/modules/shared/constants";
 import { formatDate } from "@/modules/shared/dates";
+import { LinkedInNoteButton } from "@/modules/linkedin/components/Connections";
 import { followUpMessage } from "@/modules/opportunities/followup";
 
 /** For a freelance lead, "applied" means the pitch was sent. */
@@ -56,6 +57,7 @@ export function OpportunityCard({ job, due = false }: { job: Omit<Opportunity, "
           {due
             ? <button onClick={() => setNudging(true)} className="btn btn-primary"><BellRing size={16} />Write follow-up</button>
             : <button onClick={() => setPitching(true)} className="btn"><Send size={16} />Draft pitch</button>}
+          <LinkedInNoteButton opportunityId={job.id} company={job.company} />
           <select aria-label={`Status of ${job.title}`} value={job.status} disabled={busy} onChange={(e) => setStatus(e.target.value as OpportunityStatusKey)} className="field w-auto font-medium">
             {OPPORTUNITY_STATUS_KEYS.map((s) => <option key={s} value={s}>{statusLabel(s, freelance)}</option>)}
           </select>

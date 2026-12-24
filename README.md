@@ -9,6 +9,11 @@ A private daily dashboard that merges the Tech News Reader and the Job Aggregato
 | **Mentor & Gym** | A two-way voice mentor that talks and listens in the browser, with four modes and a speaking clarity meter. Also two timed speaking drills a day, a 3-line accountability scorecard with a streak, a question bank for calls, a 60-second debrief log, and the FDE skill roadmap. |
 | **Portfolio** | One-click cards for the QuoteRing, Mobius Mailer and SEO Automation Platform demos and repositories, a vault of career wins (problem, fix, impact), and the resume summary that pitches are written from. |
 
+| **Job Finder** | The companion service in `services/job-finder` (the former Job Aggregator, moved here whole): a six-signal job search for email infrastructure and backend roles, 240+ companies polled through nine applicant-tracking systems, application lifecycle tracking, resume parsing and tailoring, browser auto-fill, Excel export, and the Outbound OS (company discovery, pitch drafts, a paced email scheduler, reply detection and a 30-day learning plan). |
+| **LinkedIn notes** | A 280-character connection request for each recruiter or hiring manager, from any opportunity card or a standalone form, tracked as Draft, Sent, Accepted or Replied. |
+
+Navigation is a sidebar on the left on desktop and a tab bar at the bottom on a phone. Three colour themes are in the sidebar: Morning Alabaster, Midnight Obsidian and Indigo Focus. The choice is remembered and applied before the page paints.
+
 Also included: a weekly output scoreboard above the Opportunities and Mentor tabs, a **5-Min Anti-Scroll Challenge** button and an **Export** button in the header, an 8:00 AM push to Telegram, and a home-screen install for your phone.
 
 Built with Next.js, TypeScript, Tailwind CSS, PostgreSQL and Prisma.
@@ -28,6 +33,8 @@ npm run dev          # http://localhost:3000
 ```
 
 4. Sign in with `ADMIN_PASSWORD`.
+
+To run the Job Finder as well, use `npm run dev:all` instead of `npm run dev`. It starts the Command Center on port 3000 and the Job Finder on port 3100, and Ctrl+C stops both. `npm run finder` starts only the Job Finder. The Job Finder keeps its own settings and database in `services/job-finder/.env`; on a new machine run `npm run finder:install` once.
 
 **It works before any key is added.** On first load an empty database is filled with sample stories, sample leads and the roadmap, so every tab has content. Without `LLM_API_KEY`, summaries, fit scores and pitches use built-in keyword rules and templates. Press **Refresh now** to replace the samples with real stories and listings.
 
@@ -103,6 +110,20 @@ The app has a web manifest and icons, so it installs like an app:
 
 Long-pressing the installed icon on Android offers shortcuts to the 5-minute challenge, the mentor and Opportunities. The app needs a connection: there is no offline mode. The site must be served over HTTPS for the install option and the microphone to appear, which Vercel does for you. To change the icon, edit `scripts/make-icons.mjs` and run `node scripts/make-icons.mjs`.
 
+## The Job Finder service
+
+`services/job-finder` is the former Job Aggregator, moved into this project unchanged so that no feature was lost. It stays a separate program because sending paced email, watching an inbox and filling application forms in a browser need a computer that stays on, which Vercel does not provide.
+
+- **How the two connect.** The **Job Finder** page shows whether the service is running, today's apply queue with a **Track in Opportunities** button, and a link to every screen of the service. The daily sync also pulls the queue into Opportunities, so those jobs get pitches, LinkedIn notes and follow-up reminders.
+- **When it is off** (for example on Vercel), the page says so and everything else works.
+- **Settings.** `JOB_FINDER_URL` (default `http://127.0.0.1:3100`), `JOB_FINDER_PUBLIC_URL` and `JOB_FINDER_PASSWORD`. The service's own README and `.env.example` are in its folder.
+- **Private data** stays out of git: its `.env`, database files, resume, browser profile and backups are ignored. Its original git history is kept in `services/job-finder/.git-original`.
+- **Tests:** `npm run finder:test`.
+
+## LinkedIn notes
+
+On any opportunity card, **Draft LinkedIn note** finds people at the company, asks for the person's first name and writes a note of at most 280 characters (LinkedIn allows 300). **New LinkedIn connection** on the LinkedIn notes page does the same for someone you found yourself. The note mentions only your real background (FDE-style integrations, AI agents, KumoMTA email infrastructure), leading with whichever fits the role. Each request is tracked as Draft, Sent, Accepted or Replied. Without `LLM_API_KEY` a built-in template writes the note.
+
 ## The 8:00 AM morning push
 
 `GET /api/cron/morning-brief` builds one plain-text message: the 5 highest-scoring new opportunities, 5 news lines, 1 speaking prompt, and any follow-ups that are due.
@@ -122,7 +143,7 @@ Long-pressing the installed icon on Android offers shortcuts to the 5-minute cha
 The **Export** button in the header downloads a backup. The same files are at:
 
 - `/api/export`: one JSON file with tracked opportunities, the accountability log, interview debriefs, career wins, practice sessions, the roadmap, saved notes, your resume summary and project links.
-- `/api/export?format=csv&table=<name>`: one table as CSV. Names: `opportunities`, `accountability`, `debriefs`, `wins`, `practice`, `roadmap`, `notes`.
+- `/api/export?format=csv&table=<name>`: one table as CSV. Names: `opportunities`, `linkedin`, `accountability`, `debriefs`, `wins`, `practice`, `roadmap`, `notes`.
 - Add `&all=1` to include listings you have not acted on.
 
 ## Connect your phone
@@ -153,10 +174,13 @@ curl -X POST https://YOUR-APP.vercel.app/api/ingest/note \
 
 ```
 src/app/                   pages and API routes only; no logic lives here
-src/integrations/          everything that talks to the outside: AI client, HTTP client,
-                           news feeds, job boards, company career pages, Telegram and webhook
+services/job-finder/       the Job Finder companion service (Express, its own database)
+src/integrations/          everything that talks to the outside: AI client, HTTP client, news feeds,
+                           job boards, company career pages, the Job Finder, Telegram and webhook
 src/modules/news/          choosing and summarising stories, talking points, audio player, saved notes
 src/modules/opportunities/ fit scoring, pitches, follow-up rules
+src/modules/linkedin/      connection note generator and tracking
+src/modules/finder/        the Job Finder page
 src/modules/mentor/        voice mentor: modes, live context, AI and scripted replies, clarity meter
 src/modules/growth/        drills, scorecard, debriefs, question bank, roadmap, weekly scoreboard
 src/modules/portfolio/     project facts, links, career wins, resume summary

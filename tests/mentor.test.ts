@@ -9,7 +9,7 @@ import { ruleFeedback, scriptedReply } from "@/modules/mentor/scripted";
 const ctx: MentorContext = {
   today: "2026-12-24",
   news: { unread: 12, readToday: 0 },
-  jobs: { appliedToday: 0, appliedThisWeek: 2, pitchesThisWeek: 1, callsThisWeek: 0, practiceDaysThisWeek: 1, followUpsDue: 1, followUps: [{ title: "Deliverability Engineer", company: "Acme" }], topNew: [{ title: "Forward Deployed Engineer", company: "Beta", matchScore: 91 }] },
+  jobs: { appliedToday: 0, linkedInRequestsToday: 0, appliedThisWeek: 2, pitchesThisWeek: 1, callsThisWeek: 0, practiceDaysThisWeek: 1, followUpsDue: 1, followUps: [{ title: "Deliverability Engineer", company: "Acme" }], topNew: [{ title: "Forward Deployed Engineer", company: "Beta", matchScore: 91 }] },
   accountability: { priority: "", decision: "", promise: "", streak: 3 },
   resumeSummary: "Backend and integration engineer.",
   projects: [],

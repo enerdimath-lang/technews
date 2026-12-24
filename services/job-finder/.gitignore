@@ -1,0 +1,11 @@
+node_modules/
+output/*.xlsx
+.env
+*.log
+.DS_Store
+data/jobs.db*
+data/resume/
+data/backups/
+data/browser-profile/
+data/screenshots/
+src/public/os/

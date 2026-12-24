@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+  --canvas: #090d16; --card: #111827; --line: #1f2937; --raised: #1a2333;
+  --ink: #f3f4f6; --dim: #9ca3af;
+  --ok: #10b981; --ai: #a5a8fb; --warn: #f59e0b; --bad: #fb7185;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --canvas: #f9fafb; --card: #ffffff; --line: #e5e7eb; --raised: #f3f4f6;
+  --ink: #111827; --dim: #5b6472;
+  --ok: #047857; --ai: #4f46e5; --warn: #b45309; --bad: #be123c;
+  color-scheme: light;
+}
+/* ok/ai/warn/bad are text-safe shades per theme; the *-fill colours are the exact brand accents. */
+@theme inline {
+  --color-canvas: var(--canvas); --color-card: var(--card); --color-line: var(--line); --color-raised: var(--raised);
+  --color-ink: var(--ink); --color-dim: var(--dim);
+  --color-ok: var(--ok); --color-ai: var(--ai); --color-warn: var(--warn); --color-bad: var(--bad);
+  --color-ok-fill: #10b981; --color-ai-fill: #6366f1; --color-warn-fill: #f59e0b; --color-bad-fill: #f43f5e;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+@layer base {
+  body { @apply bg-canvas text-ink font-sans text-sm antialiased; }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ai); outline-offset: 2px; }
+  a { color: inherit; }
+}
+@layer components {
+  .field { @apply w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-dim; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

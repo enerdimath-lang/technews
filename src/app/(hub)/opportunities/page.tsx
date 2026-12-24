@@ -76,7 +76,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           <h1 className="text-3xl font-bold tracking-tight">Opportunity hub</h1>
           <p className="mt-1 text-muted">Jobs, contracts and freelance leads, scored 0 to 100 against your stack. Best fit first.</p>
         </div>
-        <div className="flex flex-wrap items-start gap-2"><AddLead /><RefreshButton /></div>
+        <div className="flex flex-wrap items-start gap-2"><Link href="/linkedin" className="btn">LinkedIn notes</Link><AddLead /><RefreshButton /></div>
       </div>
 
       <WeeklyScoreboard score={score} />

@@ -1,6 +1,7 @@
 import Parser from "rss-parser";
 import { fetchJson, fetchText } from "@/integrations/http";
 import { companyBoards } from "@/integrations/companyBoards";
+import { jobFinderFeed } from "@/integrations/jobFinder";
 import { detectRoleType } from "@/modules/opportunities/heuristics";
 import { inBatches } from "@/modules/shared/run";
 import { cleanFeedText, safeUrl, stripHtml, truncate } from "@/modules/shared/text";
@@ -243,7 +244,7 @@ async function ycStartups(): Promise<RawJob[]> {
 
 export const jobSources = (): Record<string, () => Promise<RawJob[]>> => ({
   "Remote OK": remoteOk, "We Work Remotely": weWorkRemotely, "We Work Remotely contracts": wwrContract, "HN Who is Hiring": hnWhoIsHiring, "YC Startups": ycStartups,
-  Himalayas: himalayas, Jobicy: jobicy, Remotive: remotive, Jobspresso: jobspresso, Arbeitnow: arbeitnow, "Company careers": companyBoards,
+  Himalayas: himalayas, Jobicy: jobicy, Remotive: remotive, Jobspresso: jobspresso, Arbeitnow: arbeitnow, "Company careers": companyBoards, "Job Finder": jobFinderFeed,
   ...(process.env.REDDIT_CLIENT_ID && process.env.REDDIT_CLIENT_SECRET ? { Reddit: reddit } : {}),
 });
 

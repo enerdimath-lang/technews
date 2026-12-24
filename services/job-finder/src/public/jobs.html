@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Infrastructure Jobs — Dashboard</title>
+  <link rel="icon" href="/favicon.svg">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav></nav>
+  <script src="/js/nav.js"></script>
+
+  <div class="container">
+    <div class="stats-bar" id="stats"></div>
+
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Search jobs..." style="flex:1; min-width:200px;">
+      <select id="profileFilter" title="Which kind of role">
+        <option value="" selected>All profiles</option>
+        <option value="email-infrastructure">Email Infrastructure</option>
+        <option value="backend-automation">Backend &amp; Automation</option>
+        <option value="fde-ai">FDE &amp; AI Implementation</option>
+      </select>
+      <select id="sourceFilter"><option value="">All Sources</option></select>
+      <select id="atsFilter" title="ATS provider">
+        <option value="">All ATS</option>
+        <option value="greenhouse">Greenhouse</option>
+        <option value="lever">Lever</option>
+        <option value="ashby">Ashby</option>
+        <option value="workable">Workable</option>
+        <option value="smartrecruiters">SmartRecruiters</option>
+        <option value="teamtailor">Teamtailor</option>
+        <option value="bamboohr">BambooHR</option>
+        <option value="personio">Personio</option>
+        <option value="workday">Workday</option>
+      </select>
+      <select id="categoryFilter" title="Company category">
+        <option value="">All Categories</option>
+        <option value="Email Infrastructure">Email Infrastructure</option>
+        <option value="Email Service Provider">Email Service Provider</option>
+        <option value="Deliverability Tools">Deliverability Tools</option>
+        <option value="Marketing Automation">Marketing Automation</option>
+        <option value="Cold Email">Cold Email</option>
+        <option value="CRM">CRM</option>
+        <option value="Email Security">Email Security</option>
+        <option value="Cloud Messaging">Cloud Messaging</option>
+        <option value="SaaS">SaaS</option>
+        <option value="E-commerce">E-commerce</option>
+        <option value="Customer Engagement">Customer Engagement</option>
+        <option value="Email Validation">Email Validation</option>
+      </select>
+      <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option value="unapplied">Unapplied</option>
+        <option value="saved">Saved</option>
+        <option value="interview">Interview</option>
+        <option value="applied">Applied</option>
+        <option value="submitted">Submitted</option>
+        <option value="auto-filled">Auto-filled</option>
+        <option value="hr-screening">HR Screening</option>
+        <option value="technical-interview">Technical Interview</option>
+        <option value="manager-interview">Manager Interview</option>
+        <option value="final-interview">Final Interview</option>
+        <option value="offer">Offer</option>
+        <option value="rejected">Rejected</option>
+        <option value="withdrawn">Withdrawn</option>
+        <option value="ignored">Ignored</option>
+        <option value="pending">Pending</option>
+        <option value="failed">Failed</option>
+        <option value="skipped">Skipped</option>
+      </select>
+      <select id="hoursFilter">
+        <option value="24">Last 24h</option>
+        <option value="48" selected>Last 48h</option>
+        <option value="168">Last 7d</option>
+        <option value="720">Last 30d</option>
+      </select>
+      <select id="regionFilter" title="Location region">
+        <option value="" selected>All locations</option>
+        <option value="india">India + Remote</option>
+      </select>
+      <select id="remoteFilter" title="Remote only">
+        <option value="">Any location</option>
+        <option value="true">Remote only</option>
+      </select>
+      <select id="minScoreFilter" title="Minimum match">
+        <option value="70" selected>Match ≥ 70 (Good Match+)</option>
+        <option value="80">Match ≥ 80 (High Priority+)</option>
+        <option value="90">Match ≥ 90 (Apply Now)</option>
+        <option value="0">Show all (incl. below 70)</option>
+      </select>
+      <select id="recommendationFilter" title="Filter by recommendation">
+        <option value="">All Recommendations</option>
+        <option value="Apply Immediately">Apply Immediately</option>
+        <option value="Strong Match">Strong Match</option>
+        <option value="Good Match">Good Match</option>
+        <option value="Consider Applying">Consider Applying</option>
+        <option value="Low Priority">Low Priority</option>
+        <option value="Skip">Skip</option>
+      </select>
+      <select id="readinessFilter" title="Filter by interview readiness">
+        <option value="">All Readiness</option>
+        <option value="Ready">Ready</option>
+        <option value="Mostly Ready">Mostly Ready</option>
+        <option value="Needs Preparation">Needs Preparation</option>
+        <option value="Not Suitable">Not Suitable</option>
+      </select>
+      <select id="sortFilter" title="Sort">
+        <option value="match" selected>Sort: Match ↓</option>
+        <option value="date">Sort: Posted ↓</option>
+        <option value="company">Sort: Company A→Z</option>
+      </select>
+      <label class="chk" title="Only jobs from verified companies">
+        <input type="checkbox" id="verifiedOnlyFilter"> Verified companies only
+      </label>
+      <label class="chk" title="By default only roles from your two profiles are shown. Tick to include every fetched role.">
+        <input type="checkbox" id="allRolesFilter"> Include all roles
+      </label>
+      <button class="btn btn-primary" onclick="loadJobs(1)">Search</button>
+      <button class="btn btn-success" onclick="fetchNewJobs(event)">Fetch New Jobs</button>
+      <button class="btn btn-secondary" onclick="exportExcel()" title="Every job matching these filters">Export Excel</button>
+    </div>
+
+    <div id="jobsContent">
+      <div class="loading"><div class="spinner"></div><p>Loading jobs...</p></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/jobs.js"></script>
+</body>
+</html>

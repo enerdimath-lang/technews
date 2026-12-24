@@ -8,6 +8,11 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:all": "node scripts/run-all.mjs dev",
+    "start:all": "node scripts/run-all.mjs start",
+    "finder": "node scripts/run-all.mjs finder",
+    "finder:install": "npm --prefix services/job-finder install && npm --prefix services/job-finder run setup:os",
+    "finder:test": "npm --prefix services/job-finder test",
     "build": "prisma generate && next build",
     "vercel-build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",

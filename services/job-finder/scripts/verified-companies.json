@@ -1,0 +1,4735 @@
+{
+  "generatedAt": "2026-07-20T10:30:48.237Z",
+  "total": 241,
+  "verified": 8,
+  "readyToEnable": 64,
+  "broken": 169,
+  "mismatches": 0,
+  "patch": [
+    {
+      "name": "ActiveCampaign (Postmark)",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": true,
+      "detected": {
+        "ats": "lever",
+        "slug": "activecampaign",
+        "jobs": 15,
+        "url": "https://api.lever.co/v0/postings/activecampaign?mode=json",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "probe failed: 404",
+        "autoDetected different slug: lever/activecampaign (15 jobs) — declared greenhouse/activecampaign does not resolve"
+      ]
+    },
+    {
+      "name": "Sinch (Mailgun, Mailjet)",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe failed: 404"
+      ]
+    },
+    {
+      "name": "MessageBird (SparkPost)",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe failed: 404"
+      ]
+    },
+    {
+      "name": "Brevo",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": true,
+        "disabled": false
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe ok (20 jobs)"
+      ]
+    },
+    {
+      "name": "Resend",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": true,
+        "disabled": false
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe ok (9 jobs)"
+      ]
+    },
+    {
+      "name": "Elastic Email",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "SMTP2GO",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Mailtrap",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "SMTP.com",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Mailchimp (Intuit)",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Constant Contact",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "constantcontact",
+        "jobs": 10,
+        "url": "https://boards-api.greenhouse.io/v1/boards/constantcontact/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/constantcontact (10 jobs)"
+      ]
+    },
+    {
+      "name": "Campaign Monitor (Marigold)",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "AWeber",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "aweber",
+        "jobs": 3,
+        "url": "https://boards-api.greenhouse.io/v1/boards/aweber/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/aweber (3 jobs)"
+      ]
+    },
+    {
+      "name": "GetResponse",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "workable",
+        "slug": "getresponse",
+        "jobs": 3,
+        "url": "https://apply.workable.com/api/v3/accounts/getresponse/jobs",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → workable/getresponse (3 jobs)"
+      ]
+    },
+    {
+      "name": "MailerLite",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "MailerSend",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Moosend (Sitecore)",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Omnisend",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "lever",
+        "slug": "omnisend",
+        "jobs": 11,
+        "url": "https://api.lever.co/v0/postings/omnisend?mode=json",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → lever/omnisend (11 jobs)"
+      ]
+    },
+    {
+      "name": "SendPulse",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "EmailOctopus",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "SocketLabs",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "socket",
+        "jobs": 23,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/socket",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/socket (23 jobs)"
+      ]
+    },
+    {
+      "name": "Netcore Cloud",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Mailmodo",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Sendlane",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Drip",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "personio",
+        "slug": "drip",
+        "jobs": 1,
+        "url": "https://drip.jobs.personio.com/",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → personio/drip (1 jobs)"
+      ]
+    },
+    {
+      "name": "Emarsys (SAP)",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Marigold",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Listrak",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "listrak",
+        "jobs": 2,
+        "url": "https://boards-api.greenhouse.io/v1/boards/listrak/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/listrak (2 jobs)"
+      ]
+    },
+    {
+      "name": "Cordial",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Blueshift",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "blueshift",
+        "jobs": 1,
+        "url": "https://boards-api.greenhouse.io/v1/boards/blueshift/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/blueshift (1 jobs)"
+      ]
+    },
+    {
+      "name": "Zeta Global",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "zetaglobal",
+        "jobs": 128,
+        "url": "https://boards-api.greenhouse.io/v1/boards/zetaglobal/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/zetaglobal (128 jobs)"
+      ]
+    },
+    {
+      "name": "Sender",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Benchmark Email",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "MailUp (Growens)",
+      "category": "Email Service Provider",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Halon",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Fastmail",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Proton",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "proton",
+        "jobs": 74,
+        "url": "https://boards-api.greenhouse.io/v1/boards/proton/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/proton (74 jobs)"
+      ]
+    },
+    {
+      "name": "Tuta",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Open-Xchange",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Zimbra (Synacor)",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Mailfence",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Migadu",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Runbox",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Hushmail",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "mailbox.org",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Rackspace",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Namecheap",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "GoDaddy",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "godaddy",
+        "jobs": 29,
+        "url": "https://boards-api.greenhouse.io/v1/boards/godaddy/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/godaddy (29 jobs)"
+      ]
+    },
+    {
+      "name": "Hostinger",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "hostinger",
+        "jobs": 69,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/hostinger",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/hostinger (69 jobs)"
+      ]
+    },
+    {
+      "name": "WebPros (cPanel, Plesk)",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "IONOS",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "ionos",
+        "jobs": 29,
+        "url": "https://boards-api.greenhouse.io/v1/boards/ionos/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/ionos (29 jobs)"
+      ]
+    },
+    {
+      "name": "OVHcloud",
+      "category": "Email Infrastructure",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Validity",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "GlockApps",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "MailReach",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Warmup Inbox",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Inbox Monster",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "InboxAlly",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Folderly",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Warmbox",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Sendforensics",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Litmus",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "litmus",
+        "jobs": 31,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/litmus",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/litmus (31 jobs)"
+      ]
+    },
+    {
+      "name": "Email on Acid",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "dmarcian",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Valimail",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "EasyDMARC",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "PowerDMARC",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Red Sift",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Mailhardener",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "URIports",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Skysnag",
+      "category": "Deliverability Tools",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "HubSpot",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": true,
+        "disabled": false
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe ok (0 jobs — board empty right now)"
+      ]
+    },
+    {
+      "name": "Klaviyo",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": true,
+        "disabled": false
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe ok (151 jobs)"
+      ]
+    },
+    {
+      "name": "Braze",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": true,
+        "disabled": false
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe ok (221 jobs)"
+      ]
+    },
+    {
+      "name": "Iterable",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": true,
+        "disabled": false
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe ok (26 jobs)"
+      ]
+    },
+    {
+      "name": "MoEngage",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe failed: 404"
+      ]
+    },
+    {
+      "name": "Customer.io",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "customerio",
+        "jobs": 23,
+        "url": "https://boards-api.greenhouse.io/v1/boards/customerio/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/customerio (23 jobs)"
+      ]
+    },
+    {
+      "name": "CleverTap",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Adobe (Marketo)",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Oracle (Eloqua, Responsys)",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "WebEngage",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Airship",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "airship",
+        "jobs": 19,
+        "url": "https://boards-api.greenhouse.io/v1/boards/airship/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/airship (19 jobs)"
+      ]
+    },
+    {
+      "name": "OneSignal",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Batch",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Pushwoosh",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Keap",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Ontraport",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Act-On",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "smartrecruiters",
+        "slug": "act-on",
+        "jobs": 10,
+        "url": "https://api.smartrecruiters.com/v1/companies/act-on/postings?limit=10",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → smartrecruiters/act-on (10 jobs)"
+      ]
+    },
+    {
+      "name": "Dotdigital",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Force24",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Encharge",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Customerly",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Vero",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Ortto",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Simon Data",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "simondata",
+        "jobs": 2,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/simondata",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/simondata (2 jobs)"
+      ]
+    },
+    {
+      "name": "Optimove",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "optimove",
+        "jobs": 8,
+        "url": "https://boards-api.greenhouse.io/v1/boards/optimove/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/optimove (8 jobs)"
+      ]
+    },
+    {
+      "name": "Attentive",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "attentive",
+        "jobs": 45,
+        "url": "https://boards-api.greenhouse.io/v1/boards/attentive/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/attentive (45 jobs)"
+      ]
+    },
+    {
+      "name": "Postscript",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "postscript",
+        "jobs": 5,
+        "url": "https://boards-api.greenhouse.io/v1/boards/postscript/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/postscript (5 jobs)"
+      ]
+    },
+    {
+      "name": "Mapp Digital",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Sitecore",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Acoustic",
+      "category": "Marketing Automation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Instantly",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Smartlead",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Lemlist",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "lemlist",
+        "jobs": 8,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/lemlist",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/lemlist (8 jobs)"
+      ]
+    },
+    {
+      "name": "Salesloft",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "salesloft",
+        "jobs": 25,
+        "url": "https://boards-api.greenhouse.io/v1/boards/salesloft/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/salesloft (25 jobs)"
+      ]
+    },
+    {
+      "name": "Outreach",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "lever",
+        "slug": "outreach",
+        "jobs": 32,
+        "url": "https://api.lever.co/v0/postings/outreach?mode=json",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → lever/outreach (32 jobs)"
+      ]
+    },
+    {
+      "name": "Reply.io",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "lever",
+        "slug": "reply",
+        "jobs": 40,
+        "url": "https://api.lever.co/v0/postings/reply?mode=json",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → lever/reply (40 jobs)"
+      ]
+    },
+    {
+      "name": "Mailshake",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Snov.io",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Apollo.io",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "apolloio",
+        "jobs": 41,
+        "url": "https://boards-api.greenhouse.io/v1/boards/apolloio/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/apolloio (41 jobs)"
+      ]
+    },
+    {
+      "name": "Woodpecker",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Saleshandy",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "QuickMail",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Klenty",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Overloop",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Growbots",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Mixmax",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Yesware",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Hunter",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Clay",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Amplemarket",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "amplemarket",
+        "jobs": 13,
+        "url": "https://boards-api.greenhouse.io/v1/boards/amplemarket/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/amplemarket (13 jobs)"
+      ]
+    },
+    {
+      "name": "Lavender",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Regie.ai",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "regie",
+        "jobs": 1,
+        "url": "https://boards-api.greenhouse.io/v1/boards/regie/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/regie (1 jobs)"
+      ]
+    },
+    {
+      "name": "La Growth Machine",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Skrapp",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Expandi",
+      "category": "Cold Email",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Freshworks",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": true,
+      "detected": {
+        "ats": "smartrecruiters",
+        "slug": "freshworks",
+        "jobs": 10,
+        "url": "https://api.smartrecruiters.com/v1/companies/freshworks/postings?limit=10",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "probe failed: 429",
+        "autoDetected different slug: smartrecruiters/freshworks (10 jobs) — declared workable/freshworks does not resolve"
+      ]
+    },
+    {
+      "name": "Salesforce",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Zoho",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Microsoft Dynamics",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Pipedrive",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "lever",
+        "slug": "pipedrive",
+        "jobs": 15,
+        "url": "https://api.lever.co/v0/postings/pipedrive?mode=json",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → lever/pipedrive (15 jobs)"
+      ]
+    },
+    {
+      "name": "Close",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "close",
+        "jobs": 8,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/close",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/close (8 jobs)"
+      ]
+    },
+    {
+      "name": "Copper",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Insightly",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Nutshell",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "SugarCRM",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "lever",
+        "slug": "sugarcrm",
+        "jobs": 16,
+        "url": "https://api.lever.co/v0/postings/sugarcrm?mode=json",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → lever/sugarcrm (16 jobs)"
+      ]
+    },
+    {
+      "name": "Vtiger",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "LeadSquared",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Kylas",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Creatio",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Odoo",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "EngageBay",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Agile CRM",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "smartrecruiters",
+        "slug": "agilecrm",
+        "jobs": 2,
+        "url": "https://api.smartrecruiters.com/v1/companies/agilecrm/postings?limit=10",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → smartrecruiters/agilecrm (2 jobs)"
+      ]
+    },
+    {
+      "name": "Capsule CRM",
+      "category": "CRM",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Proofpoint",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Mimecast",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Barracuda",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Cisco Secure Email",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Abnormal Security",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "abnormalsecurity",
+        "jobs": 62,
+        "url": "https://boards-api.greenhouse.io/v1/boards/abnormalsecurity/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/abnormalsecurity (62 jobs)"
+      ]
+    },
+    {
+      "name": "Vade",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Hornetsecurity",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Trustifi",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "IRONSCALES",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Check Point (Avanan)",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Sublime Security",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Material Security",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "materialsecurity",
+        "jobs": 7,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/materialsecurity",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/materialsecurity (7 jobs)"
+      ]
+    },
+    {
+      "name": "Egress",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Zivver",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Cofense",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "KnowBe4",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "knowbe4",
+        "jobs": 85,
+        "url": "https://boards-api.greenhouse.io/v1/boards/knowbe4/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/knowbe4 (85 jobs)"
+      ]
+    },
+    {
+      "name": "Fortra (Agari)",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Libraesva",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "SlashNext",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Perception Point",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Darktrace",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Sophos",
+      "category": "Email Security",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "lever",
+        "slug": "sophos",
+        "jobs": 105,
+        "url": "https://api.lever.co/v0/postings/sophos?mode=json",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → lever/sophos (105 jobs)"
+      ]
+    },
+    {
+      "name": "Infobip",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Plivo",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Vonage",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "vonage",
+        "jobs": 62,
+        "url": "https://boards-api.greenhouse.io/v1/boards/vonage/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/vonage (62 jobs)"
+      ]
+    },
+    {
+      "name": "Bandwidth",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "bandwidth",
+        "jobs": 33,
+        "url": "https://boards-api.greenhouse.io/v1/boards/bandwidth/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/bandwidth (33 jobs)"
+      ]
+    },
+    {
+      "name": "Kaleyra",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Telnyx",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "MessageMedia",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Gupshup",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Tanla (Karix)",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Route Mobile",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Exotel",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "ValueFirst",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "CM.com",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Clickatell",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Sendbird",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "sendbird",
+        "jobs": 17,
+        "url": "https://boards-api.greenhouse.io/v1/boards/sendbird/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/sendbird (17 jobs)"
+      ]
+    },
+    {
+      "name": "PubNub",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "pubnub",
+        "jobs": 6,
+        "url": "https://boards-api.greenhouse.io/v1/boards/pubnub/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/pubnub (6 jobs)"
+      ]
+    },
+    {
+      "name": "Ably",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Pusher",
+      "category": "Cloud Messaging",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Notion",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": true,
+        "disabled": false
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe ok (140 jobs)"
+      ]
+    },
+    {
+      "name": "Zapier",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "zapier",
+        "jobs": 17,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/zapier",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/zapier (17 jobs)"
+      ]
+    },
+    {
+      "name": "Airtable",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "airtable",
+        "jobs": 35,
+        "url": "https://boards-api.greenhouse.io/v1/boards/airtable/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/airtable (35 jobs)"
+      ]
+    },
+    {
+      "name": "Atlassian",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Slack",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Asana",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "asana",
+        "jobs": 140,
+        "url": "https://boards-api.greenhouse.io/v1/boards/asana/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/asana (140 jobs)"
+      ]
+    },
+    {
+      "name": "Monday.com",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Miro",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "miro",
+        "jobs": 37,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/miro",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/miro (37 jobs)"
+      ]
+    },
+    {
+      "name": "Figma",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "figma",
+        "jobs": 170,
+        "url": "https://boards-api.greenhouse.io/v1/boards/figma/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/figma (170 jobs)"
+      ]
+    },
+    {
+      "name": "Canva",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "smartrecruiters",
+        "slug": "canva",
+        "jobs": 10,
+        "url": "https://api.smartrecruiters.com/v1/companies/canva/postings?limit=10",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → smartrecruiters/canva (10 jobs)"
+      ]
+    },
+    {
+      "name": "Dropbox",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "dropbox",
+        "jobs": 33,
+        "url": "https://boards-api.greenhouse.io/v1/boards/dropbox/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/dropbox (33 jobs)"
+      ]
+    },
+    {
+      "name": "GitLab",
+      "category": "SaaS",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "gitlab",
+        "jobs": 167,
+        "url": "https://boards-api.greenhouse.io/v1/boards/gitlab/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/gitlab (167 jobs)"
+      ]
+    },
+    {
+      "name": "Shopify",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe failed: 404"
+      ]
+    },
+    {
+      "name": "BigCommerce",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": true,
+      "detected": {
+        "ats": "smartrecruiters",
+        "slug": "bigcommerce",
+        "jobs": 2,
+        "url": "https://api.smartrecruiters.com/v1/companies/bigcommerce/postings?limit=10",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "probe failed: 404",
+        "autoDetected different slug: smartrecruiters/bigcommerce (2 jobs) — declared greenhouse/bigcommerce does not resolve"
+      ]
+    },
+    {
+      "name": "Wix",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Squarespace",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "squarespace",
+        "jobs": 15,
+        "url": "https://boards-api.greenhouse.io/v1/boards/squarespace/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/squarespace (15 jobs)"
+      ]
+    },
+    {
+      "name": "Automattic (WooCommerce)",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Etsy",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "eBay",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Zalando",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Shopware",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "VTEX",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "vtex",
+        "jobs": 27,
+        "url": "https://boards-api.greenhouse.io/v1/boards/vtex/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/vtex (27 jobs)"
+      ]
+    },
+    {
+      "name": "commercetools",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "commercetools",
+        "jobs": 18,
+        "url": "https://boards-api.greenhouse.io/v1/boards/commercetools/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/commercetools (18 jobs)"
+      ]
+    },
+    {
+      "name": "Salsify",
+      "category": "E-commerce",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "salsify",
+        "jobs": 18,
+        "url": "https://boards-api.greenhouse.io/v1/boards/salsify/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/salsify (18 jobs)"
+      ]
+    },
+    {
+      "name": "Segment (Twilio CDP)",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": false
+      },
+      "after": {
+        "verified": true,
+        "disabled": false
+      },
+      "changed": true,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "probe ok (166 jobs)"
+      ]
+    },
+    {
+      "name": "Tealium",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Bloomreach",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "bloomreach",
+        "jobs": 81,
+        "url": "https://boards-api.greenhouse.io/v1/boards/bloomreach/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/bloomreach (81 jobs)"
+      ]
+    },
+    {
+      "name": "Insider",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "insider",
+        "jobs": 17,
+        "url": "https://boards-api.greenhouse.io/v1/boards/insider/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/insider (17 jobs)"
+      ]
+    },
+    {
+      "name": "mParticle",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Amplitude",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "amplitude",
+        "jobs": 45,
+        "url": "https://boards-api.greenhouse.io/v1/boards/amplitude/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/amplitude (45 jobs)"
+      ]
+    },
+    {
+      "name": "Mixpanel",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "mixpanel",
+        "jobs": 39,
+        "url": "https://boards-api.greenhouse.io/v1/boards/mixpanel/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/mixpanel (39 jobs)"
+      ]
+    },
+    {
+      "name": "Intercom",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "intercom",
+        "jobs": 139,
+        "url": "https://boards-api.greenhouse.io/v1/boards/intercom/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/intercom (139 jobs)"
+      ]
+    },
+    {
+      "name": "Zendesk",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Gainsight",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "gainsight",
+        "jobs": 28,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/gainsight",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/gainsight (28 jobs)"
+      ]
+    },
+    {
+      "name": "Totango",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Pendo",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "pendo",
+        "jobs": 47,
+        "url": "https://boards-api.greenhouse.io/v1/boards/pendo/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/pendo (47 jobs)"
+      ]
+    },
+    {
+      "name": "Emplifi",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "greenhouse",
+        "slug": "emplifi",
+        "jobs": 10,
+        "url": "https://boards-api.greenhouse.io/v1/boards/emplifi/jobs?content=false",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → greenhouse/emplifi (10 jobs)"
+      ]
+    },
+    {
+      "name": "Sprinklr",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Kustomer",
+      "category": "Customer Engagement",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": {
+        "ats": "ashby",
+        "slug": "kustomer",
+        "jobs": 5,
+        "url": "https://api.ashbyhq.com/posting-api/job-board/kustomer",
+        "source": "probe"
+      },
+      "mismatch": null,
+      "notes": [
+        "autoDetected → ashby/kustomer (5 jobs)"
+      ]
+    },
+    {
+      "name": "NeverBounce",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "ZeroBounce",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Kickbox",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Emailable",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Debounce",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Melissa",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Bouncer",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Verifalia",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Clearout",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "MillionVerifier",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "EmailListVerify",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Xverify",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "MyEmailVerifier",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "QuickEmailVerification",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Reoon",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Mailfloss",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Proofy",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    },
+    {
+      "name": "Email Hippo",
+      "category": "Email Validation",
+      "before": {
+        "verified": false,
+        "disabled": true
+      },
+      "after": {
+        "verified": false,
+        "disabled": true
+      },
+      "changed": false,
+      "detected": null,
+      "mismatch": null,
+      "notes": [
+        "autoDetect: no match"
+      ]
+    }
+  ]
+}

@@ -1,37 +1,62 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+/* The Job Finder has its own pages and styles; its class names must not leak into this stylesheet. */
+@source not "../../services";
+@custom-variant dark (&:where([data-theme="obsidian"], [data-theme="obsidian"] *));
 
-:root {
+/* Three themes, chosen in the sidebar and stored in localStorage. Every colour in the app comes from these variables. */
+:root, [data-theme="alabaster"] {
+  /* Morning Alabaster: warm paper with emerald. */
   color-scheme: light;
-  --page: #f3f5f1;
+  --page: #f8f7f4;
   --surface: #ffffff;
-  --sunken: #e9ede7;
-  --ink: #15201a;
-  --muted: #526058;
-  --line: #d9dfd7;
-  --accent: #0b6b4f;
+  --sunken: #efede7;
+  --ink: #1c1917;
+  --muted: #57534e;
+  --line: #e2dfd7;
+  --accent: #047857;
   --on-accent: #ffffff;
-  --violet: #6236b8;
-  --blue: #1a5aa8;
-  --amber: #8a5200;
-  --green: #0b6b4f;
-  --red: #b3261e;
+  --accent-soft: #e1f1ea;
+  --violet: #6d28d9;
+  --blue: #1d4ed8;
+  --amber: #92400e;
+  --green: #047857;
+  --red: #b91c1c;
 }
-.dark {
+[data-theme="obsidian"] {
+  /* Midnight Obsidian: near-black with slate cards and bright emerald, for night use. */
   color-scheme: dark;
-  --page: #0e1311;
-  --surface: #171e1b;
-  --sunken: #212a26;
-  --ink: #e9efeb;
-  --muted: #a2b0a8;
-  --line: #2c3732;
-  --accent: #63d3a8;
-  --on-accent: #06251a;
-  --violet: #c0a5fa;
-  --blue: #8fc0fa;
-  --amber: #f2bd6b;
-  --green: #63d3a8;
-  --red: #ff9c93;
+  --page: #090d16;
+  --surface: #111827;
+  --sunken: #1b2435;
+  --ink: #e5e7eb;
+  --muted: #9ca3af;
+  --line: #253147;
+  --accent: #10b981;
+  --on-accent: #03140d;
+  --accent-soft: #0e2b25;
+  --violet: #c4b5fd;
+  --blue: #93c5fd;
+  --amber: #fcd34d;
+  --green: #34d399;
+  --red: #fca5a5;
+}
+[data-theme="indigo"] {
+  /* Indigo Focus: cool, clean light with indigo. */
+  color-scheme: light;
+  --page: #f9fafb;
+  --surface: #ffffff;
+  --sunken: #eef0f6;
+  --ink: #111827;
+  --muted: #4b5563;
+  --line: #e0e3eb;
+  --accent: #4f46e5;
+  --on-accent: #ffffff;
+  --accent-soft: #e9e9fd;
+  --violet: #7c3aed;
+  --blue: #2563eb;
+  --amber: #b45309;
+  --green: #047857;
+  --red: #dc2626;
 }
 
 @theme inline {
@@ -42,6 +67,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-violet: var(--violet);
   --color-blue: var(--blue);

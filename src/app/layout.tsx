@@ -16,11 +16,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#0b6b4f" }, { media: "(prefers-color-scheme: dark)", color: "#171e1b" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f8f7f4" }, { media: "(prefers-color-scheme: dark)", color: "#090d16" }],
 };
 
 // Runs before first paint so the page never flashes the wrong theme.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+// It also carries over the old "dark"/"light" values, and follows the device setting until a theme is chosen.
+const themeScript = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}if(t==="dark")t="obsidian";if(t==="light")t="alabaster";if(t!=="alabaster"&&t!=="obsidian"&&t!=="indigo"){try{t=matchMedia("(prefers-color-scheme: dark)").matches?"obsidian":"alabaster"}catch(e){t="alabaster"}}d.dataset.theme=t})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -3,7 +3,7 @@ import { DEFAULT_RESUME_SUMMARY } from "@/modules/shared/profile";
 
 /** Everything you typed or decided: tracked opportunities, the scorecard, debriefs, wins, practice, roadmap and settings. */
 export async function collectExport(includeUntouched = false) {
-  const [opportunities, accountability, debriefs, wins, practice, roadmap, notes, profile, projectLinks] = await Promise.all([
+  const [opportunities, accountability, debriefs, wins, practice, roadmap, notes, profile, projectLinks, linkedin] = await Promise.all([
     // Untouched listings can be fetched again, so by default only the ones you acted on are exported.
     db().opportunity.findMany({ where: includeUntouched ? {} : { status: { not: "NEW" } }, orderBy: { createdAt: "desc" } }),
     db().dailyLog.findMany({ orderBy: { day: "desc" } }),
@@ -14,17 +14,18 @@ export async function collectExport(includeUntouched = false) {
     db().briefingNote.findMany({ orderBy: { createdAt: "desc" } }),
     db().profile.findUnique({ where: { id: "me" } }),
     db().projectLink.findMany(),
+    db().linkedInConnection.findMany({ orderBy: { createdAt: "desc" } }),
   ]);
   return {
     exportedAt: new Date().toISOString(),
-    opportunities, accountability, debriefs, wins, practice, roadmap, notes,
+    opportunities, linkedin, accountability, debriefs, wins, practice, roadmap, notes,
     profile: { resumeSummary: profile?.resumeSummary ?? DEFAULT_RESUME_SUMMARY },
     projectLinks,
   };
 }
 
 export type ExportData = Awaited<ReturnType<typeof collectExport>>;
-export const CSV_TABLES = ["opportunities", "accountability", "debriefs", "wins", "practice", "roadmap", "notes"] as const;
+export const CSV_TABLES = ["opportunities", "linkedin", "accountability", "debriefs", "wins", "practice", "roadmap", "notes"] as const;
 export type CsvTable = (typeof CSV_TABLES)[number];
 
 function cell(value: unknown): string {

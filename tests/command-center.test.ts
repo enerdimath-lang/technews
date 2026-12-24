@@ -155,3 +155,21 @@ test("the link-preview lookup refuses names that point at this machine or a priv
   const resolve = (host: string) => new Promise<{ code?: string; address?: unknown }>((done) => publicLookup(host, { all: false }, (error, address) => done({ code: (error as { code?: string } | null)?.code, address })));
   assert.equal((await resolve("localhost")).code, "EPRIVATE");
 });
+
+test("a LinkedIn note is personal, honest, and never longer than 280 characters", async () => {
+  const { fitNote, NOTE_LIMIT, templateNote } = await import("@/modules/linkedin/note");
+  const email = templateNote({ name: "Priya Sharma", company: "Mailco", role: "Email Deliverability Engineer", context: "" });
+  assert.match(email, /^Hi Priya, I saw the Email Deliverability Engineer role at Mailco\. I build email infrastructure on KumoMTA/);
+  const fde = templateNote({ name: "", company: "Acme", role: "Forward Deployed Engineer - Acme Ltd (Remote)", context: "" });
+  assert.match(fde, /^Hi, I saw the Forward Deployed Engineer role at Acme\. I build FDE-style integrations and AI agents/);
+  assert.match(templateNote({ name: "Sam", company: "Acme", role: "", context: "your post on webhooks." }), /^Hi Sam, I am reaching out about your post on webhooks at Acme\./);
+  assert.match(templateNote({ name: "Sam", company: "Acme", role: "", context: "" }), /I follow the work Acme is doing/);
+  const cases = [email, fde, templateNote({ name: "A very long first name indeed", company: "An Extremely Long Company Name Incorporated International", role: "Senior Staff Principal Forward Deployed Solutions Implementation Engineer for Enterprise Teams", context: "x".repeat(400) })];
+  for (const note of cases) {
+    assert.ok(note.length <= NOTE_LIMIT, `${note.length}: ${note}`);
+    assert.doesNotMatch(note, /\b(customers?|revenue|years of experience|\$)\b/i);
+    assert.match(note, /[.!?]$/);
+  }
+  assert.equal(fitNote("One short sentence. " + "word ".repeat(100), 30), "One short sentence.");
+  assert.ok(fitNote("word ".repeat(100), 50).length <= 50);
+});

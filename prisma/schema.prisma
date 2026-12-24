@@ -38,6 +38,13 @@ enum OpportunityStatus {
   ARCHIVED
 }
 
+enum ConnectionStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REPLIED
+}
+
 enum ResourceType {
   VIDEO
   REPO
@@ -245,4 +252,25 @@ model ProjectLink {
   demoUrl   String?
   repoUrl   String?
   updatedAt DateTime @updatedAt
+}
+
+// A LinkedIn connection request: the note that was drafted and what happened to it.
+model LinkedInConnection {
+  id            String           @id @default(cuid())
+  name          String           @default("")
+  company       String
+  role          String           @default("")
+  profileUrl    String?
+  // Why you are reaching out, in your own words. Used to write the note.
+  context       String           @default("")
+  note          String
+  status        ConnectionStatus @default(DRAFT)
+  // The listing this request is about, when it was drafted from a card.
+  opportunityId String?
+  sentAt        DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([sentAt])
 }

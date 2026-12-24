@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Job Aggregator</title>
+  <link rel="icon" href="/favicon.svg">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav></nav>
+  <script src="/js/nav.js"></script>
+
+  <div class="container">
+    <h2 style="margin-bottom:1rem;">Your Profile</h2>
+    <div id="alertBox"></div>
+
+    <div style="display:flex; gap:2rem; flex-wrap:wrap;">
+      <div class="form-card" style="flex:1; min-width:300px;">
+        <h3 style="margin-bottom:1rem;">Personal Details</h3>
+        <form id="profileForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="full_name" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="email" required>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="phone">
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="location" placeholder="e.g. Hyderabad, India">
+          </div>
+          <div class="form-group">
+            <label>Summary / Cover Letter</label>
+            <textarea id="summary" rows="4" placeholder="Brief professional summary..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Skills (comma-separated)</label>
+            <input type="text" id="skills" placeholder="React, Node.js, MongoDB, Express...">
+          </div>
+          <div class="form-group">
+            <label>LinkedIn URL</label>
+            <input type="url" id="linkedin_url">
+          </div>
+          <div class="form-group">
+            <label>GitHub URL</label>
+            <input type="url" id="github_url">
+          </div>
+          <div class="form-group">
+            <label>Portfolio URL</label>
+            <input type="url" id="portfolio_url">
+          </div>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save Profile</button>
+        </form>
+      </div>
+
+      <div style="flex:0 0 300px;">
+        <div class="form-card" style="margin-bottom:1.5rem;">
+          <h3 style="margin-bottom:1rem;">Resume</h3>
+          <div id="resumeStatus" style="margin-bottom:1rem; padding:0.8rem; border-radius:6px; background:light-dark(#f8d7da, #45202a); color:light-dark(#721c24, #f9a8b0); font-weight:600;">
+            No resume uploaded
+          </div>
+          <form id="resumeForm">
+            <div class="form-group">
+              <label class="btn btn-primary" for="resumeFile" style="cursor:pointer; display:inline-block; margin-bottom:0.5rem;">
+                Choose Resume File
+              </label>
+              <input type="file" id="resumeFile" accept=".pdf,.doc,.docx" style="display:none;">
+              <p id="selectedFile" style="font-size:0.85rem; color:var(--text-light); margin-top:0.3rem;">No file selected</p>
+            </div>
+            <button type="submit" class="btn btn-success" id="uploadBtn" style="width:100%;">Upload Resume</button>
+          </form>
+        </div>
+
+        <div class="form-card">
+          <h3 style="margin-bottom:1rem;">Experience</h3>
+          <div id="experienceList"></div>
+          <button class="btn btn-sm btn-primary" style="margin-top:0.5rem;" onclick="addExperience()">+ Add Experience</button>
+
+          <h3 style="margin:1.5rem 0 1rem;">Education</h3>
+          <div id="educationList"></div>
+          <button class="btn btn-sm btn-primary" style="margin-top:0.5rem;" onclick="addEducation()">+ Add Education</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" id="versionsBox" hidden>
+    <h3 style="margin-bottom:0.6rem;">Tailored resumes</h3>
+    <div class="table-wrapper"><table id="versions"></table></div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

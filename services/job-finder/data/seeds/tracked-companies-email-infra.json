@@ -1,0 +1,337 @@
+{
+  "_readme": [
+    "Canonical seed for the tracked_companies DB table. Loaded by",
+    "  npm run db:seed:companies         (additive — skips duplicates)",
+    "  npm run db:seed:companies:reset   (truncates the table first)",
+    "",
+    "Schema note: the tracked_companies table only has slots for",
+    "  { name, career_url, ats, stack, hq }",
+    "so the seed loader stores category into `stack` and country into `hq`.",
+    "Extra metadata (website, remoteFriendly, priority, verified) is kept in",
+    "this file for future use but is NOT persisted — do not change the",
+    "schema per the phase requirements.",
+    "",
+    "Verified slugs come from prior autoDetect/verify-companies runs.",
+    "Unverified entries carry ats=\"custom\" and use the corporate careers",
+    "page as career_url; run `npm run company:verify` after import to try",
+    "and promote them."
+  ],
+
+  "companies": [
+    {
+      "name": "Twilio SendGrid",
+      "category": "Email Service Provider",
+      "website": "https://sendgrid.com",
+      "careers": "https://boards.greenhouse.io/twilio",
+      "ats": "greenhouse",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "High",
+      "verified": true
+    },
+    {
+      "name": "Mailgun (Sinch)",
+      "category": "Email Service Provider",
+      "website": "https://www.mailgun.com",
+      "careers": "https://www.sinch.com/careers",
+      "ats": "custom",
+      "country": "SE",
+      "remoteFriendly": true,
+      "priority": "High",
+      "verified": false
+    },
+    {
+      "name": "Mailjet (Sinch)",
+      "category": "Email Service Provider",
+      "website": "https://www.mailjet.com",
+      "careers": "https://www.sinch.com/careers/mailjet",
+      "ats": "custom",
+      "country": "FR",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+    {
+      "name": "Resend",
+      "category": "Email Service Provider",
+      "website": "https://resend.com",
+      "careers": "https://jobs.ashbyhq.com/resend",
+      "ats": "ashby",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "High",
+      "verified": true
+    },
+    {
+      "name": "Mailtrap",
+      "category": "Email Service Provider",
+      "website": "https://mailtrap.io",
+      "careers": "https://mailtrap.io/careers",
+      "ats": "custom",
+      "country": "UA",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+    {
+      "name": "Postmark (ActiveCampaign)",
+      "category": "Email Service Provider",
+      "website": "https://postmarkapp.com",
+      "careers": "https://boards.greenhouse.io/activecampaign",
+      "ats": "greenhouse",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "High",
+      "verified": true
+    },
+    {
+      "name": "Brevo",
+      "category": "Email Service Provider",
+      "website": "https://www.brevo.com",
+      "careers": "https://jobs.lever.co/brevo",
+      "ats": "lever",
+      "country": "FR",
+      "remoteFriendly": true,
+      "priority": "High",
+      "verified": true
+    },
+    {
+      "name": "SMTP2GO",
+      "category": "Email Service Provider",
+      "website": "https://www.smtp2go.com",
+      "careers": "https://www.smtp2go.com/careers",
+      "ats": "custom",
+      "country": "NZ",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+    {
+      "name": "SparkPost (Bird)",
+      "category": "Email Service Provider",
+      "website": "https://www.sparkpost.com",
+      "careers": "https://bird.com/careers",
+      "ats": "custom",
+      "country": "NL",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+    {
+      "name": "Elastic Email",
+      "category": "Email Service Provider",
+      "website": "https://elasticemail.com",
+      "careers": "https://elasticemail.com/careers",
+      "ats": "custom",
+      "country": "AE",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+    {
+      "name": "MailerLite",
+      "category": "Email Service Provider",
+      "website": "https://www.mailerlite.com",
+      "careers": "https://www.mailerlite.com/careers",
+      "ats": "custom",
+      "country": "LT",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+
+    {
+      "name": "HubSpot",
+      "category": "Marketing Automation",
+      "website": "https://www.hubspot.com",
+      "careers": "https://boards.greenhouse.io/hubspot",
+      "ats": "greenhouse",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": true
+    },
+    {
+      "name": "Klaviyo",
+      "category": "Marketing Automation",
+      "website": "https://www.klaviyo.com",
+      "careers": "https://boards.greenhouse.io/klaviyo",
+      "ats": "greenhouse",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": true
+    },
+    {
+      "name": "Braze",
+      "category": "Marketing Automation",
+      "website": "https://www.braze.com",
+      "careers": "https://boards.greenhouse.io/braze",
+      "ats": "greenhouse",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": true
+    },
+    {
+      "name": "Iterable",
+      "category": "Marketing Automation",
+      "website": "https://iterable.com",
+      "careers": "https://boards.greenhouse.io/iterable",
+      "ats": "greenhouse",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": true
+    },
+    {
+      "name": "ActiveCampaign",
+      "category": "Marketing Automation",
+      "website": "https://www.activecampaign.com",
+      "careers": "https://jobs.lever.co/activecampaign",
+      "ats": "lever",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": true
+    },
+    {
+      "name": "Customer.io",
+      "category": "Marketing Automation",
+      "website": "https://customer.io",
+      "careers": "https://customer.io/careers",
+      "ats": "custom",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+    {
+      "name": "MoEngage",
+      "category": "Marketing Automation",
+      "website": "https://www.moengage.com",
+      "careers": "https://jobs.lever.co/moengage",
+      "ats": "lever",
+      "country": "IN",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": true
+    },
+    {
+      "name": "CleverTap",
+      "category": "Marketing Automation",
+      "website": "https://clevertap.com",
+      "careers": "https://clevertap.com/careers",
+      "ats": "custom",
+      "country": "IN",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+    {
+      "name": "Netcore Cloud",
+      "category": "Marketing Automation",
+      "website": "https://netcorecloud.com",
+      "careers": "https://netcorecloud.com/careers",
+      "ats": "custom",
+      "country": "IN",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+
+    {
+      "name": "Freshworks",
+      "category": "CRM",
+      "website": "https://www.freshworks.com",
+      "careers": "https://apply.workable.com/freshworks",
+      "ats": "workable",
+      "country": "IN",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": true
+    },
+
+    {
+      "name": "Salesloft",
+      "category": "Cold Email",
+      "website": "https://salesloft.com",
+      "careers": "https://salesloft.com/careers",
+      "ats": "custom",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "High",
+      "verified": false
+    },
+
+    {
+      "name": "Vonage",
+      "category": "Cloud Messaging",
+      "website": "https://www.vonage.com",
+      "careers": "https://www.vonage.com/careers",
+      "ats": "custom",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "High",
+      "verified": false
+    },
+
+    {
+      "name": "Proofpoint",
+      "category": "Email Security",
+      "website": "https://www.proofpoint.com",
+      "careers": "https://www.proofpoint.com/us/company/careers",
+      "ats": "custom",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+    {
+      "name": "Mimecast",
+      "category": "Email Security",
+      "website": "https://www.mimecast.com",
+      "careers": "https://www.mimecast.com/company/careers",
+      "ats": "custom",
+      "country": "UK",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+
+    {
+      "name": "Tealium",
+      "category": "Customer Engagement",
+      "website": "https://tealium.com",
+      "careers": "https://tealium.com/careers",
+      "ats": "custom",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "Medium",
+      "verified": false
+    },
+
+    {
+      "name": "NeverBounce",
+      "category": "Email Validation",
+      "website": "https://neverbounce.com",
+      "careers": "https://neverbounce.com/careers",
+      "ats": "custom",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "High",
+      "verified": false
+    },
+    {
+      "name": "ZeroBounce",
+      "category": "Email Validation",
+      "website": "https://www.zerobounce.net",
+      "careers": "https://www.zerobounce.net/careers",
+      "ats": "custom",
+      "country": "US",
+      "remoteFriendly": true,
+      "priority": "High",
+      "verified": false
+    }
+  ]
+}

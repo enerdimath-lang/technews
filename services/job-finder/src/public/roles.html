@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Target Roles · Email Infrastructure Job Platform</title>
+  <link rel="icon" href="/favicon.svg">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .btn { padding: 0.5rem 0.9rem; border: 1px solid var(--border); background: var(--head); border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .btn:hover { background: var(--chip); }
+    .btn-primary { background: var(--primary, #2f5496); color: #fff; border-color: transparent; }
+    .btn-sm { padding: 0.25rem 0.55rem; font-size: 0.78rem; }
+    .stats { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .stat { background: var(--card); border-radius: 8px; box-shadow: var(--shadow); padding: 0.7rem 1.1rem; }
+    .stat .n { font-size: 1.35rem; font-weight: 700; }
+    .stat .l { font-size: 0.7rem; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.04em; }
+    .group { margin-bottom: 1.4rem; }
+    .group h3 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin-bottom: 0.5rem; }
+    .table-wrap { overflow-x: auto; border-radius: 8px; box-shadow: var(--shadow); }
+    table.roles { width: 100%; min-width: 820px; background: var(--card); border-collapse: collapse; }
+    table.roles th, table.roles td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    table.roles th { background: var(--head); font-weight: 600; color: var(--text-light); text-transform: uppercase; font-size: 0.7rem; }
+    .badge { display: inline-block; padding: 0.14rem 0.5rem; border-radius: 12px; font-size: 0.74rem; font-weight: 600; }
+    .prio-High { background: light-dark(#fdecea, #45201f); color: var(--err); }
+    .prio-Medium { background: light-dark(#fff6e0, #3d3110); color: var(--warn); }
+    .prio-Low { background: light-dark(#eaf2fb, #1b3157); color: var(--info-text); }
+    .origin { font-size: 0.72rem; color: var(--text-light); }
+    .muted { color: var(--text-light); }
+    .yes { color: var(--ok); font-weight: 600; }
+    .no { color: light-dark(#b0b7c3, #7d8898); }
+    code { font-size: 0.78rem; background: light-dark(#f4f6f9, #243044); padding: 0.08rem 0.3rem; border-radius: 4px; }
+    dialog { border: none; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); padding: 0; width: min(560px, 94vw); }
+    dialog::backdrop { background: rgba(0,0,0,0.35); }
+    .dlg-head { padding: 1rem 1.2rem; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .dlg-body { padding: 1.1rem 1.2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .dlg-body .full { grid-column: 1 / -1; }
+    .dlg-body label { display: block; font-size: 0.7rem; text-transform: uppercase; color: var(--text-light); font-weight: 600; margin-bottom: 0.25rem; }
+    .dlg-body input, .dlg-body select, .dlg-body textarea { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; font-family: inherit; }
+    .dlg-body textarea { min-height: 74px; font-family: ui-monospace, monospace; font-size: 0.82rem; }
+    .dlg-foot { padding: 0.9rem 1.2rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 0.6rem; }
+    .hint { font-size: 0.76rem; color: var(--text-light); }
+    .msg { padding: 0.6rem 1.2rem; font-size: 0.85rem; }
+    .msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
+    .note { background: light-dark(#eef4fb, #172742); border-left: 3px solid var(--primary, #2f5496); padding: 0.7rem 0.9rem; border-radius: 0 6px 6px 0; font-size: 0.85rem; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <nav></nav>
+  <script src="/js/nav.js"></script>
+
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <h2 style="margin-bottom:0.4rem;">Target Roles</h2>
+      <button class="btn btn-primary" id="btn-add">+ Add Role</button>
+    </div>
+
+    <div class="note">
+      A target role widens <strong>which job titles are worth looking at</strong> — it is not a keyword filter.
+      Every job still goes through the unchanged matching engine and must clear <strong>70%</strong> to appear.
+      Adding a role never lowers that bar.
+    </div>
+
+    <div class="stats" id="stats"></div>
+    <div id="content"><div class="loading"><div class="spinner"></div><p>Loading…</p></div></div>
+  </div>
+
+  <dialog id="dlg">
+    <form method="dialog" id="frm">
+      <div class="dlg-head" id="dlg-title">Add Target Role</div>
+      <div class="msg" id="dlg-msg" hidden></div>
+      <div class="dlg-body">
+        <div class="full"><label>Role title *</label><input name="label" required placeholder="e.g. Email Warmup Engineer"></div>
+        <div><label>Priority</label><select name="priority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+        <div>
+          <label>Description context</label>
+          <select name="context">
+            <option value="">None (title alone decides)</option>
+            <option value="email">Email — require email/SMTP signals</option>
+            <option value="messaging">Messaging — require queue/CPaaS signals</option>
+          </select>
+        </div>
+        <div class="full">
+          <label>Title patterns (optional, one regex per line)</label>
+          <textarea name="patterns" placeholder="Leave blank to derive a strict whole-phrase pattern from the title"></textarea>
+          <div class="hint" id="derived"></div>
+        </div>
+        <div class="full hint">
+          Use <em>description context</em> for broad titles like “Backend Engineer” so they only match when the
+          description actually mentions email/messaging — otherwise a generic title would swamp the feed.
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn" id="btn-preview" value="preview">Preview match</button>
+        <button class="btn btn-primary" id="btn-save" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/roles.js"></script>
+</body>
+</html>

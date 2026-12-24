@@ -37,6 +37,15 @@ export const OPPORTUNITY_STATUSES = {
 export type OpportunityStatusKey = keyof typeof OPPORTUNITY_STATUSES;
 export const OPPORTUNITY_STATUS_KEYS = Object.keys(OPPORTUNITY_STATUSES) as [OpportunityStatusKey, ...OpportunityStatusKey[]];
 
+export const CONNECTION_STATUSES = {
+  DRAFT: "Draft",
+  SENT: "Sent",
+  ACCEPTED: "Accepted",
+  REPLIED: "Replied",
+} as const;
+export type ConnectionStatusKey = keyof typeof CONNECTION_STATUSES;
+export const CONNECTION_STATUS_KEYS = Object.keys(CONNECTION_STATUSES) as [ConnectionStatusKey, ...ConnectionStatusKey[]];
+
 export const LEARNING_STATUSES = {
   TO_LEARN: "To learn",
   IN_PROGRESS: "In progress",

@@ -36,6 +36,8 @@ for (const icon of ["/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", 
   await check(`install icon ${icon} is public`, icon, (res) => status(200)(res) ?? (res.headers.get("content-type")?.includes("image/png") ? null : "not a PNG"));
 }
 await check("the sign-in page links the manifest", "/login", (_res, body) => (body.includes('rel="manifest"') && body.includes("apple-touch-icon") ? null : "no manifest or apple-touch-icon link"));
+await check("the LinkedIn API needs a session", "/api/linkedin", (res) => (res.status === 401 ? null : `expected 401, got ${res.status}`));
+await check("the theme is set before first paint", "/login", (_res, body) => (/<head>[\s\S]*dataset\.theme[\s\S]*<\/head>/.test(body) ? null : "the theme script is not in the head"));
 await check("the mentor API needs a session", "/api/mentor/chat", (res) => (res.status === 401 ? null : `expected 401, got ${res.status}`));
 await check("sign-in page loads", "/login", status(200));
 await check("pages need a session", "/", (res) => (res.status === 307 && res.headers.get("location")?.endsWith("/login") ? null : `expected a redirect to /login, got ${res.status}`));
@@ -48,7 +50,7 @@ await check("writes from another website are blocked", "/api/auth/login", status
 
 if (process.env.SESSION_SECRET && process.env.ADMIN_PASSWORD) {
   const cookie = { cookie: `${SESSION_COOKIE}=${createSessionToken()}` };
-  for (const path of ["/", "/opportunities", "/growth", "/growth?sos=1", "/growth?section=today", "/growth?section=debriefs", "/growth?section=roadmap", "/portfolio", "/briefings"]) {
+  for (const path of ["/", "/opportunities", "/growth", "/growth?sos=1", "/growth?section=today", "/growth?section=debriefs", "/growth?section=roadmap", "/portfolio", "/briefings", "/linkedin", "/finder"]) {
     await check(`signed in: ${path} renders`, path, (res, body) => status(200)(res) ?? (body.includes("could not load") ? "the error page was shown" : null), cookie);
   }
   await check("signed in: JSON export downloads", "/api/export", (res, body) => status(200)(res) ?? (res.headers.get("content-disposition")?.includes("attachment") && body.includes('"exportedAt"') ? null : "not a download"), cookie);
