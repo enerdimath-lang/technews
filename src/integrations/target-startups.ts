@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { companyDomain } from "@/modules/opportunities/lookup";
 import type { ProjectKey } from "@/modules/portfolio/projects";
 
 /**
@@ -32,6 +33,8 @@ export type TargetCompany = {
   domainFocus: string;
   targetRoles: string[];
   careersUrl: string;
+  /** The company's own site, for the Hunter and website lookups. */
+  domain: string;
   contactEmail: string | null;
   fitScore: number;
 };
@@ -112,9 +115,15 @@ const SEO: Row[] = [
   ["Writesonic", "US / India", "AI content and AI-search (GEO) visibility tools", "https://writesonic.com/careers", 90],
 ];
 
+/** Where the careers page is hosted elsewhere, or belongs to a parent company, the product's own domain is given here. */
+const DOMAINS: Record<string, string> = {
+  Dust: "dust.tt", Composio: "composio.dev", "Postmark (ActiveCampaign)": "postmarkapp.com", "Mailgun (Sinch)": "mailgun.com",
+  "SendGrid (Twilio)": "sendgrid.com", "MarketMuse (Siteimprove)": "marketmuse.com", "Surfer SEO": "surferseo.com",
+};
+
 const DEFAULT_ROLES: Record<TargetTrack, string[]> = { fde: FDE_ROLES, email: EMAIL_ROLES, seo: SEO_ROLES };
 const rows = (track: TargetTrack, list: Row[]): TargetCompany[] =>
-  list.map(([company, region, domainFocus, careersUrl, fitScore, targetRoles]) => ({ company, track, region, domainFocus, targetRoles: targetRoles ?? DEFAULT_ROLES[track], careersUrl, contactEmail: null, fitScore }));
+  list.map(([company, region, domainFocus, careersUrl, fitScore, targetRoles]) => ({ company, track, region, domainFocus, targetRoles: targetRoles ?? DEFAULT_ROLES[track], careersUrl, domain: DOMAINS[company] ?? companyDomain(careersUrl) ?? "", contactEmail: null, fitScore }));
 
 export const TARGET_COMPANIES: TargetCompany[] = [...rows("fde", FDE), ...rows("email", EMAIL), ...rows("seo", SEO)];
 

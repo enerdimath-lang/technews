@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, ExternalLink, Send } from "lucide-react";
+import { AtSign, BellRing, ExternalLink, Globe, Send, Users } from "lucide-react";
 import { useState } from "react";
 import { api, useAction } from "@/modules/shared/components/client";
 import { DraftDialog } from "@/modules/shared/components/DraftDialog";
@@ -10,6 +10,8 @@ import { COMPANY_SIZES, OPPORTUNITY_STATUSES, OPPORTUNITY_STATUS_KEYS, ROLE_TYPE
 import { formatDate } from "@/modules/shared/dates";
 import { LinkedInNoteButton } from "@/modules/linkedin/components/Connections";
 import { followUpMessage } from "@/modules/opportunities/followup";
+import { lookupLinks } from "@/modules/opportunities/lookup";
+import { TARGET_SOURCE, targetById } from "@/integrations/target-startups";
 
 /** For a freelance lead, "applied" means the pitch was sent. */
 const statusLabel = (status: OpportunityStatusKey, freelance: boolean) => (status === "APPLIED" && freelance ? "Pitch sent" : OPPORTUNITY_STATUSES[status]);
@@ -23,6 +25,9 @@ export function OpportunityCard({ job, due = false }: { job: Omit<Opportunity, "
   const setStatus = (status: OpportunityStatusKey) => run(() => api(`/api/opportunities/${job.id}`, "PATCH", { status }));
   const markFollowedUp = async () => { if (await setStatus("FOLLOW_UP")) setNudging(false); };
   const nudge = followUpMessage(job);
+  const target = job.source === TARGET_SOURCE ? targetById(job.id) : null;
+  const lookup = lookupLinks(job.company, job.url, target ? target.domain : undefined);
+  const lookupLink = "inline-flex min-h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px] font-medium text-muted hover:bg-sunken hover:text-ink";
 
   return (
     <article className={`card flex gap-3 p-4 sm:gap-5 sm:p-5 ${due ? "border-amber" : ""}`}>
@@ -63,6 +68,12 @@ export function OpportunityCard({ job, due = false }: { job: Omit<Opportunity, "
           </select>
           {job.status === "NEW" && <button disabled={busy} onClick={() => setStatus("APPLIED")} className="btn">{freelance ? "Mark pitch sent" : "Mark applied"}</button>}
         </div>
+        <nav aria-label={`Find a contact at ${job.company}`} className="mt-3 flex flex-wrap items-center gap-1.5">
+          {job.url && <a href={job.url} target="_blank" rel="noopener noreferrer" className={lookupLink}><ExternalLink size={13} />{target ? "Open careers page" : "Open listing"}</a>}
+          {lookup.hunter && <a href={lookup.hunter} target="_blank" rel="noopener noreferrer" title={`Email pattern and public contacts for ${lookup.domain}`} className={lookupLink}><AtSign size={13} />Find emails (Hunter)</a>}
+          <a href={lookup.linkedin} target="_blank" rel="noopener noreferrer" title="Engineering managers and recruiters at this company" className={lookupLink}><Users size={13} />Find people (LinkedIn)</a>
+          {lookup.website && <a href={lookup.website} target="_blank" rel="noopener noreferrer" title={lookup.domain ?? undefined} className={lookupLink}><Globe size={13} />Company website</a>}
+        </nav>
         <ErrorText>{error}</ErrorText>
       </div>
       <DraftDialog drawer title={`${freelance ? "Pitch" : "Application note"}: ${job.company}`} endpoint="/api/ai/pitch" id={job.id} open={pitching} onClose={() => setPitching(false)} />

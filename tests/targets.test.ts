@@ -82,3 +82,21 @@ test("the LinkedIn note for a target company leads with the track's project, sou
     "Hi Sam, came across Halon's work on a scriptable MTA. I have 2+ years hands-on and built Mobius Mailer on KumoMTA (warmup, suppression, DMARC). I'm available immediately in January. Happy to share the GitHub repo if you're hiring.",
   );
 });
+
+test("lookup links use the company's own domain and never a job board's", async () => {
+  const { companyDomain, lookupLinks } = await import("@/modules/opportunities/lookup");
+  assert.deepEqual(
+    ["https://resend.com/careers", "https://www.screamingfrog.co.uk/careers/", "https://careers.semrush.com/", "https://airbyte.com/company/careers", "https://www.botify.com/careers"].map(companyDomain),
+    ["resend.com", "screamingfrog.co.uk", "semrush.com", "airbyte.com", "botify.com"],
+  );
+  // A listing on a job board says nothing about the employer's domain, so no email or website link is offered.
+  for (const url of ["https://boards.greenhouse.io/acme/jobs/1", "https://jobs.lever.co/acme/1", "https://jobs.ashbyhq.com/dust", "https://www.linkedin.com/jobs/view/1", "https://remotive.com/remote-jobs/1", "https://www.reddit.com/r/forhire/1", "mailto:a@b.com", "not a url", null]) assert.equal(companyDomain(url), null, String(url));
+  const board = lookupLinks("Acme (YC S24)", "https://boards.greenhouse.io/acme/jobs/1");
+  assert.deepEqual([board.hunter, board.website], [null, null]);
+  assert.equal(board.linkedin, "https://www.linkedin.com/search/results/people/?keywords=Acme%20engineering%20manager%20OR%20recruiter");
+  assert.deepEqual(lookupLinks("Resend", "https://resend.com/careers"), { domain: "resend.com", hunter: "https://hunter.io/search/resend.com", website: "https://resend.com", linkedin: "https://www.linkedin.com/search/results/people/?keywords=Resend%20engineering%20manager%20OR%20recruiter" });
+  // Every target company has its own domain, including the ones whose careers page is hosted elsewhere.
+  for (const t of TARGET_COMPANIES) assert.match(t.domain, /^[a-z0-9-]+(\.[a-z0-9-]+)+$/, t.company);
+  const domainOf = (company: string) => TARGET_COMPANIES.find((t) => t.company === company)!.domain;
+  assert.deepEqual(["Dust", "Composio", "Postmark (ActiveCampaign)", "SendGrid (Twilio)", "Screaming Frog"].map(domainOf), ["dust.tt", "composio.dev", "postmarkapp.com", "sendgrid.com", "screamingfrog.co.uk"]);
+});
