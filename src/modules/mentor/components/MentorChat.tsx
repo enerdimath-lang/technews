@@ -32,7 +32,7 @@ type Turn =
   | { role: "mentor"; content: string; feedback: MentorFeedback | null; telugu: string | null; logged: string[]; ai: boolean };
 
 /** A curriculum module or FDE principle the mock interviewer is asked to quiz on. */
-export type MentorFocus = { id: string; label: string; kind: "module" | "principle" };
+export type MentorFocus = { id: string; label: string; kind: "module" | "principle" | "project" };
 export type MentorStats = { readToday: number; unread: number; appliedToday: number; followUpsDue: number; streak: number };
 
 const SOS_SECONDS = 5 * 60;
@@ -346,7 +346,7 @@ export function MentorChat({ stats, aiEnabled, sos, focus = null }: { stats: Men
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5">
-        <h2 className="font-bold">{MENTOR_MODES[mode].label}{mode === "roleplay" && <span className="font-normal text-muted">: {ROLEPLAY_PRESETS[preset].label}</span>}{mode === "interview" && quiz && <span className="font-normal text-muted">: {quiz.kind === "module" ? "quiz on " : ""}{quiz.label}</span>}</h2>
+        <h2 className="font-bold">{MENTOR_MODES[mode].label}{mode === "roleplay" && <span className="font-normal text-muted">: {ROLEPLAY_PRESETS[preset].label}</span>}{mode === "interview" && quiz && <span className="font-normal text-muted">: {quiz.kind === "module" ? "quiz on " : quiz.kind === "project" ? "explaining " : ""}{quiz.label}</span>}</h2>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => begin(mode, preset)} disabled={busy} className="btn"><RotateCcw size={15} />Restart</button>
           <button onClick={leave} className="btn">Change mode</button>

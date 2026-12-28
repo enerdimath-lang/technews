@@ -717,7 +717,13 @@ export function planWeek(startDay: string, today: string) {
 }
 
 /** `detail` is the track's name for a module, and the long explanation for a principle. */
-export type QuizFocus = { id: string; kind: "module" | "principle"; label: string; topics: string[]; detail: string };
+export type QuizFocus = {
+  id: string; kind: "module" | "principle" | "project"; label: string; topics: string[]; detail: string;
+  /** For a project: the facts behind each topic, in the same order, so answers are checked against the real system. */
+  facts?: string[];
+  /** For a project: a model answer for each topic, in the same order. */
+  answers?: string[];
+};
 
 /** What the Voice Mentor quizzes on for "Quiz me on this module" and "Practice this principle". */
 export function quizFocus(id: string | undefined | null): QuizFocus | null {

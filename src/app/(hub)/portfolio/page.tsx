@@ -6,6 +6,7 @@ import { istDay } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { Curriculum } from "@/modules/growth/components/Curriculum";
 import { ProjectCard } from "@/modules/portfolio/components/ProjectCard";
+import { ProjectWalkthroughs } from "@/modules/portfolio/components/ProjectWalkthroughs";
 import { ResumeSummary } from "@/modules/portfolio/components/ResumeSummary";
 import { AddWin, WinCard } from "@/modules/portfolio/components/WinsVault";
 import { getProjectsWithLinks, getResumeSummary } from "@/modules/portfolio/data";
@@ -14,10 +15,11 @@ export const metadata: Metadata = { title: "Portfolio & Roadmap" };
 
 const SECTIONS = [
   { value: "", label: "Portfolio" },
+  { value: "projects", label: "Project walkthroughs" },
   { value: "curriculum", label: "Curriculum" },
 ];
 
-export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ section?: string | string[]; track?: string | string[] }> }) {
+export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ section?: string | string[]; track?: string | string[]; project?: string | string[] }> }) {
   await requirePageSession();
   const params = await searchParams;
   const curriculum = params.section === "curriculum";
@@ -28,7 +30,9 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
         <p className="mt-1 text-muted">What you have built, and what you are learning next.</p>
       </div>
       <div className="mb-6"><FilterPills name="section" label="Section" options={SECTIONS} /></div>
-      {curriculum ? <Curriculum today={istDay()} trackId={typeof params.track === "string" ? params.track : ""} /> : <Portfolio />}
+      {curriculum ? <Curriculum today={istDay()} trackId={typeof params.track === "string" ? params.track : ""} />
+        : params.section === "projects" ? <ProjectWalkthroughs projectKey={typeof params.project === "string" ? params.project : ""} />
+        : <Portfolio />}
     </>
   );
 }

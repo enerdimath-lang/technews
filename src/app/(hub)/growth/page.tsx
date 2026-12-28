@@ -10,7 +10,8 @@ import { DrillCard } from "@/modules/growth/components/DrillCard";
 import { QuestionBank } from "@/modules/growth/components/QuestionBank";
 import { Scorecard } from "@/modules/growth/components/Scorecard";
 import { WeeklyScoreboard } from "@/modules/growth/components/WeeklyScoreboard";
-import { quizFocus, type QuizFocus } from "@/modules/growth/curriculum";
+import type { QuizFocus } from "@/modules/growth/curriculum";
+import { resolveFocus } from "@/modules/mentor/focus";
 import { FDE_PROMPTS, promptsFor, SPOKEN_PROMPTS } from "@/modules/growth/prompts";
 import { weeklyScore } from "@/modules/growth/scoreboard";
 import { isLlmConfigured } from "@/integrations/llm";
@@ -33,8 +34,8 @@ export default async function GrowthPage({ searchParams }: { searchParams: Promi
   const sos = params.sos === "1";
   // The roadmap became the FDE curriculum on the Portfolio & Roadmap tab.
   if (params.section === "roadmap") redirect("/portfolio?section=curriculum");
-  // "Quiz me on this module" and "Practice this principle" open the mentor on one topic.
-  const focus = sos || typeof params.focus !== "string" ? null : quizFocus(params.focus);
+  // "Quiz me on this module", "Practice this principle" and "Practice explaining this project" open the mentor on one topic.
+  const focus = sos || typeof params.focus !== "string" ? null : resolveFocus(params.focus);
   const section = sos || focus ? "" : SECTIONS.find((s) => s.value === params.section)?.value ?? "";
   const today = istDay();
   const score = await weeklyScore(today);

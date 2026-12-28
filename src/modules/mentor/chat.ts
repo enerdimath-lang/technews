@@ -4,7 +4,8 @@ import { istDay } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { log } from "@/modules/shared/logger";
 import { truncate } from "@/modules/shared/text";
-import { quizFocus, type QuizFocus } from "@/modules/growth/curriculum";
+import type { QuizFocus } from "@/modules/growth/curriculum";
+import { resolveFocus } from "@/modules/mentor/focus";
 import { getMentorContext, type MentorContext } from "@/modules/mentor/context";
 import { ROLEPLAY_PRESETS, type MentorLanguage, type MentorMessage, type MentorMode, type MentorReply, type RoleplayPreset } from "@/modules/mentor/modes";
 import { scriptedReply } from "@/modules/mentor/scripted";
@@ -39,7 +40,12 @@ Set "telugu" to one or two sentences in Telugu script explaining the key English
 };
 
 /** Narrows the mock interviewer to one curriculum module or one FDE principle. The text comes from curriculum.ts, never from the request. */
-const focusPrompt = (focus: QuizFocus) => focus.kind === "module"
+const focusPrompt = (focus: QuizFocus) => focus.kind === "project"
+  ? `FOCUS: they are practising explaining their own project, ${focus.label}, out loud. ${focus.detail}
+Ask one question per turn. Start with the end-to-end flow, then move through the modules in a mixed order: what a module does, why it exists, how it works, and what would break without it. Push for specifics when an answer is vague.
+These facts are the ground truth. Score each answer on whether it matches them and on how clearly it was said. In "upgradedAnswer" give the answer in the first person using only these facts; never add customers, numbers or features that are not here.
+${focus.topics.map((t, i) => `- ${t}: ${focus.facts?.[i] ?? ""}`).join("\n")}`
+  : focus.kind === "module"
   ? `FOCUS: this session is a quiz on one module of their "${focus.detail}" study track: "${focus.label}".
 Ask only about these topics, one question per turn, starting easy and getting harder, mixing "explain it", "how would you build it" and "what goes wrong" questions:
 ${focus.topics.map((t) => `- ${t}`).join("\n")}
@@ -78,7 +84,7 @@ const forModel = (ctx: MentorContext) => ({ today: ctx.today, news: ctx.news, jo
 
 export async function mentorReply(request: MentorRequest): Promise<MentorReply> {
   const { mode, preset, messages } = request;
-  const focus = mode === "interview" ? quizFocus(request.focus) : null;
+  const focus = mode === "interview" ? resolveFocus(request.focus) : null;
   const ctx = await getMentorContext();
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
   let answer: { say: string; feedback: MentorReply["feedback"]; telugu: string | null; log?: { priority?: string; decision?: string; promise?: string } | null } | null = null;

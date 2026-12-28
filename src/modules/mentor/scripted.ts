@@ -93,10 +93,12 @@ const PRINCIPLE_TURNS = [
 ];
 const focusQuestion = (focus: QuizFocus, turn: number) => focus.kind === "principle"
   ? PRINCIPLE_TURNS[turn % PRINCIPLE_TURNS.length]!
+  : focus.kind === "project"
+    ? turn === 0 ? `Walk me through ${focus.topics[0]}, from where it starts to where it ends.` : `In ${focus.label}, explain ${focus.topics[turn % focus.topics.length]}: what it does, why you built it and how it works.`
   : `Explain this the way you would to a client's IT team, with one concrete example: ${focus.topics[turn % focus.topics.length]}.`;
 
 /** Without AI the facts cannot be checked, so a quiz answer is scored on length, filler words and whether it used the topic's own terms. */
-function focusFeedback(answer: string, about: string): MentorFeedback {
+function focusFeedback(answer: string, about: string, modelAnswer = ""): MentorFeedback {
   const said = new Set(keyWords(answer));
   const terms = [...new Set(keyWords(about))];
   const used = terms.filter((w) => said.has(w)).length;
@@ -109,17 +111,18 @@ function focusFeedback(answer: string, about: string): MentorFeedback {
     fixes: [
       onTopic ? "" : "Name the topic's key terms and say what each one does.",
       words < 60 ? "It was too short. Define it, give one example, then say what goes wrong without it." : words > 220 ? "It was long. Lead with the definition, then one example." : "",
-      "The scripted mentor cannot check facts. Compare your answer with the module's linked documentation, or add LLM_API_KEY for a real review.",
+      modelAnswer ? "The scripted mentor only checks which terms you used. Compare your answer with the one below, or add LLM_API_KEY for a real review." : "The scripted mentor cannot check facts. Compare your answer with the module's linked documentation, or add LLM_API_KEY for a real review.",
     ].filter(Boolean),
-    upgradedAnswer: "",
+    upgradedAnswer: modelAnswer,
   };
 }
 
 function focusedInterview(messages: MentorMessage[], focus: QuizFocus): ScriptedReply {
   const turn = userTurns(messages);
-  if (turn === 0) return reply(`${focus.kind === "principle" ? `Let's practise ${focus.label}. ${focus.topics[0]}` : `This is a quiz on ${focus.label}. One question at a time.`} ${focusQuestion(focus, 0)}`);
-  const about = focus.kind === "principle" ? `${focus.label} ${focus.topics[0]} ${focus.detail}` : focus.topics[(turn - 1) % focus.topics.length]!;
-  return reply(`Next. ${focusQuestion(focus, turn)}`, { feedback: focusFeedback(lastUser(messages), about) });
+  if (turn === 0) return reply(`${focus.kind === "principle" ? `Let's practise ${focus.label}. ${focus.topics[0]}` : focus.kind === "project" ? `Let's practise explaining ${focus.label} out loud. One question at a time.` : `This is a quiz on ${focus.label}. One question at a time.`} ${focusQuestion(focus, 0)}`);
+  const asked = (turn - 1) % focus.topics.length;
+  const about = focus.kind === "principle" ? `${focus.label} ${focus.topics[0]} ${focus.detail}` : focus.facts?.[asked] ?? focus.topics[asked]!;
+  return reply(`Next. ${focusQuestion(focus, turn)}`, { feedback: focusFeedback(lastUser(messages), about, focus.answers?.[asked]) });
 }
 
 const SCRIPTS: Record<RoleplayPreset, string[]> = {

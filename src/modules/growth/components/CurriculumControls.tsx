@@ -7,12 +7,12 @@ import { ErrorText } from "@/modules/shared/components/ui";
 import { PACES, PACE_KEYS, PLAN_WEEKS, type PaceKey } from "@/modules/growth/curriculum";
 
 /** One topic or assignment: tick it when done. */
-export function TickItem({ id, text, done }: { id: string; text: string; done: boolean }) {
+export function TickItem({ id, text, done, endpoint = "/api/curriculum/progress" }: { id: string; text: string; done: boolean; /** Where the tick is saved. */ endpoint?: string }) {
   const { run, busy, error } = useAction();
   return (
     <li>
       <label className="flex cursor-pointer items-start gap-3 py-1.5">
-        <input type="checkbox" checked={done} disabled={busy} onChange={() => run(() => api("/api/curriculum/progress", "PUT", { itemId: id, done: !done }))} className="mt-0.5 size-5 shrink-0 accent-accent" />
+        <input type="checkbox" checked={done} disabled={busy} onChange={() => run(() => api(endpoint, "PUT", { itemId: id, done: !done }))} className="mt-0.5 size-5 shrink-0 accent-accent" />
         <span className={`leading-snug break-words ${done ? "text-muted line-through" : ""}`}>{text}</span>
       </label>
       <ErrorText>{error}</ErrorText>
