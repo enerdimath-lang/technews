@@ -11,6 +11,10 @@ About 2 years of hands-on experience: looking for roles that ask for 1 to 3 year
 Open to full-time, freelance, contract and part-time work: remote, Hyderabad, India or global.
 Prefers small teams (5-50 people) where the founder is reachable directly.`;
 
+/** Stated in every pitch and LinkedIn note. Change these two lines when they stop being true. */
+export const EXPERIENCE_CLAIM = "2+ years of hands-on experience";
+export const AVAILABILITY_LINE = "I'm available immediately in January.";
+
 /**
  * The resume summary that pitches are written from. You can change it on the
  * Portfolio tab without touching code; this is only the starting text.

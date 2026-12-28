@@ -4,6 +4,7 @@ import { TARGET_COMPANIES, TARGET_SOURCE, TARGET_TRACKS, targetById, targetIds, 
 import { NOTE_LIMIT, templateNote } from "@/modules/linkedin/note";
 import { templatePitch, type PitchJob } from "@/modules/opportunities/pitch";
 import { PROJECT_LEADS } from "@/modules/portfolio/projects";
+import { longSentences, soundsStiff } from "@/modules/shared/tone";
 
 test("the directory has 60 companies in three tracks, with no invented contact details", () => {
   assert.equal(TARGET_COMPANIES.length, 60);
@@ -33,35 +34,51 @@ const job = (company: string): PitchJob => {
   return { title: target.targetRoles.join(" / "), company, description: "", skillsMatched: [TARGET_TRACKS[target.track].label], roleType: "FULL_TIME", source: TARGET_SOURCE, target };
 };
 
-test("each track's pitch leads with its own project and is an introduction, not an application", () => {
-  const email = templatePitch(job("Resend"), "Backend and data engineer. Second sentence.");
+test("each track's pitch leads with its own project, in a human voice, and is a hello, not an application", () => {
+  const email = templatePitch(job("Resend"));
   assert.equal(email.project.key, "mobius-mailer");
-  assert.match(email.lines[1]!, /Mobius Mailer.*SMTP.*IP warmup.*fail closed.*DMARC/);
-  const seo = templatePitch(job("Botify"), "Summary.");
+  assert.deepEqual(email.lines, [
+    "Hi Resend team, came across your work on an email API for developers.",
+    "I have 2+ years of hands-on experience building this kind of system.",
+    "I built Mobius Mailer, an email platform on KumoMTA. It handles SMTP sending, IP warmup, fail-closed suppression and DNS/DMARC checks.",
+    "I'm available immediately in January. Happy to share the GitHub repo if you're hiring.",
+  ]);
+  const seo = templatePitch(job("Botify"));
   assert.equal(seo.project.key, "seo-platform");
-  assert.match(seo.lines[1]!, /56-module technical SEO automation platform.*Search Console and GA4 data pipelines.*crawl audits.*human approval/);
-  const fde = templatePitch(job("Sierra"), "Summary.");
+  assert.match(seo.lines[2]!, /SEO Automation Platform with 56 modules\. It runs GSC\/GA4 pipelines, crawl audits and human-in-the-loop approvals\./);
+  // No public repository for the SEO platform, so it offers a chat instead of a repo.
+  assert.match(seo.lines[3]!, /Open to a quick 10-min chat this week\?$/);
+  const fde = templatePitch(job("Sierra"));
   assert.equal(fde.project.key, "quotering");
-  assert.match(fde.lines[1]!, /QuoteRing.*own across systems.*ETL/);
+  assert.match(fde.lines[2]!, /I built QuoteRing end to end\. I own its APIs, webhooks and ETL across 7 vendors/);
   // A data company whose description would otherwise match the SEO project still leads with QuoteRing.
-  assert.equal(templatePitch(job("Airbyte"), "Summary.").project.key, "quotering");
-  for (const pitch of [email, seo, fde]) {
-    assert.equal(pitch.lines.length, 4);
-    assert.doesNotMatch(pitch.lines[0]!, /applying for/);
-    assert.match(pitch.lines[0]!, /would like to be considered for .+ roles\.$/);
+  assert.equal(templatePitch(job("Airbyte")).project.key, "quotering");
+  for (const t of TARGET_COMPANIES) {
+    const text = templatePitch(job(t.company)).lines.join("\n");
+    assert.equal(soundsStiff(text), false, text);
+    assert.doesNotMatch(text, /applying for|\brole\b/, t.company);
+    assert.match(text, /2\+ years of hands-on experience/);
+    assert.match(text, /I'm available immediately in January\./);
+    // Every sentence after the opener is short; the opener carries the company's own focus.
+    assert.deepEqual(longSentences(text.split("\n").slice(1).join("\n")), [], t.company);
+    assert.deepEqual(longSentences(text.split("\n")[0]!, 18), [], t.company);
   }
-  for (const lead of Object.values(PROJECT_LEADS)) assert.doesNotMatch(`${lead.pitch} ${lead.note}`, /\b(customers?|revenue|users|clients|\$)\b/i);
 });
 
-test("the LinkedIn note for a target company leads with the track's project and fits the limit", () => {
+test("the LinkedIn note for a target company leads with the track's project, sounds human and fits the limit", () => {
   for (const t of TARGET_COMPANIES) {
     const lead = TARGET_TRACKS[t.track].project;
     for (const name of ["", "Priya Sharma"]) {
       const note = templateNote({ name, company: t.company, role: "", context: t.domainFocus, lead });
       assert.ok(note.length <= NOTE_LIMIT, `${t.company}: ${note.length}`);
-      assert.ok(note.includes(PROJECT_LEADS[lead].note), `${t.company}: ${note}`);
-      assert.doesNotMatch(note, /I saw the .* role/);
+      assert.ok(note.includes(`I have 2+ years hands-on and ${PROJECT_LEADS[lead].note}.`), `${t.company}: ${note}`);
+      assert.equal(soundsStiff(note), false, note);
+      assert.doesNotMatch(note, /\brole\b/);
+      assert.match(note, /(Open to a quick 10-min chat this week\?|Happy to share the GitHub repo if you're hiring\.)$/);
     }
   }
-  assert.match(templateNote({ name: "Sam", company: "Halon", role: "", context: "a scriptable MTA", lead: "mobius-mailer" }), /^Hi Sam, I follow Halon's work on a scriptable MTA\. I built Mobius Mailer on KumoMTA/);
+  assert.equal(
+    templateNote({ name: "Sam", company: "Halon", role: "", context: "a scriptable MTA", lead: "mobius-mailer" }),
+    "Hi Sam, came across Halon's work on a scriptable MTA. I have 2+ years hands-on and built Mobius Mailer on KumoMTA (warmup, suppression, DMARC). I'm available immediately in January. Happy to share the GitHub repo if you're hiring.",
+  );
 });

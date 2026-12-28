@@ -8,7 +8,8 @@ import { followUpMessage, isFollowUpDue } from "@/modules/opportunities/followup
 import { basicJobScore } from "@/modules/opportunities/heuristics";
 import { parseReddit } from "@/integrations/jobFeeds";
 import { templatePitch, type PitchJob } from "@/modules/opportunities/pitch";
-import { pickProject, PROJECTS } from "@/modules/portfolio/projects";
+import { pickProject, PROJECT_LEADS, PROJECTS } from "@/modules/portfolio/projects";
+import { longSentences, soundsStiff } from "@/modules/shared/tone";
 import { CATEGORY_KEYS, TRACKS } from "@/modules/shared/constants";
 import { DEFAULT_RESUME_SUMMARY } from "@/modules/shared/profile";
 import { dayStreak, weekOf } from "@/modules/shared/dates";
@@ -42,26 +43,34 @@ test("each listing is pitched with the project that fits it", () => {
   assert.equal(pickProject("Something unrelated").key, "quotering");
 });
 
-test("the template pitch is four honest lines built from the listing, one project and the saved summary", () => {
+test("the template pitch is four short, human lines: opener, 2+ years, one project, availability and a casual ask", () => {
   const job: PitchJob = { title: "Email Infrastructure Engineer", company: "Acme", description: "Run KumoMTA and improve deliverability.", skillsMatched: ["Email Infrastructure", "Node.js"], roleType: "FULL_TIME", source: "Remotive" };
-  const { project, lines } = templatePitch(job, "Backend and integration engineer who builds multi-tenant products end to end. Second sentence.");
+  const { project, lines } = templatePitch(job);
   assert.equal(project.key, "mobius-mailer");
-  assert.equal(lines.length, 4);
-  assert.match(lines[0]!, /Acme team.*Email Infrastructure Engineer.*Email Infrastructure, Node\.js/);
-  assert.ok(lines[1]!.includes(project.proof));
-  assert.equal(lines[2], "About me: Backend and integration engineer who builds multi-tenant products end to end.");
-  assert.match(lines[3]!, /15-minute call.*Mobius Mailer/);
-  const dm = templatePitch({ ...job, roleType: "FREELANCE", source: "Reddit" }, "Summary sentence that is long enough to keep.").lines[0]!;
-  assert.match(dm, /^Hi, I saw your post "Email Infrastructure Engineer"/);
+  assert.deepEqual(lines, [
+    "Hi Acme team, saw your Email Infrastructure Engineer role.",
+    "I have 2+ years of hands-on experience with Email Infrastructure and Node.js.",
+    "I built Mobius Mailer, an email platform on KumoMTA. It handles SMTP sending, IP warmup, fail-closed suppression and DNS/DMARC checks.",
+    "I'm available immediately in January. Open to a quick 10-min chat this week?",
+  ]);
+  const dm = templatePitch({ ...job, roleType: "FREELANCE", source: "Reddit" }).lines;
+  assert.equal(dm[0], 'Hi, saw your post "Email Infrastructure Engineer".');
+  for (const text of [lines.join("\n"), dm.join("\n")]) {
+    assert.equal(soundsStiff(text), false, text);
+    assert.deepEqual(longSentences(text), [], text);
+  }
   // Nothing a pitch says about a project may claim customers or money.
-  for (const p of PROJECTS) assert.doesNotMatch(p.proof, /\b(customers?|revenue|users|clients|\$)\b/i, p.name);
+  for (const p of PROJECTS) assert.doesNotMatch(`${p.proof} ${PROJECT_LEADS[p.key].pitch} ${PROJECT_LEADS[p.key].note}`, /\b(customers?|revenue|users|clients|\$)\b/i, p.name);
+  assert.ok(soundsStiff("I am writing because I would like to leverage my skills") && soundsStiff("Excited to connect!"));
 });
 
-test("data engineering pitches foreground production pipelines and SQL workflows", () => {
+test("data engineering pitches lead with the GSC/GA4 pipelines", () => {
   const job: PitchJob = { title: "Data Engineer", company: "Acme", description: "Build SQL ETL pipelines with Snowflake and GA4.", skillsMatched: ["SQL / PostgreSQL", "ETL / Data Pipelines"], roleType: "FULL_TIME", source: "LinkedIn" };
-  const { project, lines } = templatePitch(job, DEFAULT_RESUME_SUMMARY);
+  const { project, lines } = templatePitch(job);
   assert.equal(project.key, "seo-platform");
-  assert.match(lines[2]!, /production systems, automated GSC\/GA4 data pipelines and Snowflake\/SQL workflows/);
+  assert.equal(lines[1], "I have 2+ years of hands-on experience with SQL / PostgreSQL and ETL / Data Pipelines.");
+  assert.match(lines[2]!, /SEO Automation Platform.*GSC\/GA4 pipelines/);
+  assert.match(DEFAULT_RESUME_SUMMARY, /automated GSC\/GA4 data pipelines and Snowflake\/SQL workflows/);
 });
 
 test("the core stack scores well and unrelated roles do not", () => {
@@ -166,22 +175,26 @@ test("the link-preview lookup refuses names that point at this machine or a priv
   assert.equal((await resolve("localhost")).code, "EPRIVATE");
 });
 
-test("a LinkedIn note is personal, honest, and never longer than 280 characters", async () => {
+test("a LinkedIn note sounds like a person, states the 2+ years, and is never longer than 280 characters", async () => {
   const { fitNote, NOTE_LIMIT, templateNote } = await import("@/modules/linkedin/note");
   const email = templateNote({ name: "Priya Sharma", company: "Mailco", role: "Email Deliverability Engineer", context: "" });
-  assert.match(email, /^Hi Priya, I saw the Email Deliverability Engineer role at Mailco\. I build email infrastructure on KumoMTA/);
+  assert.equal(email, "Hi Priya, saw the Email Deliverability Engineer role at Mailco. I have 2+ years hands-on and built Mobius Mailer on KumoMTA (warmup, suppression, DMARC). I'm available immediately in January. Open to a quick 10-min chat this week?");
   const data = templateNote({ name: "Arun", company: "DataCo", role: "Data Engineer", context: "" });
-  assert.match(data, /automated GSC\/GA4 data pipelines and production Snowflake\/SQL workflows/);
+  assert.match(data, /^Hi Arun, saw the Data Engineer role at DataCo\. I have 2\+ years hands-on and build GSC\/GA4 data pipelines and Snowflake\/SQL workflows\./);
   const fde = templateNote({ name: "", company: "Acme", role: "Forward Deployed Engineer - Acme Ltd (Remote)", context: "" });
-  assert.match(fde, /^Hi, I saw the Forward Deployed Engineer role at Acme\. I build FDE-style integrations and AI agents/);
-  assert.match(templateNote({ name: "Sam", company: "Acme", role: "", context: "your post on webhooks." }), /^Hi Sam, I am reaching out about your post on webhooks at Acme\./);
-  assert.match(templateNote({ name: "Sam", company: "Acme", role: "", context: "" }), /I follow the work Acme is doing/);
-  const cases = [email, data, fde, templateNote({ name: "A very long first name indeed", company: "An Extremely Long Company Name Incorporated International", role: "Senior Staff Principal Forward Deployed Solutions Implementation Engineer for Enterprise Teams", context: "x".repeat(400) })];
-  for (const note of cases) {
+  assert.match(fde, /^Hi, saw the Forward Deployed Engineer role at Acme\. I have 2\+ years hands-on and built QuoteRing: 7 vendor APIs plus ETL\./);
+  assert.match(templateNote({ name: "Sam", company: "Acme", role: "", context: "your post on webhooks." }), /^Hi Sam, came across your post on webhooks at Acme\./);
+  assert.match(templateNote({ name: "Sam", company: "Acme", role: "", context: "" }), /^Hi Sam, saw what you're building at Acme\./);
+  const long = templateNote({ name: "A very long first name indeed", company: "An Extremely Long Company Name Incorporated International", role: "Senior Staff Principal Forward Deployed Solutions Implementation Engineer for Enterprise Teams", context: "x".repeat(400) });
+  for (const note of [email, data, fde, long]) {
     assert.ok(note.length <= NOTE_LIMIT, `${note.length}: ${note}`);
-    assert.doesNotMatch(note, /\b(customers?|revenue|years of experience|\$)\b/i);
+    assert.doesNotMatch(note, /\b(customers?|revenue|\$)\b/i);
+    assert.match(note, /2\+ years hands-on/);
     assert.match(note, /[.!?]$/);
+    assert.equal(soundsStiff(note), false, note);
   }
+  // Short enough to keep everything: the availability line and the casual question are both there.
+  for (const note of [email, data, fde]) assert.match(note, /I'm available immediately in January\. Open to a quick 10-min chat this week\?$/);
   assert.equal(fitNote("One short sentence. " + "word ".repeat(100), 30), "One short sentence.");
   assert.ok(fitNote("word ".repeat(100), 50).length <= 50);
 });

@@ -27,7 +27,7 @@ export function DraftDialog({ title, endpoint, id, open, onClose, drawer = false
       {error && <button className="btn mt-3" onClick={() => setError(null)}>Try again</button>}
       {result && (
         <div className="grid gap-5">
-          {result.project && <p className="text-sm text-muted">Uses <strong className="text-ink">{result.project}</strong> as proof and your saved resume summary. Read it once and make sure every line is true before you send it.</p>}
+          {result.project && <p className="text-sm text-muted">Uses <strong className="text-ink">{result.project}</strong> as the project. Read it once and make sure every line is true before you send it.</p>}
           {!result.ai && <p className="rounded-lg bg-sunken px-3 py-2 text-sm">This is a basic template. Add LLM_API_KEY to get drafts written for each item.</p>}
           {result.drafts.map((draft, i) => (
             <label key={draft.label} className="grid gap-1.5">
