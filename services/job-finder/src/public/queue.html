@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Apply Queue — Email Infrastructure Jobs</title>
+  <link rel="icon" href="/favicon.svg">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .applied-flag { display:inline-block; padding:0.2rem 0.6rem; border-radius:12px; background:light-dark(#e9f7ef, #12382a); color:var(--ok); font-weight:600; font-size:0.8rem; }
+    dialog#applyDialog { border:none; border-radius:10px; box-shadow:0 10px 40px rgba(0,0,0,0.2); padding:0; width:min(460px,94vw); }
+    dialog#applyDialog::backdrop { background:rgba(0,0,0,0.35); }
+    #applyDialog .h { padding:1rem 1.2rem; border-bottom:1px solid var(--line-soft); font-weight:600; }
+    #applyDialog .b { padding:1rem 1.2rem; display:grid; gap:0.75rem; }
+    #applyDialog label { display:block; font-size:0.7rem; text-transform:uppercase; color:var(--label); font-weight:600; margin-bottom:0.25rem; }
+    #applyDialog input, #applyDialog textarea { width:100%; padding:0.5rem; border:1px solid var(--line-soft); border-radius:6px; font-size:0.9rem; font-family:inherit; }
+    #applyDialog textarea { min-height:64px; }
+    #applyDialog .f { padding:0.85rem 1.2rem; border-top:1px solid var(--line-soft); display:flex; justify-content:flex-end; gap:0.6rem; }
+    #ad-title { font-size:0.85rem; color:var(--label); font-weight:400; margin-top:0.25rem; }
+    .ad-msg { padding:0.5rem 1.2rem; font-size:0.84rem; }
+    .ad-msg.ok { color:var(--ok); } .ad-msg.err { color:var(--err); } .ad-msg.warn { color:var(--warn); }
+    .chip { display:inline-block; padding:0.1rem 0.45rem; border-radius:10px; background:var(--chip); font-size:0.74rem; }
+  </style>
+</head>
+<body>
+  <nav></nav>
+  <script src="/js/nav.js"></script>
+
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h1 style="margin:0;">Daily Apply Queue</h1>
+        <p class="muted" style="margin:4px 0 0;">
+          Your highest-scoring, still-unapplied roles — apply to the top 5–15 today.
+        </p>
+      </div>
+      <div class="filters" style="margin:0;">
+        <select id="profileFilter" title="Which kind of role">
+          <option value="" selected>All profiles</option>
+          <option value="email-infrastructure">Email Infrastructure</option>
+          <option value="backend-automation">Backend &amp; Automation</option>
+        <option value="fde-ai">FDE &amp; AI Implementation</option>
+        </select>
+        <select id="sizeFilter" title="How many to queue">
+          <option value="5">Top 5</option>
+          <option value="10">Top 10</option>
+          <option value="15" selected>Top 15</option>
+        </select>
+        <select id="regionFilter" title="Location region">
+          <option value="" selected>All locations</option>
+          <option value="india">India + Remote</option>
+        </select>
+        <button class="btn btn-primary" onclick="loadQueue()">Refresh</button>
+      </div>
+    </div>
+
+    <div class="stats-bar" id="queueStats" style="margin-top:16px;"></div>
+
+    <div id="queueContent">
+      <div class="loading"><div class="spinner"></div><p>Building your queue...</p></div>
+    </div>
+  </div>
+
+  <dialog id="applyDialog">
+    <form method="dialog">
+      <div class="h">Mark as Applied<div id="ad-title"></div></div>
+      <div class="ad-msg" id="ad-msg" hidden></div>
+      <div class="b">
+        <input type="hidden" id="ad-job">
+        <div><label for="ad-applied">Applied date</label><input type="date" id="ad-applied"></div>
+        <div><label for="ad-followup">Follow-up date</label><input type="date" id="ad-followup"></div>
+        <div><label for="ad-notes">Notes</label><textarea id="ad-notes" placeholder="Referral, cover letter angle, contact…"></textarea></div>
+      </div>
+      <div class="f">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn btn-success" id="ad-save" value="save">Record application</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/jobs.js"></script>
+  <script src="/js/queue.js"></script>
+  <script>
+    document.getElementById('ad-save').addEventListener('click', (e) => { e.preventDefault(); submitApplyDialog(); });
+  </script>
+</body>
+</html>

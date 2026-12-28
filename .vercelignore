@@ -1,0 +1,4 @@
+# Only the Next.js app is deployed to Vercel. The Job Finder needs a long-running machine.
+services
+docs
+tests

@@ -7,3 +7,8 @@ src/generated/
 next-env.d.ts
 *.tsbuildinfo
 .vercel/
+
+# The Job Finder companion service keeps its own ignore rules for data, resumes and builds.
+services/job-finder/.git-original/
+services/job-finder/.claude/settings.local.json
+services/job-finder/output/

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
-import { processNews, scoreJobs } from "@/lib/ingestors/llmProcessor";
+import { processNews } from "@/modules/news/llm";
+import { scoreJobs } from "@/modules/opportunities/llm";
 
 /** A stand-in for any OpenAI-compatible endpoint. */
 let answer: (body: { response_format?: unknown }) => { status?: number; content: string } = () => ({ content: "{}" });
@@ -28,15 +29,17 @@ const story = (title: string) => ({ title, excerpt: "Original source sentence th
 test("with a key, each story gets its own rewrite, and a malformed row falls back alone", async () => {
   answer = () => ({
     content: `Here you go: ${JSON.stringify({ items: [
-      { id: 0, plainTitle: "Simple title one", category: "AI_MODELS", summaryBullets: ["First."], actionableTip: "Tip one.", toolTags: ["React", "React"] },
+      { id: 0, plainTitle: "Simple title one", category: "AI_MODELS", summaryBullets: ["First."], actionableTip: "Tip one.", talkingPoint: "I follow this.", toolTags: ["React", "React"] },
       { id: 1, plainTitle: "Simple title two", category: "DEV_TOOLS", summaryBullets: ["Second."], actionableTip: "Tip two.", toolTags: [] },
       { id: 2, plainTitle: "", category: "NOPE" },
     ] })}`,
   });
   const { results, error } = await processNews([story("Raw one"), story("Raw two"), story("Raw three")]);
   assert.equal(error, null);
-  assert.deepEqual(results[0], { plainTitle: "Simple title one", category: "AI_MODELS", summaryBullets: ["First."], actionableTip: "Tip one.", toolTags: ["React"], aiProcessed: true });
+  assert.deepEqual(results[0], { plainTitle: "Simple title one", category: "AI_MODELS", summaryBullets: ["First."], actionableTip: "Tip one.", talkingPoint: "I follow this.", toolTags: ["React"], aiProcessed: true });
   assert.equal(results[1]!.actionableTip, "Tip two.");
+  // A row without a talking point keeps its rewrite and gets the keyword version of that one field.
+  assert.deepEqual([results[1]!.aiProcessed, results[1]!.talkingPoint.startsWith('I read this week that "Simple title two".')], [true, true]);
   assert.deepEqual([results[2]!.aiProcessed, results[2]!.plainTitle], [false, "Raw three"]);
   assert.deepEqual([requests[0]!.auth, requests[0]!.model], ["Bearer test-key", "test-model"]);
 });

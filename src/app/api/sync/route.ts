@@ -1,5 +1,5 @@
-import { privateRoute } from "@/lib/api";
-import { runDailySync } from "@/lib/sync";
+import { privateRoute } from "@/modules/shared/api";
+import { runDailySync } from "@/modules/shared/sync";
 
 export const maxDuration = 300;
 

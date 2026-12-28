@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Referral Hunt - Job Aggregator</title>
+  <link rel="icon" href="/favicon.svg">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .referral-actions { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+    .referral-actions .meta { color: var(--text-light); font-size: 0.9rem; margin-left: auto; }
+    table.referral { width: 100%; background: var(--card); border-radius: 8px; box-shadow: var(--shadow); border-collapse: collapse; overflow: hidden; }
+    table.referral th, table.referral td { padding: 0.7rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; vertical-align: top; }
+    table.referral th { background: var(--head); font-weight: 600; color: var(--text-light); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.03em; }
+    table.referral tr:last-child td { border-bottom: none; }
+    table.referral tr:hover td { background: var(--hover); }
+    .score-badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 12px; font-weight: 600; font-size: 0.85rem; }
+    .score-high { background: light-dark(#d4edda, #12382a); color: light-dark(#155724, #7ee2a8); }
+    .score-mid  { background: light-dark(#fff3cd, #3d3110); color: light-dark(#856404, #fcd265); }
+    .job-link { color: var(--link); text-decoration: none; }
+    .job-link:hover { text-decoration: underline; }
+    .empty { padding: 2rem; text-align: center; color: var(--text-light); background: var(--card); border-radius: 8px; box-shadow: var(--shadow); }
+  </style>
+</head>
+<body>
+  <nav></nav>
+  <script src="/js/nav.js"></script>
+
+  <div class="container">
+    <h2 style="margin-bottom:0.4rem;">Referral Hunt</h2>
+    <p style="color:var(--text-light); margin-bottom:1rem; font-size:0.9rem;">
+      High-match jobs (score ≥ 60) for LinkedIn referral outreach. No apply buttons by design.
+    </p>
+
+    <div class="referral-actions">
+      <button class="btn btn-success" id="refreshBtn">Fetch &amp; Refresh</button>
+      <button class="btn btn-primary" id="exportBtn">Export Excel</button>
+      <span class="meta" id="meta">—</span>
+    </div>
+
+    <div id="content">
+      <div class="loading"><div class="spinner"></div><p>Loading referral jobs...</p></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/referral.js"></script>
+</body>
+</html>

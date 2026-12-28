@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Directory · Email Infrastructure Job Platform</title>
+  <link rel="icon" href="/favicon.svg">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .toolbar { background: var(--card); border-radius: 8px; box-shadow: var(--shadow); padding: 1rem; margin-bottom: 1rem; }
+    .toolbar .search-row { display: flex; gap: 0.6rem; margin-bottom: 0.8rem; }
+    .toolbar input[type=search] { flex: 1; padding: 0.55rem 0.8rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; }
+    .toolbar .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; }
+    .field { display: flex; flex-direction: column; gap: 0.2rem; }
+    .field label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-light); font-weight: 600; }
+    .field select, .field input { padding: 0.45rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.88rem; background: var(--card); }
+
+    .btn { padding: 0.5rem 0.9rem; border: 1px solid var(--border); background: var(--head); border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .btn:hover { background: var(--chip); }
+    .btn-primary { background: var(--primary, #2f5496); color: #fff; border-color: transparent; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-sm { padding: 0.25rem 0.55rem; font-size: 0.78rem; }
+
+    .stats { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .stat { background: var(--card); border-radius: 8px; box-shadow: var(--shadow); padding: 0.7rem 1.1rem; }
+    .stat .n { font-size: 1.35rem; font-weight: 700; }
+    .stat .l { font-size: 0.7rem; text-transform: uppercase; color: var(--text-light); letter-spacing: 0.04em; }
+
+    .table-wrap { overflow-x: auto; border-radius: 8px; box-shadow: var(--shadow); }
+    table.dir { width: 100%; min-width: 1000px; background: var(--card); border-collapse: collapse; }
+    table.dir th, table.dir td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    table.dir th { background: var(--head); font-weight: 600; color: var(--text-light); text-transform: uppercase; font-size: 0.7rem; white-space: nowrap; }
+    .badge { display: inline-block; padding: 0.14rem 0.5rem; border-radius: 12px; font-size: 0.74rem; font-weight: 600; }
+    .prio-High { background: light-dark(#fdecea, #45201f); color: var(--err); }
+    .prio-Medium { background: light-dark(#fff6e0, #3d3110); color: var(--warn); }
+    .prio-Low { background: light-dark(#eaf2fb, #1b3157); color: var(--info-text); }
+    .muted { color: var(--text-light); }
+    .yes { color: var(--ok); font-weight: 600; }
+    .no { color: light-dark(#b0b7c3, #7d8898); }
+
+    dialog { border: none; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); padding: 0; width: min(560px, 94vw); }
+    dialog::backdrop { background: rgba(0,0,0,0.35); }
+    .dlg-head { padding: 1rem 1.2rem; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .dlg-body { padding: 1.1rem 1.2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .dlg-body .full { grid-column: 1 / -1; }
+    .dlg-body label { display: block; font-size: 0.7rem; text-transform: uppercase; color: var(--text-light); font-weight: 600; margin-bottom: 0.25rem; }
+    .dlg-body input, .dlg-body select { width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
+    .dlg-foot { padding: 0.9rem 1.2rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 0.6rem; }
+    .hint { font-size: 0.76rem; color: var(--text-light); margin-top: 0.3rem; }
+    .msg { padding: 0.6rem 1.2rem; font-size: 0.85rem; }
+    .msg.err { color: var(--err); }
+    .msg.ok { color: var(--ok); }
+    .empty { padding: 2rem; text-align: center; color: var(--text-light); background: var(--card); border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <nav></nav>
+  <script src="/js/nav.js"></script>
+
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <h2 style="margin-bottom:0.4rem;">Company Directory</h2>
+      <button class="btn btn-primary" id="btn-add">+ Add Company</button>
+    </div>
+    <p class="muted" style="margin-bottom:1rem;font-size:0.88rem;">
+      Companies here feed ATS/company-portal discovery on the next fetch. No code change or restart needed.
+    </p>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <div class="search-row">
+        <input type="search" id="q" placeholder="Search name, category, slug, careers URL…">
+        <button class="btn" id="btn-reset">Reset</button>
+      </div>
+      <div class="filters">
+        <div class="field"><label>Category</label><select id="f-category"><option value="">All</option></select></div>
+        <div class="field"><label>Priority</label><select id="f-priority"><option value="">All</option></select></div>
+        <div class="field"><label>ATS</label><select id="f-ats"><option value="">All</option></select></div>
+        <div class="field"><label>Verified</label><select id="f-verified"><option value="">All</option><option value="true">Verified</option><option value="false">Unverified</option></select></div>
+        <div class="field"><label>Enabled</label><select id="f-enabled"><option value="">All</option><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+        <div class="field"><label>Crawlable</label><select id="f-crawlable"><option value="">All</option><option value="true">Crawlable only</option></select></div>
+      </div>
+    </div>
+
+    <div id="content"><div class="loading"><div class="spinner"></div><p>Loading…</p></div></div>
+  </div>
+
+  <dialog id="dlg">
+    <form method="dialog" id="frm">
+      <div class="dlg-head" id="dlg-title">Add Company</div>
+      <div class="msg" id="dlg-msg" hidden></div>
+      <div class="dlg-body">
+        <div class="full"><label>Company name *</label><input name="name" required></div>
+        <div><label>Category</label><input name="category" list="cats"><datalist id="cats"></datalist></div>
+        <div><label>Priority</label><select name="priority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+        <div><label>Country (ISO-2)</label><input name="country" maxlength="4" placeholder="US"></div>
+        <div><label>Remote friendly</label><select name="remoteFriendly"><option value="true" selected>Yes</option><option value="false">No</option></select></div>
+        <div><label>ATS provider</label><select name="ats" id="ats-sel"><option value="">(none / custom)</option></select></div>
+        <div><label>ATS slug</label><input name="slug" placeholder="board token"></div>
+        <div class="full"><label>Careers URL</label><input name="careers" placeholder="https://…"></div>
+        <div class="full"><label>Website</label><input name="website" placeholder="https://…"></div>
+        <div><label>Enabled</label><select name="enabled"><option value="true" selected>Yes</option><option value="false">No</option></select></div>
+        <div class="full hint">
+          Verified is never set by hand — press <strong>Save &amp; Verify</strong> to probe the live ATS board.
+          A slug is only stored as verified when a real board answers.
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn" id="btn-save" value="save">Save</button>
+        <button class="btn btn-primary" id="btn-save-verify" value="verify">Save &amp; Verify</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/directory.js"></script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { shiftDay, istDay, studyStreak } from "@/lib/dates";
-import { isPrivateAddress } from "@/lib/http";
-import { createSessionToken, isValidSessionToken, secretMatches } from "@/lib/session";
-import { findUrls, safeUrl, sameStory, stripHtml, titleTokens } from "@/lib/text";
+import { shiftDay, istDay, dayStreak } from "@/modules/shared/dates";
+import { isPrivateAddress } from "@/integrations/http";
+import { createSessionToken, isValidSessionToken, secretMatches } from "@/modules/shared/session";
+import { findUrls, safeUrl, sameStory, stripHtml, titleTokens } from "@/modules/shared/text";
 
 test("session tokens reject tampering, expiry and a changed password", () => {
   process.env.SESSION_SECRET = "s";
@@ -52,6 +52,6 @@ test("stripHtml decodes entities and keeps line breaks", () => {
 test("study days use India time and streaks allow today to be pending", () => {
   assert.equal(istDay(new Date("2026-01-01T19:00:00Z")), "2026-01-02");
   assert.equal(shiftDay("2026-03-01", -1), "2026-02-28");
-  assert.equal(studyStreak(["2026-01-04", "2026-01-03", "2026-01-01"], "2026-01-05"), 2);
-  assert.equal(studyStreak(["2026-01-01"], "2026-01-05"), 0);
+  assert.equal(dayStreak(["2026-01-04", "2026-01-03", "2026-01-01"], "2026-01-05"), 2);
+  assert.equal(dayStreak(["2026-01-01"], "2026-01-05"), 0);
 });

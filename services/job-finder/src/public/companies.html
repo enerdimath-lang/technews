@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Companies · Email Infrastructure Job Platform</title>
+  <link rel="icon" href="/favicon.svg">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* ── Toolbar: search + filters + sort ─────────────────────────────── */
+    .toolbar { background: var(--card); border-radius: 8px; box-shadow: var(--shadow); padding: 1rem; margin-bottom: 1rem; }
+    .toolbar .search-row { display: flex; gap: 0.6rem; margin-bottom: 0.8rem; }
+    .toolbar input[type=search] { flex: 1; padding: 0.55rem 0.8rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem; }
+    .toolbar input[type=search]:focus { outline: none; border-color: var(--primary); }
+    .toolbar .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }
+    .field { display: flex; flex-direction: column; gap: 0.2rem; }
+    .field label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-light); font-weight: 600; }
+    .field select { padding: 0.45rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.88rem; background: var(--card); }
+    .field select:focus { outline: none; border-color: var(--primary); }
+    .toolbar .actions { display: flex; align-items: flex-end; }
+    .btn-reset { padding: 0.45rem 0.9rem; border: 1px solid var(--border); background: var(--head); border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: var(--text); width: 100%; }
+    .btn-reset:hover { background: var(--chip); }
+
+    /* ── Table ────────────────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; border-radius: 8px; box-shadow: var(--shadow); }
+    table.companies { width: 100%; min-width: 900px; background: var(--card); border-collapse: collapse; overflow: hidden; }
+    table.companies th, table.companies td { padding: 0.7rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: middle; }
+    table.companies th { background: var(--head); font-weight: 600; color: var(--text-light); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.03em; white-space: nowrap; }
+    table.companies th.sortable { cursor: pointer; user-select: none; }
+    table.companies th.sortable:hover { color: var(--link); }
+    table.companies th .arrow { opacity: 0.4; font-size: 0.7rem; margin-left: 0.2rem; }
+    table.companies th.sorted .arrow { opacity: 1; color: var(--link); }
+    table.companies tr:last-child td { border-bottom: none; }
+    table.companies tbody tr:hover td { background: var(--hover); }
+    .col-name strong { font-weight: 600; }
+
+    /* ── Badges ───────────────────────────────────────────────────────── */
+    .badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 12px; font-size: 0.76rem; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+    .badge-muted { color: var(--text-light); font-weight: 400; }
+    .prio { display: inline-block; padding: 0.12rem 0.5rem; border-radius: 6px; font-size: 0.74rem; font-weight: 600; }
+    .prio-high { background: light-dark(#fdecea, #45201f); color: var(--err); }
+    .prio-medium { background: light-dark(#fff6e0, #3d3110); color: var(--warn); }
+    .prio-low { background: light-dark(#eaf2fb, #1b3157); color: var(--info-text); }
+
+    /* ── Careers link ─────────────────────────────────────────────────── */
+    .careers-link { color: var(--link); text-decoration: none; max-width: 220px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+    .careers-link:hover { text-decoration: underline; }
+    .flag { margin-right: 0.35rem; }
+
+    /* ── Status toggle (unchanged behaviour) ──────────────────────────── */
+    .switch { position: relative; display: inline-block; width: 38px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: light-dark(#ccc, #4b5563); border-radius: 22px; transition: 0.2s; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+    .switch input:checked + .slider { background: var(--success); }
+    .switch input:checked + .slider:before { transform: translateX(16px); }
+    .switch input:disabled + .slider { opacity: 0.5; cursor: wait; }
+
+    .empty { padding: 2rem; text-align: center; color: var(--text-light); background: var(--card); border-radius: 8px; box-shadow: var(--shadow); }
+    .meta { color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem; }
+
+    /* ── Responsive ───────────────────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .toolbar .search-row { flex-direction: column; }
+      .toolbar .filters { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav></nav>
+  <script src="/js/nav.js"></script>
+
+  <div class="container">
+    <h2 style="margin-bottom:0.4rem;">Email Infrastructure Companies</h2>
+    <p class="meta" id="meta">Loading…</p>
+
+    <div id="content">
+      <div class="loading"><div class="spinner"></div><p>Loading companies...</p></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/companies.js"></script>
+</body>
+</html>

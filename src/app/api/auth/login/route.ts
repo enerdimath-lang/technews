@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { ApiError, readJson, route } from "@/lib/api";
-import { db } from "@/lib/db";
-import { createSessionToken, secretMatches, SESSION_COOKIE, SESSION_DAYS } from "@/lib/session";
+import { ApiError, readJson, route } from "@/modules/shared/api";
+import { db } from "@/modules/shared/db";
+import { createSessionToken, secretMatches, SESSION_COOKIE, SESSION_DAYS } from "@/modules/shared/session";
 
 const MAX_FAILURES = 8;
 const WINDOW_MS = 15 * 60_000;
