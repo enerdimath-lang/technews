@@ -3,7 +3,7 @@ import { DEFAULT_RESUME_SUMMARY } from "@/modules/shared/profile";
 
 /** Everything you typed or decided: tracked opportunities, the scorecard, debriefs, wins, practice, roadmap and settings. */
 export async function collectExport(includeUntouched = false) {
-  const [opportunities, accountability, debriefs, wins, practice, roadmap, notes, profile, projectLinks, linkedin] = await Promise.all([
+  const [opportunities, accountability, debriefs, wins, practice, roadmap, notes, profile, projectLinks, linkedin, curriculumDone, studySessions, studyPlan] = await Promise.all([
     // Untouched listings can be fetched again, so by default only the ones you acted on are exported.
     db().opportunity.findMany({ where: includeUntouched ? {} : { status: { not: "NEW" } }, orderBy: { createdAt: "desc" } }),
     db().dailyLog.findMany({ orderBy: { day: "desc" } }),
@@ -15,12 +15,17 @@ export async function collectExport(includeUntouched = false) {
     db().profile.findUnique({ where: { id: "me" } }),
     db().projectLink.findMany(),
     db().linkedInConnection.findMany({ orderBy: { createdAt: "desc" } }),
+    db().curriculumProgress.findMany({ orderBy: { completedAt: "asc" } }),
+    db().studySession.findMany({ orderBy: { createdAt: "asc" } }),
+    db().studyPlan.findUnique({ where: { id: "me" } }),
   ]);
   return {
     exportedAt: new Date().toISOString(),
     opportunities, linkedin, accountability, debriefs, wins, practice, roadmap, notes,
     profile: { resumeSummary: profile?.resumeSummary ?? DEFAULT_RESUME_SUMMARY },
     projectLinks,
+    // FDE curriculum: the ticked item ids (see src/modules/growth/curriculum.ts), study timer sessions and the chosen pace.
+    curriculum: { pace: studyPlan?.pace ?? "WORKDAY", startDay: studyPlan?.startDay ?? null, completed: curriculumDone, studySessions },
   };
 }
 

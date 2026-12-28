@@ -6,8 +6,8 @@ A private daily dashboard that merges the Tech News Reader and the Job Aggregato
 | --- | --- |
 | **Tech Radar** | Daily news in simple English across AI, dev tools, cybersecurity, marketing and SEO, Indian tech, and Hyderabad and Andhra Pradesh. Each story has up to 3 bullets and one interview talking point. A **Play 3-min audio briefing** button reads the top stories aloud with the browser's own voice. |
 | **Opportunities** | Full-time, contract, part-time and freelance leads from job boards, company career pages and Reddit, each with a 0 to 100 fit score. **Draft pitch** opens a drawer with a 4-line note that names your most relevant project. Statuses: New, Saved, Applied, Follow-Up, Interview, Archived. Anything applied 3 or more days ago gets a **Follow Up Today** badge and a ready 2-line message. |
-| **Mentor & Gym** | A two-way voice mentor that talks and listens in the browser, with four modes and a speaking clarity meter. Also two timed speaking drills a day, a 3-line accountability scorecard with a streak, a question bank for calls, a 60-second debrief log, and the FDE skill roadmap. |
-| **Portfolio** | One-click cards for the QuoteRing, Mobius Mailer and SEO Automation Platform demos and repositories, a vault of career wins (problem, fix, impact), and the resume summary that pitches are written from. |
+| **Mentor & Gym** | A two-way voice mentor that talks and listens in the browser, with four modes and a speaking clarity meter. Also two timed speaking drills a day, a 3-line accountability scorecard with a streak, a question bank for calls, and a 60-second debrief log. |
+| **Portfolio & Roadmap** | The Master Forward Deployed AI Engineer curriculum: a 16-week plan in five sections (foundations, technical skills, client-floor skills, a bonus SAP track and the 12 FDE principles) with a checkbox per topic and assignment, a study timer, a study-pace toggle, free official links on every module, and buttons that start a Voice Mentor quiz on one module or principle. Also one-click cards for the QuoteRing, Mobius Mailer and SEO Automation Platform demos and repositories, a vault of career wins (problem, fix, impact), and the resume summary that pitches are written from. |
 
 | **Job Finder** | The companion service in `services/job-finder` (the former Job Aggregator, moved here whole): a six-signal job search for email infrastructure and backend roles, 240+ companies polled through nine applicant-tracking systems, application lifecycle tracking, resume parsing and tailoring, browser auto-fill, Excel export, and the Outbound OS (company discovery, pitch drafts, a paced email scheduler, reply detection and a 30-day learning plan). |
 | **LinkedIn notes** | A 280-character connection request for each recruiter or hiring manager, from any opportunity card or a standalone form, tracked as Draft, Sent, Accepted or Replied. |
@@ -142,7 +142,7 @@ On any opportunity card, **Draft LinkedIn note** finds people at the company, as
 
 The **Export** button in the header downloads a backup. The same files are at:
 
-- `/api/export`: one JSON file with tracked opportunities, the accountability log, interview debriefs, career wins, practice sessions, the roadmap, saved notes, your resume summary and project links.
+- `/api/export`: one JSON file with tracked opportunities, the accountability log, interview debriefs, career wins, practice sessions, the extra-reading steps, curriculum progress (ticked items, study sessions, pace), saved notes, your resume summary and project links.
 - `/api/export?format=csv&table=<name>`: one table as CSV. Names: `opportunities`, `linkedin`, `accountability`, `debriefs`, `wins`, `practice`, `roadmap`, `notes`.
 - Add `&all=1` to include listings you have not acted on.
 
@@ -182,7 +182,7 @@ src/modules/opportunities/ fit scoring, pitches, follow-up rules
 src/modules/linkedin/      connection note generator and tracking
 src/modules/finder/        the Job Finder page
 src/modules/mentor/        voice mentor: modes, live context, AI and scripted replies, clarity meter
-src/modules/growth/        drills, scorecard, debriefs, question bank, roadmap, weekly scoreboard
+src/modules/growth/        drills, scorecard, debriefs, question bank, FDE curriculum, weekly scoreboard
 src/modules/portfolio/     project facts, links, career wins, resume summary
 src/modules/shared/        database, sign-in, logging, sync, morning brief, export, UI parts
 ```
@@ -196,7 +196,8 @@ Logs are one JSON object per line (`{"time","level","event",...}`), which Vercel
 - `src/integrations/newsFeeds.ts`: news sources. `src/modules/news/ingestor.ts`: the number of stories per topic.
 - `src/integrations/jobFeeds.ts` and `companyBoards.ts`: job boards and company career pages.
 - `src/modules/mentor/modes.ts` and `chat.ts`: the mentor's modes, roleplay scenes and instructions.
-- `src/modules/growth/prompts.ts`, `questions.ts` and `roadmap.ts`: drills, call questions and roadmap steps.
+- `src/modules/growth/prompts.ts`, `questions.ts` and `roadmap.ts`: drills, call questions and the starter extra-reading steps.
+- `src/modules/growth/curriculum.ts`: the FDE curriculum: sections, modules, topics, assignments, links, hours and the 12 principles. Add new topics at the end of a module's list so existing ticks keep their place.
 
 ## Where the data comes from
 

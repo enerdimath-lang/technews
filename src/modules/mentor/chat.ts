@@ -4,11 +4,12 @@ import { istDay } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { log } from "@/modules/shared/logger";
 import { truncate } from "@/modules/shared/text";
+import { quizFocus, type QuizFocus } from "@/modules/growth/curriculum";
 import { getMentorContext, type MentorContext } from "@/modules/mentor/context";
 import { ROLEPLAY_PRESETS, type MentorLanguage, type MentorMessage, type MentorMode, type MentorReply, type RoleplayPreset } from "@/modules/mentor/modes";
 import { scriptedReply } from "@/modules/mentor/scripted";
 
-export type MentorRequest = { mode: MentorMode; preset: RoleplayPreset; language: MentorLanguage; messages: MentorMessage[]; spokenSeconds: number };
+export type MentorRequest = { mode: MentorMode; preset: RoleplayPreset; language: MentorLanguage; messages: MentorMessage[]; spokenSeconds: number; focus?: string };
 
 const RULES = `You are a calm, direct personal mentor for one software engineer in India who is building speaking confidence.
 Your reply is read aloud by a speech engine, so write the way a person talks: short sentences, no lists, no markdown, no emojis, no symbols.
@@ -36,6 +37,16 @@ If they said a sentence they want to express: put the natural senior-engineer En
 If they asked a doubt or question: answer it in "say" in plain English.
 Set "telugu" to one or two sentences in Telugu script explaining the key English phrase or the answer. "feedback" and "log" are null.`,
 };
+
+/** Narrows the mock interviewer to one curriculum module or one FDE principle. The text comes from curriculum.ts, never from the request. */
+const focusPrompt = (focus: QuizFocus) => focus.kind === "module"
+  ? `FOCUS: this session is a quiz on one module of their Forward Deployed AI Engineer curriculum: "${focus.label}".
+Ask only about these topics, one question per turn, starting easy and getting harder, mixing "explain it", "how would you build it" and "what goes wrong" questions:
+${focus.topics.map((t) => `- ${t}`).join("\n")}
+Do not ask about their resume or projects here. Score the answer on technical correctness first. In "upgradedAnswer" give the correct answer as a senior engineer would say it, using accurate general knowledge of the topic, and still never invent facts about the user.`
+  : `FOCUS: this session practises one principle of a great Forward Deployed Engineer. ${focus.label}: ${focus.topics[0]} ${focus.detail}
+Alternate between two kinds of turn: a short client-floor scenario in which you play the client and they must respond the way this principle demands, and a direct question about what the principle means in practice. Say which kind it is in a few words.
+Score how well the answer shows the principle. In "upgradedAnswer" give the response a strong FDE would give, and never invent facts about the user.`;
 
 const line = z.string().trim().max(300).nullish().transform((s) => s || undefined);
 const replySchema = z.object({
@@ -67,6 +78,7 @@ const forModel = (ctx: MentorContext) => ({ today: ctx.today, news: ctx.news, jo
 
 export async function mentorReply(request: MentorRequest): Promise<MentorReply> {
   const { mode, preset, messages } = request;
+  const focus = mode === "interview" ? quizFocus(request.focus) : null;
   const ctx = await getMentorContext();
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
   let answer: { say: string; feedback: MentorReply["feedback"]; telugu: string | null; log?: { priority?: string; decision?: string; promise?: string } | null } | null = null;
@@ -75,7 +87,7 @@ export async function mentorReply(request: MentorRequest): Promise<MentorReply> 
   if (isLlmConfigured()) {
     try {
       const out = await askJson(
-        `${RULES}\n\n${MODE_PROMPTS[mode](preset)}`,
+        `${RULES}\n\n${MODE_PROMPTS[mode](preset)}${focus ? `\n\n${focusPrompt(focus)}` : ""}`,
         { context: forModel(ctx), userSpeaksIn: request.language, conversation: messages.slice(-16).map((m) => ({ who: m.role, said: truncate(m.content, 1500) })) },
         replySchema,
       );
@@ -85,14 +97,14 @@ export async function mentorReply(request: MentorRequest): Promise<MentorReply> 
       log.warn("mentor.ai_failed_using_script", { mode, error: (error as Error).message });
     }
   }
-  answer ??= scriptedReply(mode, preset, messages, ctx);
+  answer ??= scriptedReply(mode, preset, messages, ctx, focus);
 
   const logged = await saveLog(answer.log);
   // A spoken answer in any practice mode counts toward this week's active practice days.
   if (lastUser && request.spokenSeconds >= 5 && mode !== "checkin") {
     const question = [...messages].reverse().find((m) => m.role === "mentor")?.content ?? mode;
-    await db().practiceSession.create({ data: { day: istDay(), promptId: `mentor-${mode}`, prompt: truncate(question, 400), seconds: Math.min(Math.round(request.spokenSeconds), 900), transcript: truncate(lastUser.content, 10_000) } });
+    await db().practiceSession.create({ data: { day: istDay(), promptId: focus ? `mentor-quiz-${focus.id}` : `mentor-${mode}`, prompt: truncate(question, 400), seconds: Math.min(Math.round(request.spokenSeconds), 900), transcript: truncate(lastUser.content, 10_000) } });
   }
-  log.info("mentor.replied", { mode, preset: mode === "roleplay" ? preset : undefined, turns: messages.length, ai, logged: logged.length, scored: answer.feedback?.score });
+  log.info("mentor.replied", { mode, focus: focus?.id, preset: mode === "roleplay" ? preset : undefined, turns: messages.length, ai, logged: logged.length, scored: answer.feedback?.score });
   return { say: answer.say, feedback: answer.feedback, telugu: answer.telugu, logged, ai };
 }

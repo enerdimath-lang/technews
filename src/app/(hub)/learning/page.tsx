@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** The Learning tab became the FDE roadmap inside the Growth Gym. Old bookmarks still work. */
+/** The Learning tab became the FDE curriculum on the Portfolio & Roadmap tab. Old bookmarks still work. */
 export default function LearningPage() {
-  redirect("/growth?section=roadmap");
+  redirect("/portfolio?section=curriculum");
 }

@@ -20,7 +20,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     { href: "/linkedin", label: "LinkedIn notes", short: "LinkedIn", icon: UserPlus, tab: false },
   ] },
   { title: "Your work", items: [
-    { href: "/portfolio", label: "Portfolio", short: "Portfolio", icon: Presentation, tab: true },
+    { href: "/portfolio", label: "Portfolio & Roadmap", short: "Portfolio", icon: Presentation, tab: true },
     { href: "/briefings", label: "Saved notes", short: "Notes", icon: Inbox, tab: false },
   ] },
 ];

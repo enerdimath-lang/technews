@@ -1,3 +1,4 @@
+import type { QuizFocus } from "@/modules/growth/curriculum";
 import { FDE_PROMPTS, SPOKEN_PROMPTS, type Prompt } from "@/modules/growth/prompts";
 import { analyseSpeech, withoutFillers } from "@/modules/mentor/clarity";
 import type { MentorContext } from "@/modules/mentor/context";
@@ -85,6 +86,42 @@ function interview(messages: MentorMessage[], ctx: MentorContext): ScriptedReply
   return reply(`Next question, about ${next.from}. ${next.question}`, { feedback });
 }
 
+const PRINCIPLE_TURNS = [
+  "First, a direct question. Tell me about a moment on a project, real or imagined, where this principle mattered. What did you do?",
+  "Now a scenario. I am the client's process owner and I say: this is not how we work here, and I do not have time for this. Answer me in a way that shows the principle.",
+  "Last one. In two sentences, how would you explain this principle to a new engineer joining your team?",
+];
+const focusQuestion = (focus: QuizFocus, turn: number) => focus.kind === "principle"
+  ? PRINCIPLE_TURNS[turn % PRINCIPLE_TURNS.length]!
+  : `Explain this the way you would to a client's IT team, with one concrete example: ${focus.topics[turn % focus.topics.length]}.`;
+
+/** Without AI the facts cannot be checked, so a quiz answer is scored on length, filler words and whether it used the topic's own terms. */
+function focusFeedback(answer: string, about: string): MentorFeedback {
+  const said = new Set(keyWords(answer));
+  const terms = [...new Set(keyWords(about))];
+  const used = terms.filter((w) => said.has(w)).length;
+  const { words, fillerCount } = analyseSpeech(answer, 0);
+  const onTopic = used >= Math.max(1, Math.ceil(terms.length * 0.3));
+  const score = 4 + (onTopic ? 2 : 0) + (words >= 60 && words <= 220 ? 2 : words >= 30 ? 1 : 0) - (fillerCount > 3 ? 1 : 0);
+  return {
+    score: Math.max(1, Math.min(10, score)),
+    strengths: [onTopic ? "You stayed on the topic and used its terms." : "", words >= 60 && words <= 220 ? "The length was right for a two-minute answer." : "", fillerCount === 0 && words >= 25 ? "No filler words." : ""].filter(Boolean),
+    fixes: [
+      onTopic ? "" : "Name the topic's key terms and say what each one does.",
+      words < 60 ? "It was too short. Define it, give one example, then say what goes wrong without it." : words > 220 ? "It was long. Lead with the definition, then one example." : "",
+      "The scripted mentor cannot check facts. Compare your answer with the module's linked documentation, or add LLM_API_KEY for a real review.",
+    ].filter(Boolean),
+    upgradedAnswer: "",
+  };
+}
+
+function focusedInterview(messages: MentorMessage[], focus: QuizFocus): ScriptedReply {
+  const turn = userTurns(messages);
+  if (turn === 0) return reply(`${focus.kind === "principle" ? `Let's practise ${focus.label}. ${focus.topics[0]}` : `This is a quiz on ${focus.label}. One question at a time.`} ${focusQuestion(focus, 0)}`);
+  const about = focus.kind === "principle" ? `${focus.label} ${focus.topics[0]} ${focus.detail}` : focus.topics[(turn - 1) % focus.topics.length]!;
+  return reply(`Next. ${focusQuestion(focus, turn)}`, { feedback: focusFeedback(lastUser(messages), about) });
+}
+
 const SCRIPTS: Record<RoleplayPreset, string[]> = {
   salary: [
     "Thanks for joining. Before we talk about the offer: why are you leaving your current role?",
@@ -142,9 +179,9 @@ function coach(messages: MentorMessage[]): ScriptedReply {
   return reply(`Here is your sentence without the filler words: ${tidy} Say it once more, slowly. For full rewriting and Telugu explanations, add LLM_API_KEY.`);
 }
 
-export function scriptedReply(mode: MentorMode, preset: RoleplayPreset, messages: MentorMessage[], ctx: MentorContext): ScriptedReply {
+export function scriptedReply(mode: MentorMode, preset: RoleplayPreset, messages: MentorMessage[], ctx: MentorContext, focus: QuizFocus | null = null): ScriptedReply {
   if (mode === "checkin") return checkin(messages, ctx);
-  if (mode === "interview") return interview(messages, ctx);
+  if (mode === "interview") return focus ? focusedInterview(messages, focus) : interview(messages, ctx);
   if (mode === "roleplay") return roleplay(messages, preset);
   return coach(messages);
 }

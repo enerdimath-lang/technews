@@ -31,6 +31,8 @@ type Turn =
   | { role: "user"; content: string; clarity: Clarity; spoken: boolean }
   | { role: "mentor"; content: string; feedback: MentorFeedback | null; telugu: string | null; logged: string[]; ai: boolean };
 
+/** A curriculum module or FDE principle the mock interviewer is asked to quiz on. */
+export type MentorFocus = { id: string; label: string; kind: "module" | "principle" };
 export type MentorStats = { readToday: number; unread: number; appliedToday: number; followUpsDue: number; streak: number };
 
 const SOS_SECONDS = 5 * 60;
@@ -43,12 +45,14 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
  * (speechSynthesis); the server only decides what the mentor says next. No audio
  * leaves the device through this app: only the transcript text is sent.
  */
-export function MentorChat({ stats, aiEnabled, sos }: { stats: MentorStats; aiEnabled: boolean; sos: boolean }) {
+export function MentorChat({ stats, aiEnabled, sos, focus = null }: { stats: MentorStats; aiEnabled: boolean; sos: boolean; focus?: MentorFocus | null }) {
   const router = useRouter();
   const canListen = useSyncExternalStore(noChanges, () => Boolean(recognitionClass()), () => false);
   const canSpeak = useSyncExternalStore(noChanges, () => "speechSynthesis" in window, () => false);
 
-  const [mode, setMode] = useState<MentorMode | null>(sos ? "interview" : null);
+  const [mode, setMode] = useState<MentorMode | null>(sos || focus ? "interview" : null);
+  // The quiz topic stays until you change mode.
+  const [quiz, setQuiz] = useState<MentorFocus | null>(focus);
   const [preset, setPreset] = useState<RoleplayPreset>("salary");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
@@ -65,7 +69,7 @@ export function MentorChat({ stats, aiEnabled, sos }: { stats: MentorStats; aiEn
   const [sosLeft, setSosLeft] = useState<number | null>(sos ? SOS_SECONDS : null);
 
   // Callbacks from the speech engines fire long after render, so they read the latest values from here.
-  const live = useRef({ turns, mode, preset, autoSpeak, handsFree, rate, language, sosOver: false });
+  const live = useRef({ turns, mode, preset, autoSpeak, handsFree, rate, language, sosOver: false, focus: focus?.id });
   const recognition = useRef<Recognition | null>(null);
   const isListening = useRef(false);
   const heardText = useRef({ final: "", all: "" });
@@ -130,6 +134,7 @@ export function MentorChat({ stats, aiEnabled, sos }: { stats: MentorStats; aiEn
     try {
       const reply = await api<MentorReply>("/api/mentor/chat", "POST", {
         mode: as.mode, preset: as.preset, language: live.current.language, spokenSeconds: Math.round(spokenSeconds),
+        focus: as.mode === "interview" ? live.current.focus : undefined,
         messages: history.map(({ role, content }) => ({ role, content })),
       });
       // The mode was changed while the answer was on its way.
@@ -244,8 +249,9 @@ export function MentorChat({ stats, aiEnabled, sos }: { stats: MentorStats; aiEn
   const leave = () => {
     finish(false);
     stopSpeaking();
-    live.current = { ...live.current, mode: null, turns: [], sosOver: true };
+    live.current = { ...live.current, mode: null, turns: [], sosOver: true, focus: undefined };
     setMode(null);
+    setQuiz(null);
     setTurns([]);
     setSosLeft(null);
     setHandsFree(false);
@@ -270,6 +276,13 @@ export function MentorChat({ stats, aiEnabled, sos }: { stats: MentorStats; aiEn
       clearInterval(tick);
     };
   }, [sos, ask]);
+
+  // A quiz opened from the curriculum starts by itself too.
+  useEffect(() => {
+    if (!focus || sos) return;
+    const opening = setTimeout(() => void ask([], 0, { mode: "interview", preset: "salary" }), 0);
+    return () => clearTimeout(opening);
+  }, [focus, sos, ask]);
 
   // Leaving the page must stop the microphone and the voice.
   useEffect(() => () => {
@@ -333,7 +346,7 @@ export function MentorChat({ stats, aiEnabled, sos }: { stats: MentorStats; aiEn
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5">
-        <h2 className="font-bold">{MENTOR_MODES[mode].label}{mode === "roleplay" && <span className="font-normal text-muted">: {ROLEPLAY_PRESETS[preset].label}</span>}</h2>
+        <h2 className="font-bold">{MENTOR_MODES[mode].label}{mode === "roleplay" && <span className="font-normal text-muted">: {ROLEPLAY_PRESETS[preset].label}</span>}{mode === "interview" && quiz && <span className="font-normal text-muted">: {quiz.kind === "module" ? "quiz on " : ""}{quiz.label}</span>}</h2>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => begin(mode, preset)} disabled={busy} className="btn"><RotateCcw size={15} />Restart</button>
           <button onClick={leave} className="btn">Change mode</button>

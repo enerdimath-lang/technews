@@ -1,25 +1,46 @@
 import type { Metadata } from "next";
+import { FilterPills } from "@/modules/shared/components/Filters";
 import { EmptyState } from "@/modules/shared/components/ui";
 import { requirePageSession } from "@/modules/shared/api";
 import { istDay } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
+import { Curriculum } from "@/modules/growth/components/Curriculum";
 import { ProjectCard } from "@/modules/portfolio/components/ProjectCard";
 import { ResumeSummary } from "@/modules/portfolio/components/ResumeSummary";
 import { AddWin, WinCard } from "@/modules/portfolio/components/WinsVault";
 import { getProjectsWithLinks, getResumeSummary } from "@/modules/portfolio/data";
 
-export const metadata: Metadata = { title: "Portfolio" };
+export const metadata: Metadata = { title: "Portfolio & Roadmap" };
 
-export default async function PortfolioPage() {
+const SECTIONS = [
+  { value: "", label: "Portfolio" },
+  { value: "curriculum", label: "FDE curriculum" },
+];
+
+export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ section?: string | string[] }> }) {
   await requirePageSession();
-  const [projects, summary, wins] = await Promise.all([getProjectsWithLinks(), getResumeSummary(), db().win.findMany({ orderBy: [{ day: "desc" }, { createdAt: "desc" }], take: 200 })]);
+  const curriculum = (await searchParams).section === "curriculum";
   return (
     <>
       <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">Portfolio and demo launcher</h1>
-        <p className="mt-1 text-muted">Open this tab before you share your screen. One click to each demo and repository.</p>
+        <h1 className="text-3xl font-bold tracking-tight">Portfolio and roadmap</h1>
+        <p className="mt-1 text-muted">What you have built, and what you are learning next.</p>
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">{projects.map((p) => <ProjectCard key={p.key} project={p} />)}</div>
+      <div className="mb-6"><FilterPills name="section" label="Section" options={SECTIONS} /></div>
+      {curriculum ? <Curriculum today={istDay()} /> : <Portfolio />}
+    </>
+  );
+}
+
+async function Portfolio() {
+  const [projects, summary, wins] = await Promise.all([getProjectsWithLinks(), getResumeSummary(), db().win.findMany({ orderBy: [{ day: "desc" }, { createdAt: "desc" }], take: 200 })]);
+  return (
+    <>
+      <section aria-labelledby="demos">
+        <h2 id="demos" className="text-2xl font-bold tracking-tight">Demo launcher</h2>
+        <p className="mt-1 mb-4 text-muted">Open this tab before you share your screen. One click to each demo and repository.</p>
+        <div className="grid gap-4 lg:grid-cols-3">{projects.map((p) => <ProjectCard key={p.key} project={p} />)}</div>
+      </section>
 
       <section aria-labelledby="wins" className="mt-12">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-4">

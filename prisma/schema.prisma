@@ -59,6 +59,11 @@ enum LearningStatus {
   COMPLETED
 }
 
+enum StudyPace {
+  WORKDAY
+  FULL_TIME
+}
+
 enum RunStatus {
   RUNNING
   SUCCESS
@@ -150,9 +155,26 @@ model StudySession {
   minutes        Int
   learningItemId String?
   learningItem   LearningItem? @relation(fields: [learningItemId], references: [id], onDelete: SetNull)
+  // The curriculum module (src/modules/growth/curriculum.ts) the study timer was running on.
+  moduleId       String?
   createdAt      DateTime      @default(now())
 
   @@index([day])
+}
+
+// One row per ticked topic or assignment of the FDE curriculum. The curriculum itself lives in code.
+model CurriculumProgress {
+  itemId      String   @id
+  completedAt DateTime @default(now())
+}
+
+// A single row ("me"): the chosen study pace and the day the 16-week plan started.
+model StudyPlan {
+  id        String    @id @default("me")
+  pace      StudyPace @default(WORKDAY)
+  // IST calendar day (YYYY-MM-DD)
+  startDay  String?
+  updatedAt DateTime  @updatedAt
 }
 
 model BriefingNote {

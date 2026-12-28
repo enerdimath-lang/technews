@@ -13,6 +13,8 @@ const input = z.object({
   messages: z.array(z.object({ role: z.enum(["user", "mentor"]), content: z.string().trim().min(1).max(4000) })).max(60),
   // How long the last answer took to say, measured in the browser. Zero for typed answers.
   spokenSeconds: z.number().min(0).max(900).default(0),
+  // A curriculum module id or "principle-N": the mock interviewer quizzes on that alone.
+  focus: z.string().max(80).optional(),
 });
 
 /**

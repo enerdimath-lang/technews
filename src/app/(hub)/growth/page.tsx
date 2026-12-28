@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { FilterPills } from "@/modules/shared/components/Filters";
 import { EmptyState } from "@/modules/shared/components/ui";
 import { requirePageSession } from "@/modules/shared/api";
-import { TRACKS } from "@/modules/shared/constants";
 import { dayStreak, istDay, shiftDay } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
-import { AddLearning } from "@/modules/growth/components/AddLearning";
 import { DebriefCard, DebriefForm } from "@/modules/growth/components/DebriefLog";
 import { DrillCard } from "@/modules/growth/components/DrillCard";
 import { QuestionBank } from "@/modules/growth/components/QuestionBank";
-import { RoadmapRow } from "@/modules/growth/components/RoadmapRow";
 import { Scorecard } from "@/modules/growth/components/Scorecard";
 import { WeeklyScoreboard } from "@/modules/growth/components/WeeklyScoreboard";
+import { quizFocus, type QuizFocus } from "@/modules/growth/curriculum";
 import { FDE_PROMPTS, promptsFor, SPOKEN_PROMPTS } from "@/modules/growth/prompts";
 import { weeklyScore } from "@/modules/growth/scoreboard";
 import { isLlmConfigured } from "@/integrations/llm";
@@ -25,15 +24,18 @@ const SECTIONS = [
   { value: "", label: "AI mentor" },
   { value: "today", label: "Today's 10 minutes" },
   { value: "debriefs", label: "Call debriefs" },
-  { value: "roadmap", label: "FDE roadmap" },
 ];
 
-export default async function GrowthPage({ searchParams }: { searchParams: Promise<{ section?: string | string[]; sos?: string | string[] }> }) {
+export default async function GrowthPage({ searchParams }: { searchParams: Promise<{ section?: string | string[]; sos?: string | string[]; focus?: string | string[] }> }) {
   await requirePageSession();
   const params = await searchParams;
   // The header's 5-minute challenge always opens the mentor.
   const sos = params.sos === "1";
-  const section = sos ? "" : SECTIONS.find((s) => s.value === params.section)?.value ?? "";
+  // The roadmap became the FDE curriculum on the Portfolio & Roadmap tab.
+  if (params.section === "roadmap") redirect("/portfolio?section=curriculum");
+  // "Quiz me on this module" and "Practice this principle" open the mentor on one topic.
+  const focus = sos || typeof params.focus !== "string" ? null : quizFocus(params.focus);
+  const section = sos || focus ? "" : SECTIONS.find((s) => s.value === params.section)?.value ?? "";
   const today = istDay();
   const score = await weeklyScore(today);
 
@@ -45,19 +47,19 @@ export default async function GrowthPage({ searchParams }: { searchParams: Promi
       </div>
       <WeeklyScoreboard score={score} />
       <div className="mb-6"><FilterPills name="section" label="Section" options={SECTIONS} /></div>
-      {section === "debriefs" ? <Debriefs today={today} /> : section === "roadmap" ? <Roadmap /> : section === "today" ? <Today today={today} /> : <Mentor today={today} sos={sos} />}
+      {section === "debriefs" ? <Debriefs today={today} /> : section === "today" ? <Today today={today} /> : <Mentor today={today} sos={sos} focus={focus} />}
     </>
   );
 }
 
-async function Mentor({ today, sos }: { today: string; sos: boolean }) {
+async function Mentor({ today, sos, focus }: { today: string; sos: boolean; focus: QuizFocus | null }) {
   const ctx = await getMentorContext(today);
   const lines = { priority: ctx.accountability.priority, decision: ctx.accountability.decision, promise: ctx.accountability.promise };
   const filledToday = Object.values(lines).filter((l) => l.trim()).length;
   const week = await scorecardWeek(today);
   return (
     <div className="grid gap-6">
-      <MentorChat key={sos ? "sos" : "chat"} sos={sos} aiEnabled={isLlmConfigured()} stats={{ readToday: ctx.news.readToday, unread: ctx.news.unread, appliedToday: ctx.jobs.appliedToday, followUpsDue: ctx.jobs.followUpsDue, streak: ctx.accountability.streak }} />
+      <MentorChat key={sos ? "sos" : focus ? focus.id : "chat"} sos={sos} focus={focus && { id: focus.id, label: focus.label, kind: focus.kind }} aiEnabled={isLlmConfigured()} stats={{ readToday: ctx.news.readToday, unread: ctx.news.unread, appliedToday: ctx.jobs.appliedToday, followUpsDue: ctx.jobs.followUpsDue, streak: ctx.accountability.streak }} />
       {/* The key changes when the mentor logs a line, so the form shows what was saved. */}
       <Scorecard key={`${today}|${lines.priority}|${lines.decision}|${lines.promise}`} today={lines} streak={ctx.accountability.streak} week={week.map((d) => (d.isToday ? { ...d, filled: filledToday } : d))} />
       <DebriefForm today={today} />
@@ -115,39 +117,5 @@ async function Debriefs({ today }: { today: string }) {
         <EmptyState title="No debriefs yet">After your next interview or client call, spend one minute here. Reading these before the next call is the fastest way to stop repeating a hesitation.</EmptyState>
       )}
     </div>
-  );
-}
-
-async function Roadmap() {
-  const items = await db().learningItem.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
-  const tracks = [...new Set([...TRACKS, ...items.map((i) => i.track)])];
-  const doneCount = items.filter((i) => i.status === "COMPLETED").length;
-  return (
-    <>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted">{doneCount} of {items.length} steps done. Pick the next unticked step when you have free time: every link opens official documentation.</p>
-        <AddLearning tracks={tracks} />
-      </div>
-      <div className="grid gap-8">
-        {tracks.map((track) => {
-          const steps = items.filter((i) => i.track === track);
-          if (!steps.length) return null;
-          const done = steps.filter((i) => i.status === "COMPLETED").length;
-          return (
-            <section key={track}>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <h2 className="text-lg font-bold">{track}</h2>
-                <p className="shrink-0 text-sm text-muted">{done} of {steps.length}</p>
-              </div>
-              <div role="progressbar" aria-label={`${track} progress`} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} className="mb-3 h-1.5 overflow-hidden rounded-full bg-sunken">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${(done / steps.length) * 100}%` }} />
-              </div>
-              <ul className="card divide-y divide-line">{steps.map((i) => <RoadmapRow key={i.id} item={i} />)}</ul>
-            </section>
-          );
-        })}
-      </div>
-      {!items.length && <EmptyState title="Your roadmap is empty">Add a step, or save a story from the Tech Radar to study it later.</EmptyState>}
-    </>
   );
 }
