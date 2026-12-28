@@ -55,3 +55,27 @@ test("study days use India time and streaks allow today to be pending", () => {
   assert.equal(dayStreak(["2026-01-04", "2026-01-03", "2026-01-01"], "2026-01-05"), 2);
   assert.equal(dayStreak(["2026-01-01"], "2026-01-05"), 0);
 });
+
+test("the database can be configured with separate settings, and the password needs no encoding", async () => {
+  const { dbParts, migrationUrl, partsToUrl, runtimeConnection } = await import("@/modules/shared/dbConfig");
+  const local = { DB_HOST: "localhost", DB_USER: "postgres", DB_PASSWORD: "P@ss#1/2?x:y z%", DB_NAME: "seo-db", DB_PORT: "5432" };
+  assert.deepEqual(dbParts(local), { host: "localhost", port: 5432, user: "postgres", password: "P@ss#1/2?x:y z%", database: "seo-db", ssl: false });
+  // As one address every awkward character is encoded, and it parses back to the same password.
+  const url = partsToUrl(dbParts(local)!);
+  assert.equal(url, "postgresql://postgres:P%40ss%231%2F2%3Fx%3Ay%20z%25@localhost:5432/seo-db");
+  assert.equal(decodeURIComponent(new URL(url).password), "P@ss#1/2?x:y z%");
+
+  // A hosted pooler: encrypted by default, the app on the transaction port and migrations on the session port.
+  const hosted = { DB_HOST: " aws-1-ap-southeast-1.pooler.supabase.com ", DB_USER: "postgres.abcdefgh", DB_PASSWORD: '"s3cret@pw"', DB_PORT: "6543", DB_MIGRATE_PORT: "5432" };
+  assert.deepEqual(dbParts(hosted), { host: "aws-1-ap-southeast-1.pooler.supabase.com", port: 6543, user: "postgres.abcdefgh", password: "s3cret@pw", database: "postgres", ssl: true });
+  assert.equal(migrationUrl(hosted), "postgresql://postgres.abcdefgh:s3cret%40pw@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require");
+  assert.equal(dbParts({ ...hosted, DB_SSL: "false" })!.ssl, false);
+  assert.equal(dbParts({ ...local, DB_SSL: "true" })!.ssl, true);
+
+  // The separate settings win over a (possibly broken) address; without them the address is used, minus stray quotes.
+  assert.ok("parts" in runtimeConnection({ ...local, DATABASE_URL: "not a url" })!);
+  assert.deepEqual(runtimeConnection({ DATABASE_URL: ' "postgresql://u:p@h:5432/d" ' }), { connectionString: "postgresql://u:p@h:5432/d" });
+  assert.equal(migrationUrl({ DATABASE_URL: "postgresql://u:p@h:6543/d", DIRECT_URL: "postgresql://u:p@h:5432/d" }), "postgresql://u:p@h:5432/d");
+  assert.equal(migrationUrl({ DATABASE_URL: "postgresql://u:p@h:6543/d" }), "postgresql://u:p@h:6543/d");
+  assert.deepEqual([dbParts({}), runtimeConnection({}), migrationUrl({})], [null, null, ""]);
+});
