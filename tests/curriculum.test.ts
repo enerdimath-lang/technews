@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  ALL_MODULES, CURRICULUM, daysFor, hoursLeft, ITEM_IDS, itemsOf, PACES, PLAN_WEEKS, planWeek, PRINCIPLES, quizFocus, weeksFor,
+  ALL_MODULES, CURRICULUM, MASTERY_TRACKS, trackOf, daysFor, hoursLeft, ITEM_IDS, itemsOf, PACES, PLAN_WEEKS, planWeek, PRINCIPLES, quizFocus, weeksFor,
 } from "@/modules/growth/curriculum";
 import type { MentorContext } from "@/modules/mentor/context";
 import type { MentorMessage } from "@/modules/mentor/modes";
@@ -12,6 +12,18 @@ test("the curriculum has its four study sections and twelve principles", () => {
   assert.deepEqual(CURRICULUM.map((s) => s.modules.length), [5, 8, 8, 2]);
   assert.deepEqual(PRINCIPLES.map((p) => p.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   for (const p of PRINCIPLES) assert.ok(p.title && p.short && p.detail, `principle ${p.n}`);
+});
+
+test("there are three mastery tracks: FDE keeps its 23 modules, email and SEO have 8 each", () => {
+  assert.deepEqual(MASTERY_TRACKS.map((t) => [t.id, t.sections.flatMap((s) => s.modules).length, t.planned]), [["", 23, true], ["email", 8, false], ["seo", 8, false]]);
+  assert.equal(MASTERY_TRACKS[0].sections, CURRICULUM);
+  assert.equal(ALL_MODULES.length, 39);
+  assert.deepEqual([trackOf("email").id, trackOf("seo").id, trackOf("nope").id, trackOf(undefined).id], ["email", "seo", "", ""]);
+  for (const t of MASTERY_TRACKS.slice(1)) for (const m of t.sections.flatMap((s) => s.modules)) assert.ok(m.id.startsWith(`${t.id}-`) && m.weeks === null, m.id);
+  // A quiz on a module names the track it belongs to.
+  assert.equal(quizFocus("email-kumomta")?.detail, "Email Infrastructure & KumoMTA");
+  assert.equal(quizFocus("seo-ai-search")?.kind, "module");
+  assert.ok(ITEM_IDS.has("email-smtp:t1") && ITEM_IDS.has("seo-automation:a2"));
 });
 
 test("every module has topics, an assignment, free https links and unique item ids", () => {

@@ -40,7 +40,7 @@ Set "telugu" to one or two sentences in Telugu script explaining the key English
 
 /** Narrows the mock interviewer to one curriculum module or one FDE principle. The text comes from curriculum.ts, never from the request. */
 const focusPrompt = (focus: QuizFocus) => focus.kind === "module"
-  ? `FOCUS: this session is a quiz on one module of their Forward Deployed AI Engineer curriculum: "${focus.label}".
+  ? `FOCUS: this session is a quiz on one module of their "${focus.detail}" study track: "${focus.label}".
 Ask only about these topics, one question per turn, starting easy and getting harder, mixing "explain it", "how would you build it" and "what goes wrong" questions:
 ${focus.topics.map((t) => `- ${t}`).join("\n")}
 Do not ask about their resume or projects here. Score the answer on technical correctness first. In "upgradedAnswer" give the correct answer as a senior engineer would say it, using accurate general knowledge of the topic, and still never invent facts about the user.`

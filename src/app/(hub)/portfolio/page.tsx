@@ -14,12 +14,13 @@ export const metadata: Metadata = { title: "Portfolio & Roadmap" };
 
 const SECTIONS = [
   { value: "", label: "Portfolio" },
-  { value: "curriculum", label: "FDE curriculum" },
+  { value: "curriculum", label: "Curriculum" },
 ];
 
-export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ section?: string | string[] }> }) {
+export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ section?: string | string[]; track?: string | string[] }> }) {
   await requirePageSession();
-  const curriculum = (await searchParams).section === "curriculum";
+  const params = await searchParams;
+  const curriculum = params.section === "curriculum";
   return (
     <>
       <div className="mb-6">
@@ -27,7 +28,7 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
         <p className="mt-1 text-muted">What you have built, and what you are learning next.</p>
       </div>
       <div className="mb-6"><FilterPills name="section" label="Section" options={SECTIONS} /></div>
-      {curriculum ? <Curriculum today={istDay()} /> : <Portfolio />}
+      {curriculum ? <Curriculum today={istDay()} trackId={typeof params.track === "string" ? params.track : ""} /> : <Portfolio />}
     </>
   );
 }

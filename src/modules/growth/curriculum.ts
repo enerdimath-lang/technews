@@ -1,3 +1,5 @@
+import { EMAIL_SECTIONS, SEO_SECTIONS } from "@/modules/growth/curriculumTracks";
+
 /**
  * The Master Forward Deployed AI Engineer curriculum, compressed into a 16-week plan.
  * The curriculum lives here in code; PostgreSQL only stores which items are ticked,
@@ -630,7 +632,26 @@ export const PRINCIPLES: Principle[] = [
   { n: 12, title: "User Training for a Broad Audience", short: "Train non-technical staff with simple visual guides.", detail: "End users are often HR managers, procurement officers and finance executives. Showing them what the AI does, where to step in and who to call matters as much as building it." },
 ];
 
-export const ALL_MODULES = CURRICULUM.flatMap((s) => s.modules);
+export type MasteryTrack = {
+  /** The value of ?track= in the URL; "" is the default track. */
+  id: string;
+  label: string;
+  title: string;
+  blurb: string;
+  sections: CurriculumSection[];
+  /** Only the FDE track follows the numbered 16-week plan and has the 12 principles. */
+  planned: boolean;
+};
+
+/** The switchable mastery tracks. Module ids are unique across all of them. */
+export const MASTERY_TRACKS: [MasteryTrack, ...MasteryTrack[]] = [
+  { id: "", label: "Forward Deployed AI Engineer", title: "Master Forward Deployed AI Engineer curriculum", blurb: `From the foundations to the client floor in ${PLAN_WEEKS} weeks.`, sections: CURRICULUM, planned: true },
+  { id: "email", label: "Email Infrastructure & KumoMTA", title: "Email infrastructure, deliverability and KumoMTA engineering", blurb: "From the SMTP conversation to a high-volume sender that inbox providers trust.", sections: EMAIL_SECTIONS, planned: false },
+  { id: "seo", label: "Technical SEO & AI Search", title: "Technical SEO, search data pipelines and AI search (GEO)", blurb: "Crawling and audits, speed, structured data, your own search data pipelines, and visibility in AI answers.", sections: SEO_SECTIONS, planned: false },
+];
+export const trackOf = (id: string | undefined | null) => MASTERY_TRACKS.find((t) => t.id === id) ?? MASTERY_TRACKS[0];
+
+export const ALL_MODULES = MASTERY_TRACKS.flatMap((t) => t.sections).flatMap((s) => s.modules);
 
 export type CurriculumItem = { id: string; kind: "topic" | "assignment"; text: string };
 
@@ -676,13 +697,14 @@ export function planWeek(startDay: string, today: string) {
   return Math.max(1, Math.floor(days / 7) + 1);
 }
 
+/** `detail` is the track's name for a module, and the long explanation for a principle. */
 export type QuizFocus = { id: string; kind: "module" | "principle"; label: string; topics: string[]; detail: string };
 
 /** What the Voice Mentor quizzes on for "Quiz me on this module" and "Practice this principle". */
 export function quizFocus(id: string | undefined | null): QuizFocus | null {
   if (!id) return null;
   const m = ALL_MODULES.find((x) => x.id === id);
-  if (m) return { id: m.id, kind: "module", label: m.title, topics: m.topics, detail: m.summary };
+  if (m) return { id: m.id, kind: "module", label: m.title, topics: m.topics, detail: MASTERY_TRACKS.find((t) => t.sections.some((s) => s.modules.includes(m)))!.label };
   const p = PRINCIPLES.find((x) => `principle-${x.n}` === id);
   return p ? { id, kind: "principle", label: `Principle ${p.n}: ${p.title}`, topics: [p.short], detail: p.detail } : null;
 }

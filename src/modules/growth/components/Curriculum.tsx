@@ -1,10 +1,11 @@
 import { ExternalLink, Mic, Play } from "lucide-react";
+import { FilterPills } from "@/modules/shared/components/Filters";
 import { dayStreak } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { PaceToggle, PlanStart, StudyTimer, TickItem } from "@/modules/growth/components/CurriculumControls";
 import { ExtraReading } from "@/modules/growth/components/ExtraReading";
 import {
-  ALL_MODULES, CURRICULUM, daysFor, hoursLeft, ITEM_IDS, itemsOf, PACES, PLAN_WEEKS, planWeek, PRINCIPLES, STUDY_DAYS_PER_WEEK, weeksFor,
+  daysFor, hoursLeft, ITEM_IDS, itemsOf, MASTERY_TRACKS, PACES, PLAN_WEEKS, planWeek, PRINCIPLES, STUDY_DAYS_PER_WEEK, trackOf, weeksFor,
   type CurriculumModule, type PaceKey,
 } from "@/modules/growth/curriculum";
 
@@ -77,8 +78,9 @@ function ModuleCard({ module: m, done, pace, studied, open, thisWeek }: { module
   );
 }
 
-/** The Master Forward Deployed AI Engineer curriculum and daily study tracker. */
-export async function Curriculum({ today }: { today: string }) {
+/** The curriculum and daily study tracker: three mastery tracks that share ticks, the study timer and the pace. */
+export async function Curriculum({ today, trackId }: { today: string; trackId: string }) {
+  const track = trackOf(trackId);
   const [ticks, plan, sessions] = await Promise.all([
     db().curriculumProgress.findMany({ select: { itemId: true } }),
     db().studyPlan.findUnique({ where: { id: "me" } }),
@@ -87,34 +89,38 @@ export async function Curriculum({ today }: { today: string }) {
   const done = new Set(ticks.map((t) => t.itemId).filter((id) => ITEM_IDS.has(id)));
   const pace: PaceKey = plan?.pace ?? "WORKDAY";
   const startDay = plan?.startDay ?? null;
-  const week = startDay ? planWeek(startDay, today) : null;
+  const week = track.planned && startDay ? planWeek(startDay, today) : null;
 
   const studiedBy = new Map<string, number>();
   for (const s of sessions) studiedBy.set(s.moduleId!, (studiedBy.get(s.moduleId!) ?? 0) + s.minutes);
   const studiedToday = sessions.filter((s) => s.day === today).reduce((sum, s) => sum + s.minutes, 0);
   const streak = dayStreak(sessions.map((s) => s.day), today);
 
-  // The core is everything except the bonus track.
-  const core = CURRICULUM.filter((s) => s.id !== "sap-bonus").flatMap((s) => s.modules);
+  const modules = track.sections.flatMap((s) => s.modules);
+  const trackItems = modules.flatMap(itemsOf);
+  const trackDone = trackItems.filter((i) => done.has(i.id)).length;
+  // The core is everything except the bonus section.
+  const core = track.sections.filter((s) => s.id !== "sap-bonus").flatMap((s) => s.modules);
   const coreHours = core.reduce((sum, m) => sum + m.hours, 0);
   const coreLeft = core.reduce((sum, m) => sum + hoursLeft(m, done), 0);
   const neededPerDay = Math.ceil((coreHours * 60) / (PLAN_WEEKS * STUDY_DAYS_PER_WEEK) / 5) * 5;
-  const next = ALL_MODULES.find((m) => itemsOf(m).some((i) => !done.has(i.id)));
+  const next = modules.find((m) => itemsOf(m).some((i) => !done.has(i.id)));
   const target = PACES[pace].studyMinutes;
 
   return (
     <>
+      <div className="mb-4"><FilterPills name="track" label="Mastery track" options={MASTERY_TRACKS.map((t) => ({ value: t.id, label: t.label }))} /></div>
       <section aria-labelledby="curriculum" className="card mb-6 grid gap-5 p-5">
         <div>
-          <h2 id="curriculum" className="text-2xl font-bold tracking-tight">Master Forward Deployed AI Engineer curriculum</h2>
-          <p className="mt-1 text-muted">From the foundations to the client floor in {PLAN_WEEKS} weeks. Tick topics as you learn them, run the timer while you study, and let the Voice Mentor quiz you.</p>
+          <h2 id="curriculum" className="text-2xl font-bold tracking-tight">{track.title}</h2>
+          <p className="mt-1 text-muted">{track.blurb} Tick topics as you learn them, run the timer while you study, and let the Voice Mentor quiz you.</p>
         </div>
         <div>
           <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-            <p className="font-semibold">{done.size} of {ITEM_IDS.size} topics and assignments done</p>
-            <p className="shrink-0 text-muted">{week === null ? "Plan not started" : week <= PLAN_WEEKS ? `Week ${week} of ${PLAN_WEEKS}` : `Week ${week}: past the ${PLAN_WEEKS}-week plan`}</p>
+            <p className="font-semibold">{trackDone} of {trackItems.length} topics and assignments done</p>
+            <p className="shrink-0 text-muted">{!track.planned ? `${plural(modules.length, "module")}, about ${plural(coreHours, "hour")}` : week === null ? "Plan not started" : week <= PLAN_WEEKS ? `Week ${week} of ${PLAN_WEEKS}` : `Week ${week}: past the ${PLAN_WEEKS}-week plan`}</p>
           </div>
-          <Progress label="Curriculum progress" done={done.size} total={ITEM_IDS.size} />
+          <Progress label="Track progress" done={trackDone} total={trackItems.length} />
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <div>
@@ -133,24 +139,24 @@ export async function Curriculum({ today }: { today: string }) {
         </div>
         <p className="rounded-lg bg-sunken px-3.5 py-3 text-sm leading-relaxed">
           {coreLeft > 0
-            ? <>About {plural(Math.ceil(coreLeft), "hour")} of the core curriculum are left: roughly <strong>{plural(weeksFor(coreLeft, pace), "week")}</strong> at {PACES[pace].perDay} of study, {STUDY_DAYS_PER_WEEK} days a week. </>
-            : <>The core curriculum is complete. </>}
-          Finishing all of it in {PLAN_WEEKS} weeks needs about {duration(neededPerDay)} of study a day. The hours are estimates, so adjust as you go.
+            ? <>About {plural(Math.ceil(coreLeft), "hour")} of {track.planned ? "the core curriculum" : "this track"} are left: roughly <strong>{plural(weeksFor(coreLeft, pace), "week")}</strong> at {PACES[pace].perDay} of study, {STUDY_DAYS_PER_WEEK} days a week. </>
+            : <>{track.planned ? "The core curriculum" : "This track"} is complete. </>}
+          {track.planned && <>Finishing all of it in {PLAN_WEEKS} weeks needs about {duration(neededPerDay)} of study a day. </>}The hours are estimates, so adjust as you go.
         </p>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <PlanStart startDay={startDay} today={today} />
+          {track.planned ? <PlanStart startDay={startDay} today={today} /> : <span />}
           {next && <a href={`#${next.id}`} className="btn">Up next: {next.label}, {next.title}</a>}
         </div>
       </section>
 
       <nav aria-label="Curriculum sections" className="scrollbar-none -mx-4 mb-8 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        {[...CURRICULUM.map((s) => ({ id: s.id, title: s.title.split(":")[0]! })), { id: "principles", title: "Section 4" }, { id: "extra-reading", title: "Extra reading" }].map((s) => (
+        {[...(track.planned ? [...track.sections.map((s) => ({ id: s.id, title: s.title.split(":")[0]! })), { id: "principles", title: "Section 4" }] : modules.map((m) => ({ id: m.id, title: m.label }))), { id: "extra-reading", title: "Extra reading" }].map((s) => (
           <a key={s.id} href={`#${s.id}`} className="inline-flex min-h-9 shrink-0 items-center rounded-full border border-line bg-surface px-3.5 text-sm font-medium hover:bg-sunken">{s.title}</a>
         ))}
       </nav>
 
       <div className="grid gap-10">
-        {CURRICULUM.map((section) => {
+        {track.sections.map((section) => {
           const items = section.modules.flatMap(itemsOf);
           const ticked = items.filter((i) => done.has(i.id)).length;
           return (
@@ -169,7 +175,7 @@ export async function Curriculum({ today }: { today: string }) {
           );
         })}
 
-        <section id="principles" aria-labelledby="principles-title" className="scroll-mt-20">
+        {track.planned && <section id="principles" aria-labelledby="principles-title" className="scroll-mt-20">
           <h2 id="principles-title" className="text-xl font-bold tracking-tight">Section 4: The 12 principles of a great Forward Deployed Engineer</h2>
           <p className="mb-3 max-w-3xl text-muted">Technical skills get you shortlisted. These decide whether you succeed on the client floor. Practise each one out loud with the Voice Mentor.</p>
           <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -183,7 +189,7 @@ export async function Curriculum({ today }: { today: string }) {
               </li>
             ))}
           </ol>
-        </section>
+        </section>}
 
         <ExtraReading />
       </div>
