@@ -1,4 +1,4 @@
-import { ExternalLink, Mic } from "lucide-react";
+import { ExternalLink, Mic, Play } from "lucide-react";
 import { dayStreak } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { PaceToggle, PlanStart, StudyTimer, TickItem } from "@/modules/growth/components/CurriculumControls";
@@ -58,10 +58,13 @@ function ModuleCard({ module: m, done, pace, studied, open, thisWeek }: { module
           </div>
         )}
         <div>
-          <h4 className="text-sm font-semibold text-muted">Free resources</h4>
+          <h4 className="text-sm font-semibold text-muted">Free resources and video tutorials</h4>
           <ul className="mt-1.5 flex flex-wrap gap-2">
             {m.resources.map((link) => (
               <li key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium hover:bg-sunken">{link.label}<ExternalLink size={13} className="text-muted" aria-label="(opens in a new tab)" /></a></li>
+            ))}
+            {m.videos.map((video) => (
+              <li key={video.url}><a href={video.url} target="_blank" rel="noopener noreferrer" title="Opens a YouTube search in a new tab" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-accent bg-accent-soft px-3 text-sm font-medium text-accent hover:opacity-85"><Play size={13} fill="currentColor" aria-hidden />Watch video: {video.label}<span className="sr-only"> (opens YouTube in a new tab)</span></a></li>
             ))}
           </ul>
         </div>

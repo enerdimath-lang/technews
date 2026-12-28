@@ -20,12 +20,15 @@ export type CurriculumModule = {
   topics: string[];
   assignments: string[];
   resources: Resource[];
+  /** YouTube tutorials. These are search links, so they keep working when a single video is taken down. */
+  videos: Resource[];
 };
 export type CurriculumSection = { id: string; title: string; when: string; blurb: string; modules: CurriculumModule[] };
 
 export const PLAN_WEEKS = 16;
 
 const r = (label: string, url: string): Resource => ({ label, url });
+const yt = (label: string, search: string): Resource => ({ label, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(search)}` });
 
 export const CURRICULUM: CurriculumSection[] = [
   {
@@ -35,6 +38,7 @@ export const CURRICULUM: CurriculumSection[] = [
     blurb: "A fast refresher. If a topic is already solid, tick it and move on: the point is to find the gaps, not to re-read what you know.",
     modules: [
       {
+        videos: [yt("Codebasics: Python for beginners", "codebasics python tutorial for beginners playlist")],
         id: "f-programming", label: "0.1", weeks: null, hours: 3,
         title: "Programming fundamentals",
         summary: "The building blocks every later module assumes.",
@@ -53,6 +57,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Codebasics: SQL for beginners", "codebasics SQL tutorial for beginners")],
         id: "f-sql", label: "0.2", weeks: null, hours: 3,
         title: "SQL fundamentals",
         summary: "As an FDE you will constantly pull and inspect enterprise data.",
@@ -71,6 +76,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Codebasics: Git and GitHub", "codebasics git github tutorial for beginners")],
         id: "f-git", label: "0.3", weeks: null, hours: 3,
         title: "Git and GitHub workflow",
         summary: "Every assignment in this curriculum ends in a pushed repository.",
@@ -88,6 +94,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Traversy Media: HTTP crash course", "traversy media http crash course"), yt("What is a REST API?", "what is a REST API explained for beginners")],
         id: "f-web", label: "0.4", weeks: null, hours: 3,
         title: "How the web and APIs work",
         summary: "You will go deep on APIs later; this is the vocabulary.",
@@ -106,6 +113,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Python debugging with pdb and VS Code", "python debugging tutorial pdb vs code breakpoints"), yt("Corey Schafer: Python logging", "corey schafer python logging tutorial")],
         id: "f-debugging", label: "0.5", weeks: null, hours: 3,
         title: "Debugging and log-reading habit",
         summary: "Read the error, log your way to the problem, search the documentation instead of guessing.",
@@ -131,6 +139,7 @@ export const CURRICULUM: CurriculumSection[] = [
     blurb: "Build and ship enterprise AI: Python, RAG, agents, ERP data, DevOps, LLMOps and system design. One project grows through the whole phase: the work-order tracker.",
     modules: [
       {
+        videos: [yt("Codebasics: Python for AI", "codebasics python for AI tutorial"), yt("FastAPI full tutorial playlist", "fastapi full tutorial playlist pydantic")],
         id: "python-enterprise", label: "Week 1", weeks: [1, 1], hours: 14,
         title: "Python for enterprise AI: FastAPI, Pydantic, async",
         summary: "Python is in every FDE job posting. Start with a recap and finish with a real service that calls an LLM.",
@@ -157,6 +166,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Codebasics: Claude Code tutorial", "codebasics claude code tutorial"), yt("Codebasics: Cursor tutorial", "codebasics cursor AI tutorial")],
         id: "ai-native-coding", label: "Week 2", weeks: [2, 2], hours: 8,
         title: "AI-native coding and code review discipline",
         summary: "An FDE who codes with AI is faster. An FDE who blindly trusts AI code fails in production. Reviewing AI code is now an interview skill.",
@@ -180,6 +190,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Codebasics: RAG basics", "codebasics RAG retrieval augmented generation tutorial"), yt("Codebasics: what is an LLM?", "codebasics what is LLM large language model explained")],
         id: "llm-rag", label: "Weeks 3-4", weeks: [3, 4], hours: 20,
         title: "LLM fundamentals and RAG",
         summary: "A large share of enterprise AI projects need some form of retrieval. Get the LLM basics clear first.",
@@ -208,6 +219,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Codebasics: agentic AI crash course", "codebasics agentic AI crash course langgraph"), yt("Codebasics: MCP and your first MCP server", "codebasics what is MCP build your first MCP server")],
         id: "agentic-ai", label: "Weeks 5-6", weeks: [5, 6], hours: 24,
         title: "Agentic AI, multi-agent systems and MCP",
         summary: "You will build agentic automations at the client site. Build them defensively: this is production code, not a demo.",
@@ -237,6 +249,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Traversy Media: REST API crash course", "traversy media REST API crash course"), yt("SAP OData API for beginners", "SAP OData API tutorial for beginners S/4HANA")],
         id: "erp-integration", label: "Week 7", weeks: [7, 7], hours: 10,
         title: "ERP and enterprise data integration",
         summary: "You will almost always build AI on top of an ERP. Learn the landscape and how data gets out.",
@@ -265,6 +278,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Codebasics: Docker full course", "codebasics docker tutorial full course"), yt("TechWorld with Nana: Kubernetes crash course", "techworld with nana kubernetes crash course"), yt("freeCodeCamp: Terraform for beginners", "freecodecamp terraform course for beginners")],
         id: "devops", label: "Week 8", weeks: [8, 8], hours: 12,
         title: "DevOps for AI: Docker, Kubernetes, CI/CD",
         summary: "The FDE is responsible for deployment and continuous delivery, often on the client's own servers.",
@@ -295,6 +309,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("LangSmith and Langfuse tracing", "langsmith langfuse LLM observability tracing tutorial"), yt("Codebasics: what is MLOps?", "codebasics what is MLOps")],
         id: "llmops", label: "Week 9", weeks: [9, 9], hours: 12,
         title: "LLMOps: observability, evaluation and security",
         summary: "Deploying is step one. LLMOps keeps the system observable, evaluated, secure and within budget once real users depend on it.",
@@ -324,6 +339,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Gaurav Sen: system design playlist", "gaurav sen system design playlist"), yt("Codebasics: AI system design", "codebasics AI system design")],
         id: "system-design", label: "Week 10", weeks: [10, 10], hours: 12,
         title: "System design for enterprise AI: HLD and LLD",
         summary: "FDE interviews open with system design. HLD proves you can architect the system; LLD proves you can hand a precise spec to a developer or an AI coding agent.",
@@ -362,6 +378,7 @@ export const CURRICULUM: CurriculumSection[] = [
     blurb: "Phase 1 taught you to build. Phase 2 teaches you to work on the client floor: find the real problem, document it, manage the people and land the go-live.",
     modules: [
       {
+        videos: [yt("The Mom Test: customer discovery interviews", "the mom test customer discovery interview techniques"), yt("5 Whys root cause analysis", "5 whys root cause analysis explained")],
         id: "discovery", label: "Week 11", weeks: [11, 11], hours: 8,
         title: "Problem discovery and user research",
         summary: "Be the calm doctor: a patient reports a headache, and you look for the cause before prescribing anything.",
@@ -386,6 +403,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("BPMN basics with draw.io", "BPMN basics draw.io swimlane diagram tutorial"), yt("Swim-lane diagrams in Miro", "miro swimlane diagram tutorial")],
         id: "process-mapping", label: "Week 12", weeks: [12, 12], hours: 6,
         title: "AS-IS process mapping with swim-lane diagrams",
         summary: "Before automating anything, draw how the work happens today. The diagram is how you and the client agree on reality.",
@@ -408,6 +426,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("BRD and FRD explained", "BRD FRD explained business requirements document beginners"), yt("BRD template walkthrough", "business requirements document BRD template walkthrough")],
         id: "brd", label: "Week 13", weeks: [13, 13], hours: 6,
         title: "Business Requirement Document (BRD) mastery",
         summary: "An enterprise client judges your competence by your documentation before they see a line of code.",
@@ -428,6 +447,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("How to write a technical design document", "how to write a technical design document software"), yt("BRD, FRD and SRS formats compared", "BRD vs FRD vs SRS requirements specification explained")],
         id: "tdd", label: "Week 13", weeks: [13, 13], hours: 5,
         title: "Technical Design Document (TDD)",
         summary: "The BRD says what and why. The TDD tells a developer, or an AI coding agent, exactly how the system should behave.",
@@ -449,6 +469,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("How to Avoid Death by PowerPoint", "how to avoid death by powerpoint david phillips tedx"), yt("Stakeholder mapping: influence and interest", "stakeholder mapping power interest grid explained")],
         id: "stakeholders", label: "Week 14", weeks: [14, 14], hours: 8,
         title: "Stakeholder management and communication",
         summary: "Technical skills get you shortlisted. These skills decide whether you succeed on the client floor.",
@@ -474,6 +495,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("UAT explained", "user acceptance testing UAT explained"), yt("Jira fundamentals", "jira tutorial for beginners atlassian")],
         id: "uat-golive", label: "Week 15", weeks: [15, 15], hours: 7,
         title: "UAT and go-live",
         summary: "UAT is where the client decides your system works. Go-live is where you prove it.",
@@ -497,6 +519,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("ADKAR change management model", "prosci ADKAR change management model explained"), yt("Kanban fundamentals", "kanban fundamentals explained")],
         id: "change-roi", label: "Week 15", weeks: [15, 15], hours: 7,
         title: "Change management, handover and proving ROI",
         summary: "The project is not done when the system works. It is done when the client's team uses it without you.",
@@ -519,6 +542,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("Presenting a technical project to executives", "how to present a technical project to executives"), yt("Forward Deployed Engineer interviews", "forward deployed engineer FDE interview roadmap codebasics")],
         id: "capstone", label: "Week 16", weeks: [16, 16], hours: 8,
         title: "Capstone: present the whole project and get interview-ready",
         summary: "One week to turn sixteen weeks of work into something a hiring manager can see in ten minutes.",
@@ -546,6 +570,7 @@ export const CURRICULUM: CurriculumSection[] = [
     blurb: "Not required for most FDE roles. If you target SAP-heavy consultancies or manufacturing and field-service clients, this depth sets you apart.",
     modules: [
       {
+        videos: [yt("SAP OData introduction", "SAP OData introduction tutorial for beginners"), yt("SAP BAPI explained", "SAP BAPI tutorial explained RFC IDoc")],
         id: "sap-patterns", label: "Bonus", weeks: null, hours: 8,
         title: "SAP integration patterns",
         summary: "The ways data moves in and out of SAP, and how to document them for a client.",
@@ -564,6 +589,7 @@ export const CURRICULUM: CurriculumSection[] = [
         ],
       },
       {
+        videos: [yt("SAP PM overview and IW31 work orders", "SAP PM plant maintenance module overview IW31 work order"), yt("Field service SLAs and IoT predictive maintenance", "field service SLA IoT predictive maintenance explained")],
         id: "field-service", label: "Bonus", weeks: null, hours: 8,
         title: "Field service domain knowledge",
         summary: "The vocabulary of plant maintenance and field service, so you can follow the client's own people.",

@@ -23,6 +23,10 @@ test("every module has topics, an assignment, free https links and unique item i
     assert.equal(new Set(m.resources.map((l) => l.url)).size, m.resources.length, `${m.id} repeats a link`);
     for (const link of m.resources) assert.ok(link.label && link.url.startsWith("https://"), `${m.id}: ${link.url}`);
   }
+  for (const m of ALL_MODULES) {
+    assert.ok(m.videos.length >= 1 && m.videos.length <= 3, `${m.id} needs 1 to 3 videos`);
+    for (const v of m.videos) assert.ok(v.label && v.url.startsWith("https://www.youtube.com/results?search_query=") && !v.url.includes(" "), `${m.id}: ${v.url}`);
+  }
   assert.equal(ITEM_IDS.size, ALL_MODULES.reduce((sum, m) => sum + m.topics.length + m.assignments.length, 0));
   assert.ok(ITEM_IDS.has("python-enterprise:t1") && ITEM_IDS.has("python-enterprise:a3"));
 });
