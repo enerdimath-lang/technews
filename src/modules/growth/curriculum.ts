@@ -1,4 +1,5 @@
 import { MODULE_NOTES, type ModuleNotes } from "@/modules/growth/curriculumNotes";
+import { PLAN_WEEKS } from "@/modules/growth/pace";
 import { EMAIL_SECTIONS, SEO_SECTIONS } from "@/modules/growth/curriculumTracks";
 
 /**
@@ -9,6 +10,8 @@ import { EMAIL_SECTIONS, SEO_SECTIONS } from "@/modules/growth/curriculumTracks"
  * Item ids are built from the position of a topic or assignment inside its module,
  * so add new ones at the END of a list: inserting in the middle would move existing ticks.
  */
+export * from "@/modules/growth/pace";
+
 export type Resource = { label: string; url: string };
 export type CurriculumModule = {
   id: string;
@@ -44,7 +47,6 @@ function withNotes(sections: RawSection[]): CurriculumSection[] {
   }));
 }
 
-export const PLAN_WEEKS = 16;
 
 const r = (label: string, url: string): Resource => ({ label, url });
 const yt = (label: string, search: string): Resource => ({ label, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(search)}` });
@@ -683,40 +685,12 @@ export const itemsOf = (m: CurriculumModule): CurriculumItem[] => [
 export const ITEM_IDS: ReadonlySet<string> = new Set(ALL_MODULES.flatMap((m) => itemsOf(m).map((i) => i.id)));
 export const MODULE_IDS = ALL_MODULES.map((m) => m.id) as [string, ...string[]];
 
-export const PACES = {
-  WORKDAY: { label: "Working Day", perDay: "1 hr/day", studyMinutes: 60, blocks: [{ label: "Study or build", minutes: 60, href: null }] },
-  FULL_TIME: {
-    label: "Full-Time Focus", perDay: "4 hrs/day", studyMinutes: 150,
-    blocks: [
-      { label: "Voice mentor", minutes: 30, href: "/growth" },
-      { label: "Study and build", minutes: 150, href: null },
-      { label: "Job outreach", minutes: 60, href: "/opportunities" },
-    ],
-  },
-} as const;
-export type PaceKey = keyof typeof PACES;
-export const PACE_KEYS = Object.keys(PACES) as [PaceKey, ...PaceKey[]];
-/** One rest day a week. */
-export const STUDY_DAYS_PER_WEEK = 6;
-
-/** Whole weeks needed for this many hours of study at a pace. */
-export const weeksFor = (hours: number, pace: PaceKey) => Math.ceil((hours * 60) / (PACES[pace].studyMinutes * STUDY_DAYS_PER_WEEK));
-/** Study days needed for this many hours at a pace. */
-export const daysFor = (hours: number, pace: PaceKey) => Math.max(1, Math.ceil((hours * 60) / PACES[pace].studyMinutes));
-
 /** Hours of a module still ahead, in proportion to its unticked items. */
 export function hoursLeft(m: CurriculumModule, done: ReadonlySet<string>) {
   const items = itemsOf(m);
   return (m.hours * items.filter((i) => !done.has(i.id)).length) / items.length;
 }
 
-/** Which week of the plan a day falls in: 1 on the start day, and it keeps counting past the last week. */
-export function planWeek(startDay: string, today: string) {
-  const days = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startDay}T00:00:00Z`)) / 86_400_000);
-  return Math.max(1, Math.floor(days / 7) + 1);
-}
-
-/** `detail` is the track's name for a module, and the long explanation for a principle. */
 export type QuizFocus = {
   id: string; kind: "module" | "principle" | "project"; label: string; topics: string[]; detail: string;
   /** For a project: the facts behind each topic, in the same order, so answers are checked against the real system. */

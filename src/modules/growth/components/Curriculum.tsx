@@ -1,7 +1,7 @@
 import { BookOpen, ChevronDown, ExternalLink, Mic, Play } from "lucide-react";
 import { FilterPills } from "@/modules/shared/components/Filters";
 import { CopyButton } from "@/modules/shared/components/ui";
-import { dayStreak } from "@/modules/shared/dates";
+import { dayStreak, shiftDay } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { PaceToggle, PlanStart, StudyTimer, TickItem } from "@/modules/growth/components/CurriculumControls";
 import { ExtraReading } from "@/modules/growth/components/ExtraReading";
@@ -132,20 +132,22 @@ function ModuleCard({ module: m, done, pace, studied, open, thisWeek }: { module
 /** The curriculum and daily study tracker: three mastery tracks that share ticks, the study timer and the pace. */
 export async function Curriculum({ today, trackId }: { today: string; trackId: string }) {
   const track = trackOf(trackId);
-  const [ticks, plan, sessions] = await Promise.all([
+  const timed = { moduleId: { not: null } };
+  const [ticks, plan, byModule, byDay] = await Promise.all([
     db().curriculumProgress.findMany({ select: { itemId: true } }),
     db().studyPlan.findUnique({ where: { id: "me" } }),
-    db().studySession.findMany({ where: { moduleId: { not: null } }, select: { day: true, minutes: true, moduleId: true } }),
+    db().studySession.groupBy({ by: ["moduleId"], where: timed, _sum: { minutes: true } }),
+    // A streak longer than this is not worth a bigger query.
+    db().studySession.groupBy({ by: ["day"], where: { ...timed, day: { gte: shiftDay(today, -400) } }, _sum: { minutes: true } }),
   ]);
   const done = new Set(ticks.map((t) => t.itemId).filter((id) => ITEM_IDS.has(id)));
   const pace: PaceKey = plan?.pace ?? "WORKDAY";
   const startDay = plan?.startDay ?? null;
   const week = track.planned && startDay ? planWeek(startDay, today) : null;
 
-  const studiedBy = new Map<string, number>();
-  for (const s of sessions) studiedBy.set(s.moduleId!, (studiedBy.get(s.moduleId!) ?? 0) + s.minutes);
-  const studiedToday = sessions.filter((s) => s.day === today).reduce((sum, s) => sum + s.minutes, 0);
-  const streak = dayStreak(sessions.map((s) => s.day), today);
+  const studiedBy = new Map(byModule.map((row) => [row.moduleId!, row._sum.minutes ?? 0]));
+  const studiedToday = byDay.find((row) => row.day === today)?._sum.minutes ?? 0;
+  const streak = dayStreak(byDay.map((row) => row.day), today);
 
   const modules = track.sections.flatMap((s) => s.modules);
   const trackItems = modules.flatMap(itemsOf);

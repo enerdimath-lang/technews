@@ -32,7 +32,7 @@ function ModuleCard({ module: m, itemId, understood }: { module: ProjectModule; 
         {understood && <span className="chip shrink-0 bg-accent-soft text-accent">Understood</span>}
         <ChevronDown size={17} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
       </summary>
-      <div className="grid gap-4 border-t border-line px-4 py-4 sm:px-5">
+      <div className="grid gap-4 border-t border-line px-4 py-4 wrap-anywhere sm:px-5 [&>*]:min-w-0">
         <Field label="What it does">{m.whatItDoes}</Field>
         <Field label="Why we built it">{m.whyWeBuiltIt}</Field>
         <Field label="How it works">{m.howItWorks}</Field>
@@ -61,7 +61,7 @@ export async function ProjectWalkthroughs({ projectKey }: { projectKey: string }
         <FilterPills name="project" label="Project" options={PROJECT_WALKTHROUGHS.map((p, i) => ({ value: i === 0 ? "" : p.key, label: `${p.name} (${count(p)} of ${modulesOf(p).length})` }))} />
       </div>
 
-      <section aria-labelledby="walkthrough" className="card mb-6 grid gap-4 p-5">
+      <section aria-labelledby="walkthrough" className="card mb-6 grid gap-4 p-5 wrap-anywhere [&>*]:min-w-0">
         <div>
           <h2 id="walkthrough" className="text-2xl font-bold tracking-tight">{project.name}: architecture and module walkthrough</h2>
           <p className="mt-1 leading-relaxed">{project.oneLine}</p>
@@ -85,7 +85,7 @@ export async function ProjectWalkthroughs({ projectKey }: { projectKey: string }
       <section aria-labelledby="flow" className="mb-8">
         <h3 id="flow" className="text-xl font-bold tracking-tight">Where it starts, where it ends</h3>
         <p className="mb-3 text-muted">{project.flow.title}</p>
-        <ol className="card divide-y divide-line">
+        <ol className="card divide-y divide-line wrap-anywhere">
           {project.flow.steps.map((step, i) => (
             <li key={step.title} className="flex gap-3 px-4 py-3.5 sm:gap-4 sm:px-5">
               <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent tabular-nums">{i + 1}</span>

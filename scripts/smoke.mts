@@ -21,6 +21,17 @@ async function check(name: string, path: string, expect: (res: Response, body: s
     console.log(`FAIL  ${name}: ${(error as Error).message}`);
   }
 }
+async function checkJson(name: string, path: string, method: string, body: unknown, want: number, headers: Record<string, string>) {
+  try {
+    const res = await fetch(`${base}${path}`, { method, headers: { ...headers, "content-type": "application/json", origin: base }, body: JSON.stringify(body), signal: AbortSignal.timeout(30_000) });
+    await res.text();
+    if (res.status !== want) failed++;
+    console.log(`${res.status === want ? "ok  " : "FAIL"}  ${name}${res.status === want ? "" : `: expected ${want}, got ${res.status}`}`);
+  } catch (error) {
+    failed++;
+    console.log(`FAIL  ${name}: ${(error as Error).message}`);
+  }
+}
 const status = (want: number) => (res: Response) => (res.status === want ? null : `expected ${want}, got ${res.status}`);
 
 await check("liveness answers", "/api/health", (res, body) => status(200)(res) ?? (body.includes('"ok"') ? null : "unexpected body"));
@@ -50,8 +61,16 @@ await check("writes from another website are blocked", "/api/auth/login", status
 
 if (process.env.SESSION_SECRET && process.env.ADMIN_PASSWORD) {
   const cookie = { cookie: `${SESSION_COOKIE}=${createSessionToken()}` };
-  for (const path of ["/", "/opportunities", "/growth", "/growth?sos=1", "/growth?section=today", "/growth?section=debriefs", "/growth?section=roadmap", "/portfolio", "/briefings", "/linkedin", "/finder"]) {
+  for (const path of ["/", "/opportunities", "/growth", "/growth?sos=1", "/growth?section=today", "/growth?section=debriefs", "/growth?focus=llm-rag", "/growth?focus=principle-4", "/growth?focus=project-quotering", "/portfolio", "/portfolio?section=curriculum", "/portfolio?section=curriculum&track=email", "/portfolio?section=curriculum&track=seo", "/portfolio?section=projects", "/portfolio?section=projects&project=mobius-mailer", "/portfolio?section=projects&project=seo-platform", "/opportunities?targets=all", "/opportunities?targets=email", "/briefings", "/linkedin", "/finder"]) {
     await check(`signed in: ${path} renders`, path, (res, body) => status(200)(res) ?? (body.includes("could not load") ? "the error page was shown" : null), cookie);
+  }
+  for (const [name, path, text] of [["three curriculum tracks", "/portfolio?section=curriculum", "Technical SEO &amp; AI Search"], ["running notes on module cards", "/portfolio?section=curriculum&track=email", "Read simple notes and interview answers"], ["project walkthrough modules", "/portfolio?section=projects", "modules mastered"], ["target companies with lookup links", "/opportunities?targets=seo", "https://hunter.io/search/"]] as const) {
+    await check(`signed in: ${name}`, path, (res, body) => status(200)(res) ?? (body.includes(text) ? null : `"${text}" is not on the page`), cookie);
+  }
+  await check("signed in: old roadmap link goes to the curriculum", "/learning", (res, body) => (res.status === 307 && res.headers.get("location")?.includes("/portfolio?section=curriculum")) || body.includes("/portfolio?section=curriculum") ? null : `no redirect to the curriculum (${res.status})`, cookie);
+  for (const [name, path, body] of [["curriculum ticks", "/api/curriculum/progress", { itemId: "not-a-real-item", done: true }], ["project module ticks", "/api/portfolio/modules", { itemId: "pm:quotering:not-a-real-module", done: true }]] as const) {
+    // Refused before anything is written, so this is still safe against production.
+    await checkJson(`signed in: ${name} refuse an unknown id`, path, "PUT", body, 400, cookie);
   }
   await check("signed in: JSON export downloads", "/api/export", (res, body) => status(200)(res) ?? (res.headers.get("content-disposition")?.includes("attachment") && body.includes('"exportedAt"') ? null : "not a download"), cookie);
   await check("signed in: CSV export downloads", "/api/export?format=csv&table=wins", (res) => status(200)(res) ?? (res.headers.get("content-type")?.includes("text/csv") ? null : "not CSV"), cookie);

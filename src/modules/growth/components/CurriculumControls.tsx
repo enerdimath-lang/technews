@@ -4,7 +4,7 @@ import { Play, Square } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { api, useAction } from "@/modules/shared/components/client";
 import { ErrorText } from "@/modules/shared/components/ui";
-import { PACES, PACE_KEYS, PLAN_WEEKS, type PaceKey } from "@/modules/growth/curriculum";
+import { PACES, PACE_KEYS, PLAN_WEEKS, type PaceKey } from "@/modules/growth/pace";
 
 /** One topic or assignment: tick it when done. */
 export function TickItem({ id, text, done, endpoint = "/api/curriculum/progress" }: { id: string; text: string; done: boolean; /** Where the tick is saved. */ endpoint?: string }) {

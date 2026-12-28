@@ -21,7 +21,9 @@ export async function seedStarterContent() {
   ]);
   const added = { roadmap: 0, news: 0, opportunities: 0, targets: 0 };
   // Stable ids and unique links: running this again adds only the companies that are missing.
-  added.targets = (await db().opportunity.createMany({ data: targetOpportunities(), skipDuplicates: true })).count;
+  const targets = targetOpportunities();
+  const present = await db().opportunity.count({ where: { id: { in: targets.map((t) => t.id!) } } });
+  if (present < targets.length) added.targets = (await db().opportunity.createMany({ data: targets, skipDuplicates: true })).count;
   if (roadmap === 0) added.roadmap = (await db().learningItem.createMany({ data: ROADMAP_ITEMS, skipDuplicates: true })).count;
   if (synced === 0) {
     if (news === 0) added.news = (await db().newsItem.createMany({ data: sampleNews(), skipDuplicates: true })).count;

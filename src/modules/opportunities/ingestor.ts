@@ -86,7 +86,7 @@ async function rescoreBasicJobs(errors: string[]) {
 
 /** Untouched listings saved before the experience rule existed are moved down to where the rule puts them. Nothing is deleted. */
 export async function capOverExperienced() {
-  const rows = await db().opportunity.findMany({ where: { status: "NEW", source: { notIn: [SAMPLE_SOURCE, TARGET_SOURCE] }, roleType: { not: "FREELANCE" } }, select: { id: true, title: true, description: true, roleType: true, matchScore: true, matchReason: true } });
+  const rows = await db().opportunity.findMany({ where: { status: "NEW", source: { notIn: [SAMPLE_SOURCE, TARGET_SOURCE] }, roleType: { not: "FREELANCE" }, matchScore: { gt: 30 } }, orderBy: { matchScore: "desc" }, take: 1000, select: { id: true, title: true, description: true, roleType: true, matchScore: true, matchReason: true } });
   const over = rows.flatMap((row) => {
     const fit = experienceFit(row.title, row.description, row.roleType);
     return row.matchScore > fit.cap ? [{ id: row.id, matchScore: fit.cap, matchReason: `${row.matchReason}${row.matchReason.includes(fit.note.trim()) ? "" : fit.note}`.slice(0, 400) }] : [];

@@ -125,6 +125,8 @@ model Opportunity {
   @@index([status, appliedAt])
   @@index([appliedAt])
   @@index([createdAt])
+  // The target-company directory and the live list both filter on source and status.
+  @@index([source, status])
 }
 
 model LearningItem {
@@ -160,6 +162,8 @@ model StudySession {
   createdAt      DateTime      @default(now())
 
   @@index([day])
+  @@index([moduleId, day])
+  @@index([learningItemId])
 }
 
 // One row per ticked topic or assignment of the FDE curriculum. The curriculum itself lives in code.
@@ -295,4 +299,5 @@ model LinkedInConnection {
 
   @@index([status, createdAt])
   @@index([sentAt])
+  @@index([opportunityId])
 }
