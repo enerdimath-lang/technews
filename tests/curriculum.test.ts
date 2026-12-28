@@ -14,6 +14,26 @@ test("the curriculum has its four study sections and twelve principles", () => {
   for (const p of PRINCIPLES) assert.ok(p.title && p.short && p.detail, `principle ${p.n}`);
 });
 
+test("every module has simple notes, key rules and two interview answers short enough to say aloud", async () => {
+  const { MODULE_NOTES } = await import("@/modules/growth/curriculumNotes");
+  assert.deepEqual(Object.keys(MODULE_NOTES).sort(), ALL_MODULES.map((m) => m.id).sort());
+  const words = (text: string) => text.trim().split(/\s+/).length;
+  for (const m of ALL_MODULES) {
+    const { simpleConcept, keyRulesOrSyntax, example, interviewQnA } = m.notes;
+    const sentences = simpleConcept.split(/(?<=[.?!])\s+/).length;
+    assert.ok(sentences >= 3 && sentences <= 6, `${m.id}: ${sentences} sentences`);
+    assert.ok(keyRulesOrSyntax.length >= 4 && keyRulesOrSyntax.length <= 6, `${m.id}: ${keyRulesOrSyntax.length} rules`);
+    assert.equal(new Set(keyRulesOrSyntax).size, keyRulesOrSyntax.length, m.id);
+    assert.ok(example === undefined || example.trim().length > 20, m.id);
+    assert.equal(interviewQnA.length, 2, m.id);
+    for (const qa of interviewQnA) {
+      assert.ok(qa.question.length > 15, `${m.id}: ${qa.question}`);
+      // About 30 seconds at a calm speaking pace.
+      assert.ok(words(qa.answer) >= 45 && words(qa.answer) <= 100, `${m.id}: ${words(qa.answer)} words: ${qa.question}`);
+    }
+  }
+});
+
 test("there are three mastery tracks: FDE keeps its 23 modules, email and SEO have 8 each", () => {
   assert.deepEqual(MASTERY_TRACKS.map((t) => [t.id, t.sections.flatMap((s) => s.modules).length, t.planned]), [["", 23, true], ["email", 8, false], ["seo", 8, false]]);
   assert.equal(MASTERY_TRACKS[0].sections, CURRICULUM);

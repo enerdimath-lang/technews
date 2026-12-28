@@ -199,6 +199,7 @@ Logs are one JSON object per line (`{"time","level","event",...}`), which Vercel
 - `src/modules/mentor/modes.ts` and `chat.ts`: the mentor's modes, roleplay scenes and instructions.
 - `src/modules/growth/prompts.ts`, `questions.ts` and `roadmap.ts`: drills, call questions and the starter extra-reading steps.
 - `src/modules/growth/curriculumTracks.ts`: the email infrastructure and technical SEO tracks.
+- `src/modules/growth/curriculumNotes.ts`: the simple-English notes, key rules, examples and interview answers shown inside every module card, keyed by module id. A module without an entry here fails the tests.
 - `src/modules/growth/curriculum.ts`: the FDE curriculum: sections, modules, topics, assignments, links, hours and the 12 principles. Add new topics at the end of a module's list so existing ticks keep their place.
 
 ## Where the data comes from

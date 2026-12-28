@@ -1,9 +1,11 @@
-import { ExternalLink, Mic, Play } from "lucide-react";
+import { BookOpen, ChevronDown, ExternalLink, Mic, Play } from "lucide-react";
 import { FilterPills } from "@/modules/shared/components/Filters";
+import { CopyButton } from "@/modules/shared/components/ui";
 import { dayStreak } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { PaceToggle, PlanStart, StudyTimer, TickItem } from "@/modules/growth/components/CurriculumControls";
 import { ExtraReading } from "@/modules/growth/components/ExtraReading";
+import type { ModuleNotes } from "@/modules/growth/curriculumNotes";
 import {
   daysFor, hoursLeft, ITEM_IDS, itemsOf, MASTERY_TRACKS, PACES, PLAN_WEEKS, planWeek, PRINCIPLES, STUDY_DAYS_PER_WEEK, trackOf, weeksFor,
   type CurriculumModule, type PaceKey,
@@ -28,6 +30,49 @@ function MentorLink({ focus, children }: { focus: string; children: React.ReactN
   return <a href={`/growth?focus=${focus}`} className="btn"><Mic size={15} />{children}</a>;
 }
 
+/** The two-minute read: what it is, the rules to remember, and interview answers to say out loud. */
+function NotesPanel({ notes }: { notes: ModuleNotes }) {
+  return (
+    <details className="group/notes min-w-0 rounded-xl border border-accent">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl bg-accent-soft px-4 py-2.5 font-semibold text-accent group-open/notes:rounded-b-none [&::-webkit-details-marker]:hidden">
+        <BookOpen size={17} className="shrink-0" />
+        <span className="flex-1">Read simple notes and interview answers</span>
+        <ChevronDown size={17} className="shrink-0 transition-transform group-open/notes:rotate-180" />
+      </summary>
+      <div className="grid gap-5 px-4 py-4 [&>*]:min-w-0">
+        <div>
+          <h4 className="text-sm font-semibold text-muted">In simple words</h4>
+          <p className="mt-1 leading-relaxed">{notes.simpleConcept}</p>
+        </div>
+        <div>
+          <h4 className="text-sm font-semibold text-muted">Key rules to remember</h4>
+          <ul className="mt-1 list-disc space-y-1.5 pl-5 leading-relaxed marker:text-muted">{notes.keyRulesOrSyntax.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+        </div>
+        {notes.example && (
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <h4 className="text-sm font-semibold text-muted">Example</h4>
+              <CopyButton text={notes.example} label="Copy example" />
+            </div>
+            <pre className="mt-1.5 overflow-x-auto rounded-lg bg-sunken p-3.5 text-[13px] leading-relaxed"><code>{notes.example}</code></pre>
+          </div>
+        )}
+        <div>
+          <h4 className="text-sm font-semibold text-muted">Interview questions: read the answers out loud</h4>
+          <dl className="mt-1.5 grid gap-3">
+            {notes.interviewQnA.map((qa) => (
+              <div key={qa.question} className="rounded-lg bg-sunken px-3.5 py-3">
+                <dt className="font-semibold leading-snug">{qa.question}</dt>
+                <dd className="mt-1.5 leading-relaxed">{qa.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </details>
+  );
+}
+
 function ModuleCard({ module: m, done, pace, studied, open, thisWeek }: { module: CurriculumModule; done: ReadonlySet<string>; pace: PaceKey; studied: number; open: boolean; thisWeek: boolean }) {
   const items = itemsOf(m);
   const ticked = items.filter((i) => done.has(i.id)).length;
@@ -48,6 +93,7 @@ function ModuleCard({ module: m, done, pace, studied, open, thisWeek }: { module
           <p className="leading-relaxed">{m.summary}</p>
           <p className="mt-1 text-sm text-muted">About {plural(m.hours, "hour")}: {plural(daysFor(m.hours, pace), "study day")} at {PACES[pace].perDay}.{studied > 0 && ` ${duration(studied)} logged so far.`}</p>
         </div>
+        <NotesPanel notes={m.notes} />
         <div>
           <h4 className="text-sm font-semibold text-muted">Topics</h4>
           <ul className="mt-1">{topics.map((i) => <TickItem key={i.id} id={i.id} text={i.text} done={done.has(i.id)} />)}</ul>
@@ -59,15 +105,20 @@ function ModuleCard({ module: m, done, pace, studied, open, thisWeek }: { module
           </div>
         )}
         <div>
-          <h4 className="text-sm font-semibold text-muted">Free resources and video tutorials</h4>
+          <h4 className="text-sm font-semibold text-muted">Video tutorials</h4>
           <ul className="mt-1.5 flex flex-wrap gap-2">
-            {m.resources.map((link) => (
-              <li key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium hover:bg-sunken">{link.label}<ExternalLink size={13} className="text-muted" aria-label="(opens in a new tab)" /></a></li>
-            ))}
             {m.videos.map((video) => (
               <li key={video.url}><a href={video.url} target="_blank" rel="noopener noreferrer" title="Opens a YouTube search in a new tab" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-accent bg-accent-soft px-3 text-sm font-medium text-accent hover:opacity-85"><Play size={13} fill="currentColor" aria-hidden />Watch video: {video.label}<span className="sr-only"> (opens YouTube in a new tab)</span></a></li>
             ))}
           </ul>
+          <details className="group/docs mt-3">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">Reference docs ({m.resources.length})<ChevronDown size={15} className="transition-transform group-open/docs:rotate-180" /></summary>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {m.resources.map((link) => (
+                <li key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium hover:bg-sunken">{link.label}<ExternalLink size={13} className="text-muted" aria-label="(opens in a new tab)" /></a></li>
+              ))}
+            </ul>
+          </details>
         </div>
         <div className="flex flex-wrap items-start gap-3 border-t border-line pt-4">
           <StudyTimer moduleId={m.id} />
@@ -145,7 +196,7 @@ export async function Curriculum({ today, trackId }: { today: string; trackId: s
         </p>
         <div className="flex flex-wrap items-center justify-between gap-3">
           {track.planned ? <PlanStart startDay={startDay} today={today} /> : <span />}
-          {next && <a href={`#${next.id}`} className="btn">Up next: {next.label}, {next.title}</a>}
+          {next && <a href={`#${next.id}`} className="btn max-w-full justify-start py-2 text-left whitespace-normal">Up next: {next.label}, {next.title}</a>}
         </div>
       </section>
 

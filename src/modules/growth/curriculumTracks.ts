@@ -1,4 +1,4 @@
-import type { CurriculumSection, Resource } from "@/modules/growth/curriculum";
+import type { RawSection, Resource } from "@/modules/growth/curriculum";
 
 /**
  * The two mastery tracks beside the FDE curriculum: email infrastructure and technical SEO.
@@ -8,7 +8,7 @@ import type { CurriculumSection, Resource } from "@/modules/growth/curriculum";
 const r = (label: string, url: string): Resource => ({ label, url });
 const yt = (label: string, search: string): Resource => ({ label, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(search)}` });
 
-export const EMAIL_SECTIONS: CurriculumSection[] = [
+export const EMAIL_SECTIONS: RawSection[] = [
   {
     id: "email",
     title: "Email infrastructure, deliverability and KumoMTA engineering",
@@ -217,7 +217,7 @@ export const EMAIL_SECTIONS: CurriculumSection[] = [
   },
 ];
 
-export const SEO_SECTIONS: CurriculumSection[] = [
+export const SEO_SECTIONS: RawSection[] = [
   {
     id: "seo",
     title: "Technical SEO, search data pipelines and AI search (GEO)",

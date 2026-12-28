@@ -1,3 +1,4 @@
+import { MODULE_NOTES, type ModuleNotes } from "@/modules/growth/curriculumNotes";
 import { EMAIL_SECTIONS, SEO_SECTIONS } from "@/modules/growth/curriculumTracks";
 
 /**
@@ -24,15 +25,31 @@ export type CurriculumModule = {
   resources: Resource[];
   /** YouTube tutorials. These are search links, so they keep working when a single video is taken down. */
   videos: Resource[];
+  /** Simple-English running notes and interview answers, from curriculumNotes.ts. */
+  notes: ModuleNotes;
 };
 export type CurriculumSection = { id: string; title: string; when: string; blurb: string; modules: CurriculumModule[] };
+/** A section as it is written in the data files, before its modules get their notes. */
+export type RawSection = Omit<CurriculumSection, "modules"> & { modules: Omit<CurriculumModule, "notes">[] };
+
+/** Attaches each module's notes. A module without notes is a mistake, so it fails loudly. */
+function withNotes(sections: RawSection[]): CurriculumSection[] {
+  return sections.map((section) => ({
+    ...section,
+    modules: section.modules.map((m) => {
+      const notes = MODULE_NOTES[m.id];
+      if (!notes) throw new Error(`curriculumNotes.ts has no notes for module "${m.id}".`);
+      return { ...m, notes };
+    }),
+  }));
+}
 
 export const PLAN_WEEKS = 16;
 
 const r = (label: string, url: string): Resource => ({ label, url });
 const yt = (label: string, search: string): Resource => ({ label, url: `https://www.youtube.com/results?search_query=${encodeURIComponent(search)}` });
 
-export const CURRICULUM: CurriculumSection[] = [
+const FDE_SECTIONS: RawSection[] = [
   {
     id: "foundations",
     title: "Section 0: Foundations and basics recap",
@@ -614,6 +631,8 @@ export const CURRICULUM: CurriculumSection[] = [
   },
 ];
 
+export const CURRICULUM = withNotes(FDE_SECTIONS);
+
 export type Principle = { n: number; title: string; short: string; detail: string };
 
 /** Section 4: the 12 principles of a great Forward Deployed Engineer. */
@@ -646,8 +665,8 @@ export type MasteryTrack = {
 /** The switchable mastery tracks. Module ids are unique across all of them. */
 export const MASTERY_TRACKS: [MasteryTrack, ...MasteryTrack[]] = [
   { id: "", label: "Forward Deployed AI Engineer", title: "Master Forward Deployed AI Engineer curriculum", blurb: `From the foundations to the client floor in ${PLAN_WEEKS} weeks.`, sections: CURRICULUM, planned: true },
-  { id: "email", label: "Email Infrastructure & KumoMTA", title: "Email infrastructure, deliverability and KumoMTA engineering", blurb: "From the SMTP conversation to a high-volume sender that inbox providers trust.", sections: EMAIL_SECTIONS, planned: false },
-  { id: "seo", label: "Technical SEO & AI Search", title: "Technical SEO, search data pipelines and AI search (GEO)", blurb: "Crawling and audits, speed, structured data, your own search data pipelines, and visibility in AI answers.", sections: SEO_SECTIONS, planned: false },
+  { id: "email", label: "Email Infrastructure & KumoMTA", title: "Email infrastructure, deliverability and KumoMTA engineering", blurb: "From the SMTP conversation to a high-volume sender that inbox providers trust.", sections: withNotes(EMAIL_SECTIONS), planned: false },
+  { id: "seo", label: "Technical SEO & AI Search", title: "Technical SEO, search data pipelines and AI search (GEO)", blurb: "Crawling and audits, speed, structured data, your own search data pipelines, and visibility in AI answers.", sections: withNotes(SEO_SECTIONS), planned: false },
 ];
 export const trackOf = (id: string | undefined | null) => MASTERY_TRACKS.find((t) => t.id === id) ?? MASTERY_TRACKS[0];
 
