@@ -7,6 +7,7 @@ Core stack: Forward Deployed Engineering (FDE), Node.js and TypeScript, AI agent
 Data Engineering (SQL, PostgreSQL, Python, ETL/data pipelines, Snowflake and automated reporting),
 KumoMTA and email infrastructure (deliverability, SMTP, DKIM/SPF/DMARC), technical SEO automation,
 API integrations and signed webhooks. Also works in React/Next.js.
+About 2 years of hands-on experience: looking for roles that ask for 1 to 3 years, or freelance work.
 Open to full-time, freelance, contract and part-time work: remote, Hyderabad, India or global.
 Prefers small teams (5-50 people) where the founder is reachable directly.`;
 

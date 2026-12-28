@@ -1,7 +1,9 @@
 import { db } from "@/modules/shared/db";
 import { ROLE_TYPE_KEYS, SAMPLE_SOURCE } from "@/modules/shared/constants";
 import { jobSources, type RawJob } from "@/integrations/jobFeeds";
+import { experienceFit } from "@/modules/opportunities/experience";
 import { basicJobScore, boostForSize, detectRoleType } from "@/modules/opportunities/heuristics";
+import { TARGET_SOURCE } from "@/integrations/target-startups";
 import { scoreJobs } from "@/modules/opportunities/llm";
 import { inBatches, type IngestResult } from "@/modules/shared/run";
 
@@ -20,9 +22,10 @@ export function shortlistJobs(jobs: RawJob[], seenUrls: Set<string>, limit = MAX
     .filter((job) => !seenUrls.has(job.url))
     .map((job) => {
       const basic = basicJobScore(job);
-      return { job, roleType: basic.roleType, rank: boostForSize(basic.matchScore, basic.companySizeTag) };
+      return { job, roleType: basic.roleType, rank: boostForSize(basic.matchScore, basic.companySizeTag), tooSenior: experienceFit(job.title, job.description, basic.roleType).exclude };
     })
-    .filter(({ rank }) => rank >= MIN_BASIC_SCORE)
+    // A listing that states 5 or more years is not saved at all. Freelance leads are never excluded for this.
+    .filter(({ rank, tooSenior }) => rank >= MIN_BASIC_SCORE && !tooSenior)
     .sort((a, b) => b.rank - a.rank)
     .filter(({ job }) => {
       const key = `${job.company}|${job.title}`.toLowerCase();
@@ -60,6 +63,7 @@ export async function ingestJobs(): Promise<IngestResult> {
   });
 
   await rescoreBasicJobs(errors);
+  await capOverExperienced();
   return { fetched: jobs.length, saved: saved.reduce((a, b) => a + b, 0), errors, allSourcesFailed };
 }
 
@@ -78,6 +82,17 @@ async function rescoreBasicJobs(errors: string[]) {
       }),
     );
   });
+}
+
+/** Untouched listings saved before the experience rule existed are moved down to where the rule puts them. Nothing is deleted. */
+export async function capOverExperienced() {
+  const rows = await db().opportunity.findMany({ where: { status: "NEW", source: { notIn: [SAMPLE_SOURCE, TARGET_SOURCE] }, roleType: { not: "FREELANCE" } }, select: { id: true, title: true, description: true, roleType: true, matchScore: true, matchReason: true } });
+  const over = rows.flatMap((row) => {
+    const fit = experienceFit(row.title, row.description, row.roleType);
+    return row.matchScore > fit.cap ? [{ id: row.id, matchScore: fit.cap, matchReason: `${row.matchReason}${row.matchReason.includes(fit.note.trim()) ? "" : fit.note}`.slice(0, 400) }] : [];
+  });
+  await inBatches(over, 1, 4, async ([row]) => db().opportunity.updateMany({ where: { id: row!.id }, data: { matchScore: row!.matchScore, matchReason: row!.matchReason } }));
+  return over.length;
 }
 
 /** Keeps the role type of untouched listings in line with the current keyword rules. */

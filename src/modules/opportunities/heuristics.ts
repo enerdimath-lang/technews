@@ -1,5 +1,6 @@
 import type { CompanySizeKey, RoleTypeKey } from "@/modules/shared/constants";
 import { OFF_TARGET_TITLES, SKILL_GROUPS } from "@/modules/shared/profile";
+import { experienceFit } from "@/modules/opportunities/experience";
 
 const ROLE_LABELS: [RegExp, RoleTypeKey][] = [
   [/^freelance(r)?$/, "FREELANCE"], [/^part time$/, "PART_TIME"],
@@ -75,13 +76,16 @@ export function basicJobScore(job: { title: string; location: string; descriptio
   const penalty = locationPenalty(job.location, job.description);
   const titleSkill = matched.some((g) => g.name !== "Full-stack" && g.pattern.test(job.title));
   const offTarget = !titleSkill && OFF_TARGET_TITLES.test(job.title);
-  score = Math.min(score, 92) - penalty - (offTarget ? 45 : 0);
+  const roleType = detectRoleType(job.title, job.description);
+  // Roles asking for 1 to 3 years move up; 4 or more years, or a senior title, move down. Freelance leads are left alone.
+  const experience = experienceFit(job.title, job.description, roleType);
+  score = Math.min(Math.min(score, 92) - penalty - (offTarget ? 45 : 0) + experience.adjust, experience.cap);
   const skills = matched.map((g) => g.name);
   return {
     matchScore: clamp(score),
-    matchReason: `${skills.length ? `Mentions ${skills.slice(0, 3).join(", ")}, which match your profile.` : "Few direct keyword matches with your profile."}${offTarget ? " The job title points to a different specialty." : ""}${penalty ? ` Location may rule you out: ${job.location}.` : ""}`,
+    matchReason: `${skills.length ? `Mentions ${skills.slice(0, 3).join(", ")}, which match your profile.` : "Few direct keyword matches with your profile."}${offTarget ? " The job title points to a different specialty." : ""}${penalty ? ` Location may rule you out: ${job.location}.` : ""}${experience.note}`,
     skillsMatched: skills,
-    roleType: detectRoleType(job.title, job.description),
+    roleType,
     companySizeTag: detectCompanySize(text),
   };
 }

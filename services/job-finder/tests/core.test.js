@@ -28,6 +28,10 @@ test('filter: whole words only', () => {
   for (const t of ['Email Engineer Intern', 'Sr. Email Engineer', 'Lead Email Engineer', 'Email Engineer III', 'Email Engineer IV', 'Head of Email']) assert.ok(!isRightExperienceLevel(t), t);
   assert.ok(isRightExperienceLevel('Email Engineer', 'Trusted for 25 years. 2+ years of experience with SMTP.'));
   assert.ok(!isRightExperienceLevel('Email Engineer', '5+ years of experience with SMTP.'));
+  // The band is 1 to 3 years: in-band and overlapping ranges stay, 4+ / 5+ / 7+ go.
+  for (const ok of ['1-3 years of experience', '2 years of experience', '2+ years of experience', '1+ years of experience in Node.js', '3-5 years of experience']) assert.ok(isRightExperienceLevel('Backend Engineer', ok), ok);
+  for (const no of ['4+ years of experience', '5-8 years of experience', '7+ years of experience in backend systems', 'Minimum 6 years of experience']) assert.ok(!isRightExperienceLevel('Backend Engineer', no), no);
+  assert.ok(isRightExperienceLevel('Backend Engineer', 'No years stated here.'));
   const job = { job_title: 'Email Deliverability Engineer', tags: ['internet'], apply_link: 'https://x.test/1' };
   assert.equal(filterJobs([job]).length, 1);
   assert.equal(filterJobs([{ ...job, tags: ['internship'] }]).length, 0);
