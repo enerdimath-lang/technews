@@ -65,6 +65,26 @@ export const PROJECTS: Project[] = [
   },
 ];
 
+/**
+ * What each project leads with when you write to a company in that domain without a listing.
+ * Same rule as `proof`: only what the repositories show.
+ */
+export const PROJECT_LEADS: Record<ProjectKey, { pitch: string; note: string }> = {
+  quotering: {
+    pitch: "QuoteRing, a product I built end to end and own across systems: 7 vendor APIs behind tested adapters, replay-safe webhooks, queue-backed workers and the ETL between them, in TypeScript and PostgreSQL",
+    note: "I built QuoteRing end to end and own multi-system API and ETL integrations in TypeScript and PostgreSQL",
+  },
+  "mobius-mailer": {
+    pitch: "Mobius Mailer, a self-hosted email platform and KumoMTA control plane I built: SMTP sending, IP warmup campaigns, bounce handling and suppression that fail closed, and DNS, DKIM and DMARC checks",
+    note: "I built Mobius Mailer on KumoMTA: SMTP sending, IP warmup, fail-closed bounce suppression and DNS/DMARC checks",
+  },
+  "seo-platform": {
+    pitch: "a 56-module technical SEO automation platform I built: Search Console and GA4 data pipelines, crawl audits and re-audits, and human approval before any change to a live site",
+    note: "I built a 56-module technical SEO automation platform: GSC/GA4 pipelines, crawl audits and human-in-the-loop approvals",
+  },
+};
+export const projectByKey = (key: ProjectKey) => PROJECTS.find((p) => p.key === key)!;
+
 /** The project whose words appear most in a listing. QuoteRing is the general-purpose answer. */
 export function pickProject(text: string): Project {
   const hits = (p: Project) => (text.match(new RegExp(p.matches.source, "gi")) ?? []).length;

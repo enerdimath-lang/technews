@@ -195,6 +195,7 @@ Logs are one JSON object per line (`{"time","level","event",...}`), which Vercel
 - `src/modules/portfolio/projects.ts`: the facts each pitch may state about a project. Demo and repository links are edited on the Portfolio tab.
 - `src/integrations/newsFeeds.ts`: news sources. `src/modules/news/ingestor.ts`: the number of stories per topic.
 - `src/integrations/jobFeeds.ts` and `companyBoards.ts`: job boards and company career pages.
+- `src/integrations/target-startups.ts`: the directory of 60 target companies in three tracks (FDE / AI, Email / KumoMTA, SEO / Growth), shown on the Opportunities tab under Target companies. Each one is pitched with the project of its track. `contactEmail` stays `null` until you confirm an address on the company site.
 - `src/modules/mentor/modes.ts` and `chat.ts`: the mentor's modes, roleplay scenes and instructions.
 - `src/modules/growth/prompts.ts`, `questions.ts` and `roadmap.ts`: drills, call questions and the starter extra-reading steps.
 - `src/modules/growth/curriculumTracks.ts`: the email infrastructure and technical SEO tracks.

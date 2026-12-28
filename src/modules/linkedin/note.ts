@@ -1,12 +1,16 @@
 import { z } from "zod";
 import { askJson, isLlmConfigured } from "@/integrations/llm";
 import { log } from "@/modules/shared/logger";
-import { pickProject } from "@/modules/portfolio/projects";
+import { pickProject, PROJECT_LEADS, type ProjectKey } from "@/modules/portfolio/projects";
 
 /** LinkedIn allows 300 characters on a connection note; 280 leaves room for a last-second edit. */
 export const NOTE_LIMIT = 280;
 
-export type NoteInput = { name: string; company: string; role: string; context: string };
+export type NoteInput = {
+  name: string; company: string; role: string; context: string;
+  /** Set for a target company: there is no listing, `context` says what the company builds, and this project leads the note. */
+  lead?: ProjectKey;
+};
 
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -32,7 +36,14 @@ function background(about: string) {
 }
 
 /** A note with no AI: who they are, what you build, one honest ask. Always within the limit. */
-export function templateNote({ name, company, role: listedRole, context }: NoteInput) {
+export function templateNote({ name, company, role: listedRole, context, lead }: NoteInput) {
+  if (lead) {
+    const hi = firstName(name) ? `Hi ${firstName(name)},` : "Hi,";
+    const why = context.trim() ? `I follow ${company}'s work on ${context.trim().replace(/[.!?]+$/, "")}` : `I follow the work ${company} is doing`;
+    const long = `${hi} ${why}. ${PROJECT_LEADS[lead].note}. I would be glad to connect.`;
+    // Too long: the proof matters more than the reason.
+    return long.length <= NOTE_LIMIT ? long : fitNote(`${hi} ${PROJECT_LEADS[lead].note}. I follow ${company}'s work and would be glad to connect.`);
+  }
   // Listings often end the title with " - Company" or a location; the note only needs the role itself.
   const role = listedRole.split(/\s[–—|-]\s/)[0]!.trim();
   const hello = firstName(name) ? `Hi ${firstName(name)},` : "Hi,";
@@ -53,7 +64,7 @@ export async function draftLinkedInNote(input: NoteInput): Promise<{ note: strin
   try {
     const { note } = await askJson(
       `Write a LinkedIn connection request note from a backend and integration engineer in India.
-Their real background, the only facts you may use: ${background(`${input.role} ${input.context}`)}. Projects: QuoteRing (missed-call recovery with Twilio, Stripe and Claude), Mobius Mailer (email platform and KumoMTA control plane), an SEO automation platform.
+${input.lead ? "There is no job listing: this is a first contact with someone at a company they admire, so do not mention applying to a role. " : ""}Their real background, the only facts you may use: ${input.lead ? PROJECT_LEADS[input.lead].note : background(`${input.role} ${input.context}`)}. Projects: QuoteRing (missed-call recovery with Twilio, Stripe and Claude), Mobius Mailer (email platform and KumoMTA control plane), an SEO automation platform.
 Return {"note": string}. Hard limit: ${NOTE_LIMIT} characters including spaces. Two or three short sentences: a greeting with their first name if given, one specific reason for connecting with this person at this company, one line of relevant background, and a light ask to connect.
 No flattery, no "I hope this finds you well", no emojis, no hashtags, no links. Never claim customers, employers, revenue or years of experience.`,
       input,

@@ -1,4 +1,5 @@
 import { SAMPLE_SOURCE } from "@/modules/shared/constants";
+import { TARGET_SOURCE } from "@/integrations/target-startups";
 import { db } from "@/modules/shared/db";
 import { log, redact } from "@/modules/shared/logger";
 import { claimRun, finishRun } from "@/modules/shared/runLock";
@@ -45,7 +46,8 @@ export async function pruneOldRows(now = Date.now()) {
   const before = new Date(now - Math.max(days, 45) * DAY);
   const [news, opportunities, runs] = await Promise.all([
     db().newsItem.deleteMany({ where: { createdAt: { lt: before }, isBookmarked: false } }),
-    db().opportunity.deleteMany({ where: { createdAt: { lt: before }, status: "NEW" } }),
+    // The target-company directory is curated, not fetched, so it does not age out.
+    db().opportunity.deleteMany({ where: { createdAt: { lt: before }, status: "NEW", source: { not: TARGET_SOURCE } } }),
     db().cronRunLog.deleteMany({ where: { ranAt: { lt: before } } }),
   ]);
   const removed = { news: news.count, opportunities: opportunities.count, runs: runs.count };

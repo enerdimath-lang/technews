@@ -1,4 +1,5 @@
 import { CATEGORIES, CATEGORY_KEYS } from "@/modules/shared/constants";
+import { TARGET_SOURCE } from "@/integrations/target-startups";
 import { formatDay, istDay, istDayStart } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { log } from "@/modules/shared/logger";
@@ -13,7 +14,7 @@ const appUrl = () => process.env.APP_URL?.trim().replace(/\/+$/, "") || (process
 /** Today's push: the five best new opportunities, five news lines and one speaking prompt. */
 export async function buildMorningBrief(today = istDay()) {
   const [jobs, news, due] = await Promise.all([
-    db().opportunity.findMany({ where: { status: "NEW" }, orderBy: [{ matchScore: "desc" }, { postedAt: "desc" }], take: 5, select: { title: true, company: true, location: true, matchScore: true, url: true } }),
+    db().opportunity.findMany({ where: { status: "NEW", source: { not: TARGET_SOURCE } }, orderBy: [{ matchScore: "desc" }, { postedAt: "desc" }], take: 5, select: { title: true, company: true, location: true, matchScore: true, url: true } }),
     db().newsItem.findMany({ where: { isRead: false }, orderBy: { publishedAt: "desc" }, take: 40, select: { id: true, plainTitle: true, category: true } }),
     db().opportunity.findMany({ where: { status: "APPLIED", appliedAt: { lte: followUpCutoff() } }, orderBy: { appliedAt: "asc" }, take: 5, select: { title: true, company: true } }),
   ]);

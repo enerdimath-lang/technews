@@ -13,6 +13,7 @@ import { weeklyScore } from "@/modules/growth/scoreboard";
 import { AddLead } from "@/modules/opportunities/components/AddLead";
 import { OpportunityCard } from "@/modules/opportunities/components/OpportunityCard";
 import { followUpCutoff, isFollowUpDue } from "@/modules/opportunities/followup";
+import { TARGET_SOURCE, TARGET_TRACK_KEYS, TARGET_TRACKS, targetIds } from "@/integrations/target-startups";
 
 export const metadata: Metadata = { title: "Opportunities" };
 export const maxDuration = 60;
@@ -30,7 +31,7 @@ const FOCUS = [
   { value: "seo", label: "SEO Automation" },
 ];
 
-type Search = Promise<Record<"q" | "status" | "type" | "size" | "place" | "show", string | string[] | undefined>>;
+type Search = Promise<Record<"q" | "status" | "type" | "size" | "place" | "show" | "targets", string | string[] | undefined>>;
 
 export default async function OpportunitiesPage({ searchParams }: { searchParams: Search }) {
   await requirePageSession();
@@ -38,12 +39,18 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const q = textParam(params.q);
   const dueOnly = params.status === "due";
   const status = OPPORTUNITY_STATUS_KEYS.find((s) => s === params.status);
-  const show = showParam(params.show, PAGE, 400);
   const contains = (text: string) => ({ contains: text, mode: "insensitive" as const });
   const place = textParam(params.place);
   const places = place && Object.hasOwn(PLACES, place) ? PLACES[place] : undefined;
   const type = ROLE_TYPE_KEYS.find((r) => r === params.type);
   const size = COMPANY_SIZE_KEYS.find((c) => c === params.size);
+  // The target-company directory: "all" or one track. Without it, the page shows live listings.
+  const targetTrack = TARGET_TRACK_KEYS.find((t) => t === params.targets);
+  const directory = params.targets === "all" || Boolean(targetTrack);
+  // The whole directory fits on one page.
+  const show = showParam(params.show, directory ? 100 : PAGE, 400);
+  // A target company joins the normal lists once you act on it (save, apply, follow up).
+  const untouchedTarget: Prisma.OpportunityWhereInput = { source: TARGET_SOURCE, status: "NEW" };
   const dueWhere: Prisma.OpportunityWhereInput = { status: "APPLIED", appliedAt: { lte: followUpCutoff() } };
   const where: Prisma.OpportunityWhereInput = {
     ...(dueOnly ? dueWhere : { status: status ?? { not: "ARCHIVED" } }),
@@ -52,16 +59,19 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
     AND: [
       places ? { OR: places.map((p) => ({ location: contains(p) })) } : {},
       q ? { OR: [{ title: contains(q) }, { company: contains(q) }, { description: contains(q) }] } : {},
+      directory ? { source: TARGET_SOURCE, id: { in: targetIds(targetTrack) } } : { NOT: untouchedTarget },
     ],
   };
-  const filtered = Boolean(q || params.status || type || size || places);
-  const [jobs, total, counts, dueJobs, score] = await Promise.all([
+  const filtered = Boolean(q || params.status || type || size || places || directory);
+  const [jobs, total, counts, dueJobs, score, targetRows] = await Promise.all([
     db().opportunity.findMany({ where, omit: { description: true }, orderBy: dueOnly ? [{ appliedAt: "asc" }] : [{ matchScore: "desc" }, { postedAt: "desc" }, { id: "asc" }], take: show }),
     db().opportunity.count({ where }),
-    db().opportunity.groupBy({ by: ["status"], _count: true }),
+    db().opportunity.groupBy({ by: ["status"], where: { NOT: untouchedTarget }, _count: true }),
     db().opportunity.findMany({ where: dueWhere, omit: { description: true }, orderBy: { appliedAt: "asc" }, take: 50 }),
     weeklyScore(),
+    db().opportunity.findMany({ where: { source: TARGET_SOURCE, status: { not: "ARCHIVED" } }, select: { id: true } }),
   ]);
+  const targetCount = (track?: (typeof TARGET_TRACK_KEYS)[number]) => { const ids = new Set(targetIds(track)); return targetRows.filter((r) => ids.has(r.id)).length; };
   const count = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
   const more = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => typeof e[1] === "string"));
   more.set("show", String(show + PAGE));
@@ -88,6 +98,11 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           ...OPPORTUNITY_STATUS_KEYS.map((s) => ({ value: s, label: `${OPPORTUNITY_STATUSES[s]} (${count(s)})` })),
         ]} />
         <FilterPills name="q" label="Focus area" options={FOCUS} />
+        <FilterPills name="targets" label="Target companies" options={[
+          { value: "", label: "Live listings" },
+          { value: "all", label: `All target companies (${targetCount()})` },
+          ...TARGET_TRACK_KEYS.map((t) => ({ value: t, label: `${TARGET_TRACKS[t].pill} (${targetCount(t)})` })),
+        ]} />
         <div className="flex flex-wrap gap-2">
           <SearchBox placeholder="Filter by keyword: KumoMTA, n8n, Shopify…" />
           <FilterSelect name="type" label="Role type" options={[{ value: "", label: "Any type" }, ...ROLE_TYPE_KEYS.map((r) => ({ value: r, label: ROLE_TYPES[r] }))]} />
@@ -107,7 +122,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
       {rest.length ? (
         <div className="grid gap-4">{rest.map((job) => <OpportunityCard key={job.id} job={job} due={isFollowUpDue(job)} />)}</div>
       ) : pinned.length === 0 && (
-        <EmptyState title={dueOnly ? "No follow-ups are due" : q ? `Nothing matches "${q}"` : type ? `No ${ROLE_TYPES[type].toLowerCase()} roles match these filters` : "Nothing here yet"} clearHref={filtered ? "/opportunities" : undefined}>
+        <EmptyState title={dueOnly ? "No follow-ups are due" : directory && !q ? "No target companies match these filters" : q ? `Nothing matches "${q}"` : type ? `No ${ROLE_TYPES[type].toLowerCase()} roles match these filters` : "Nothing here yet"} clearHref={filtered ? "/opportunities" : undefined}>
           {dueOnly ? "Anything you mark Applied shows up here after three days." : "New roles arrive every morning. Press Refresh now to check the job boards sooner."}
         </EmptyState>
       )}

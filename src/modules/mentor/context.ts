@@ -1,5 +1,6 @@
 import { dayStreak, istDay, istDayStart, shiftDay } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
+import { TARGET_SOURCE } from "@/integrations/target-startups";
 import { weeklyScore } from "@/modules/growth/scoreboard";
 import { followUpCutoff } from "@/modules/opportunities/followup";
 import { getResumeSummary } from "@/modules/portfolio/data";
@@ -22,7 +23,7 @@ export async function getMentorContext(today = istDay()) {
     weeklyScore(today),
     db().opportunity.count({ where: due }),
     db().opportunity.findMany({ where: due, orderBy: { appliedAt: "asc" }, take: 3, select: { title: true, company: true } }),
-    db().opportunity.findMany({ where: { status: "NEW" }, orderBy: [{ matchScore: "desc" }, { postedAt: "desc" }], take: 3, select: { title: true, company: true, matchScore: true } }),
+    db().opportunity.findMany({ where: { status: "NEW", source: { not: TARGET_SOURCE } }, orderBy: [{ matchScore: "desc" }, { postedAt: "desc" }], take: 3, select: { title: true, company: true, matchScore: true } }),
     db().dailyLog.findMany({ where: { day: { gte: shiftDay(today, -120) } }, orderBy: { day: "desc" } }),
     getResumeSummary(),
   ]);

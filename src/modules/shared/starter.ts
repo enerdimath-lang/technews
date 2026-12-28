@@ -2,6 +2,7 @@ import { SAMPLE_SOURCE, TRACKS } from "@/modules/shared/constants";
 import { db } from "@/modules/shared/db";
 import { log } from "@/modules/shared/logger";
 import { ROADMAP_ITEMS } from "@/modules/growth/roadmap";
+import { TARGET_SOURCE, targetOpportunities } from "@/integrations/target-startups";
 import { sampleNews } from "@/modules/news/samples";
 import { sampleOpportunities } from "@/modules/opportunities/samples";
 
@@ -15,10 +16,12 @@ export async function seedStarterContent() {
     db().learningItem.count({ where: { track: { in: [...TRACKS] } } }),
     db().cronRunLog.count({ where: { itemsSaved: { gt: 0 } } }),
     db().newsItem.count(),
-    db().opportunity.count(),
+    db().opportunity.count({ where: { source: { not: TARGET_SOURCE } } }),
     db().briefingNote.count(),
   ]);
-  const added = { roadmap: 0, news: 0, opportunities: 0 };
+  const added = { roadmap: 0, news: 0, opportunities: 0, targets: 0 };
+  // Stable ids and unique links: running this again adds only the companies that are missing.
+  added.targets = (await db().opportunity.createMany({ data: targetOpportunities(), skipDuplicates: true })).count;
   if (roadmap === 0) added.roadmap = (await db().learningItem.createMany({ data: ROADMAP_ITEMS, skipDuplicates: true })).count;
   if (synced === 0) {
     if (news === 0) added.news = (await db().newsItem.createMany({ data: sampleNews(), skipDuplicates: true })).count;
@@ -43,7 +46,7 @@ let ready: Promise<void> | undefined;
 export function ensureStarterContent() {
   return (ready ??= seedStarterContent().then(
     (added) => {
-      if (added.roadmap || added.news || added.opportunities) log.info("starter.seeded", added);
+      if (added.roadmap || added.news || added.opportunities || added.targets) log.info("starter.seeded", added);
     },
     (error) => {
       ready = undefined;
