@@ -73,8 +73,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 | Variable | Required | Value |
 |---|---|---|
-| `DATABASE_URL` | yes | Neon pooled string |
-| `DIRECT_URL` | yes | Neon direct string (migrations use it) |
+| `DATABASE_URL` | yes, unless you use `DB_HOST` | Neon pooled string |
+| `DIRECT_URL` | yes, unless you use `DB_HOST` | Neon direct string (migrations use it) |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | alternative to the two above | The database as separate settings. The password is used as typed, with no encoding. On a pooler in transaction mode also set `DB_MIGRATE_PORT` to the session port. |
 | `ADMIN_PASSWORD` | yes | your sign-in password; make it long |
 | `SESSION_SECRET` | yes | generated value |
 | `CRON_SECRET` | yes | generated value; Vercel Cron sends it for you |

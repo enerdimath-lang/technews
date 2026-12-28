@@ -42,6 +42,8 @@ For daily updates on your own machine, keep `npm run worker` running. It syncs a
 
 ## Deploy to production (Vercel + Neon or Supabase)
 
+> **If your database password has characters such as `@` or `#`**, skip `DATABASE_URL` and `DIRECT_URL` and set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` instead. The password is then used exactly as typed. `.env.example` shows the values for Supabase.
+
 1. **Create the database.** Start a free PostgreSQL project and copy two connection strings.
 
    | | `DATABASE_URL` (app) | `DIRECT_URL` (migrations) |
