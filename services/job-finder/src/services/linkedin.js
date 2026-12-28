@@ -2,7 +2,7 @@ const axios = require('axios');
 const cheerio = require('cheerio');
 const pLimit = require('p-limit');
 const http = require('../utils/httpClient');
-const { SEARCH_TERMS_COMPACT, BACKEND_TERMS_COMPACT, FDE_TERMS_COMPACT } = require('../config/searchTerms');
+const { SEARCH_TERMS_COMPACT, BACKEND_TERMS_COMPACT, FDE_TERMS_COMPACT, DATA_ENGINEERING_TERMS } = require('../config/searchTerms');
 const profile = require('../config/profile');
 const { isRightExperienceLevel } = require('../utils/filter');
 
@@ -23,12 +23,6 @@ const PAGES = [0, 25, 50];
 // Each profile has its own searches and its own share of the description
 // fetches, so one cannot use up the other's. LinkedIn starts refusing requests
 // when there are many, so the backend searches read one page each.
-const GROUPS = [
-  { profile: 'email-infrastructure', terms: SEARCH_TERMS_COMPACT, pages: PAGES, details: 80 },
-  { profile: 'backend-automation', terms: BACKEND_TERMS_COMPACT, pages: [0], details: 40 },
-  { profile: 'fde-ai', terms: FDE_TERMS_COMPACT, pages: [0], details: 40 }
-].filter(g => profile.byId(g.profile));
-
 // The role hunt is not India-only. `location` is an existing parameter of this
 // same endpoint and "Worldwide" surfaces roles India-scoped search never sees
 // (verified: Senior Email Deliverability Consultant, Director Email Deliverability).
@@ -43,6 +37,30 @@ const LOCATIONS = [
   { location: 'India',     params: '' },
   { location: 'Worldwide', params: '&f_WT=2' }
 ];
+
+const DATA_ENGINEERING_LOCATIONS = [
+  { location: 'India', params: '&f_WT=2' },
+  { location: 'Hyderabad, Telangana, India', params: '' },
+  { location: 'Bengaluru, Karnataka, India', params: '' },
+  { location: 'Worldwide', params: '&f_WT=2' }
+];
+
+// Keep DE search locations explicit without multiplying every other profile's
+// LinkedIn requests by the city and remote passes.
+const DATA_ENGINEERING_GROUP = {
+  profile: 'backend-automation',
+  terms: DATA_ENGINEERING_TERMS,
+  locations: DATA_ENGINEERING_LOCATIONS,
+  pages: [0],
+  details: 40
+};
+
+const GROUPS = [
+  { profile: 'email-infrastructure', terms: SEARCH_TERMS_COMPACT, pages: PAGES, details: 80 },
+  { profile: 'backend-automation', terms: BACKEND_TERMS_COMPACT, pages: [0], details: 40 },
+  { profile: 'fde-ai', terms: FDE_TERMS_COMPACT, pages: [0], details: 40 },
+  DATA_ENGINEERING_GROUP
+].filter(g => profile.byId(g.profile));
 
 // Card markup carries title/company/location but no job description, and the
 // matcher needs description text to see deliverability skills. The guest API's
@@ -82,7 +100,7 @@ async function fetchJobs() {
     const passes = [];
     for (const group of GROUPS) {
       for (const term of group.terms) {
-        for (const loc of LOCATIONS) {
+        for (const loc of group.locations || LOCATIONS) {
           for (const start of group.pages) passes.push({ group, term, loc, start });
         }
       }
@@ -166,4 +184,4 @@ async function fetchJobs() {
   }
 }
 
-module.exports = { fetchJobs };
+module.exports = { fetchJobs, DATA_ENGINEERING_LOCATIONS };

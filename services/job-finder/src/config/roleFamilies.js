@@ -229,6 +229,18 @@ const TESTING_OR_MACHINES = /\b(?:qa|test(?:ing|er)?|sdet|quality|robot\w*|rpa|p
 
 const BACKEND_ROLE_FAMILIES = [
   {
+    id: 'data-engineer',
+    label: 'Data Engineer',
+    weight: 1.0,
+    patterns: [
+      /\bdata\s+(?:engineer|engineering)\b/i,
+      /\betl\s+(?:engineer|developer|specialist)\b/i,
+      /\bdata\s+pipeline\s+(?:engineer|developer)\b/i,
+      /\banalytics?\s+engineer\b/i,
+      /\bdata\s+platform\s+(?:engineer|developer)\b/i
+    ]
+  },
+  {
     id: 'nodejs-developer',
     label: 'Node.js Developer',
     weight: 1.0,

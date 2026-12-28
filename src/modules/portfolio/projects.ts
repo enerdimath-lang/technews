@@ -61,7 +61,7 @@ export const PROJECTS: Project[] = [
       "Auto-approve is off by default and limited to low-risk text changes.",
     ],
     defaultRepoUrl: null,
-    matches: /\b(seo|search console|ga4|analytics|crawl\w*|schema markup|structured data|content marketing|growth|wordpress|shopify|ahrefs|semrush|backlinks?|keywords?)\b/i,
+    matches: /\b(seo|search console|ga4|analytics|crawl\w*|schema markup|structured data|content marketing|growth|wordpress|shopify|ahrefs|semrush|backlinks?|keywords?|etl|data pipelines?|data ingestion|snowflake|postgres(?:ql)?|sql|automated reporting)\b/i,
   },
 ];
 

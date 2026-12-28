@@ -10,6 +10,7 @@ import { parseReddit } from "@/integrations/jobFeeds";
 import { templatePitch, type PitchJob } from "@/modules/opportunities/pitch";
 import { pickProject, PROJECTS } from "@/modules/portfolio/projects";
 import { CATEGORY_KEYS, TRACKS } from "@/modules/shared/constants";
+import { DEFAULT_RESUME_SUMMARY } from "@/modules/shared/profile";
 import { dayStreak, weekOf } from "@/modules/shared/dates";
 import { toCsv } from "@/modules/shared/export";
 
@@ -36,6 +37,7 @@ test("the follow-up message is two lines and fits the kind of lead", () => {
 test("each listing is pitched with the project that fits it", () => {
   assert.equal(pickProject("KumoMTA and email deliverability engineer, DKIM and bounces").key, "mobius-mailer");
   assert.equal(pickProject("Technical SEO automation: crawl audits and Search Console").key, "seo-platform");
+  assert.equal(pickProject("Data Engineer building SQL ETL pipelines in Snowflake").key, "seo-platform");
   assert.equal(pickProject("Forward Deployed Engineer building AI agents in Node.js").key, "quotering");
   assert.equal(pickProject("Something unrelated").key, "quotering");
 });
@@ -55,9 +57,17 @@ test("the template pitch is four honest lines built from the listing, one projec
   for (const p of PROJECTS) assert.doesNotMatch(p.proof, /\b(customers?|revenue|users|clients|\$)\b/i, p.name);
 });
 
+test("data engineering pitches foreground production pipelines and SQL workflows", () => {
+  const job: PitchJob = { title: "Data Engineer", company: "Acme", description: "Build SQL ETL pipelines with Snowflake and GA4.", skillsMatched: ["SQL / PostgreSQL", "ETL / Data Pipelines"], roleType: "FULL_TIME", source: "LinkedIn" };
+  const { project, lines } = templatePitch(job, DEFAULT_RESUME_SUMMARY);
+  assert.equal(project.key, "seo-platform");
+  assert.match(lines[2]!, /production systems, automated GSC\/GA4 data pipelines and Snowflake\/SQL workflows/);
+});
+
 test("the core stack scores well and unrelated roles do not", () => {
   const score = (title: string, description: string) => basicJobScore({ title, location: "Remote (Worldwide)", description }).matchScore;
   assert.ok(score("Forward Deployed Engineer", "TypeScript, Node.js, LLM agents and webhooks") >= 80);
+  assert.ok(score("Data Engineer", "SQL, PostgreSQL, ETL pipelines, API data ingestion, Python, Snowflake, webhooks and automated reporting") >= 80);
   assert.ok(score("Email Deliverability Engineer", "KumoMTA, PowerMTA, DKIM and DMARC") >= 50);
   assert.ok(score("Technical SEO Automation Engineer", "technical seo, Node.js") >= 50);
   assert.ok(score("Senior Java Developer", "Spring Boot and Kafka") < 30);
@@ -160,11 +170,13 @@ test("a LinkedIn note is personal, honest, and never longer than 280 characters"
   const { fitNote, NOTE_LIMIT, templateNote } = await import("@/modules/linkedin/note");
   const email = templateNote({ name: "Priya Sharma", company: "Mailco", role: "Email Deliverability Engineer", context: "" });
   assert.match(email, /^Hi Priya, I saw the Email Deliverability Engineer role at Mailco\. I build email infrastructure on KumoMTA/);
+  const data = templateNote({ name: "Arun", company: "DataCo", role: "Data Engineer", context: "" });
+  assert.match(data, /automated GSC\/GA4 data pipelines and production Snowflake\/SQL workflows/);
   const fde = templateNote({ name: "", company: "Acme", role: "Forward Deployed Engineer - Acme Ltd (Remote)", context: "" });
   assert.match(fde, /^Hi, I saw the Forward Deployed Engineer role at Acme\. I build FDE-style integrations and AI agents/);
   assert.match(templateNote({ name: "Sam", company: "Acme", role: "", context: "your post on webhooks." }), /^Hi Sam, I am reaching out about your post on webhooks at Acme\./);
   assert.match(templateNote({ name: "Sam", company: "Acme", role: "", context: "" }), /I follow the work Acme is doing/);
-  const cases = [email, fde, templateNote({ name: "A very long first name indeed", company: "An Extremely Long Company Name Incorporated International", role: "Senior Staff Principal Forward Deployed Solutions Implementation Engineer for Enterprise Teams", context: "x".repeat(400) })];
+  const cases = [email, data, fde, templateNote({ name: "A very long first name indeed", company: "An Extremely Long Company Name Incorporated International", role: "Senior Staff Principal Forward Deployed Solutions Implementation Engineer for Enterprise Teams", context: "x".repeat(400) })];
   for (const note of cases) {
     assert.ok(note.length <= NOTE_LIMIT, `${note.length}: ${note}`);
     assert.doesNotMatch(note, /\b(customers?|revenue|years of experience|\$)\b/i);

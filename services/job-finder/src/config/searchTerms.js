@@ -100,7 +100,18 @@ const BACKEND_TERMS_TAGS = ['node.js', 'typescript', 'kafka', 'backend', 'automa
 const FDE_TERMS_COMPACT = ['forward deployed engineer', 'ai implementation engineer', 'solutions engineer', 'ai automation engineer'];
 const FDE_TERMS_TAGS = ['ai', 'llm', 'solutions engineer'];
 
+const DATA_ENGINEERING_TERMS = [
+  'Data Engineer',
+  'ETL Engineer',
+  'Data Pipeline Engineer',
+  'Analytics Engineer',
+  'Snowflake',
+  'SQL ETL',
+  'Python Data Pipeline'
+];
+
 module.exports = {
+  DATA_ENGINEERING_TERMS,
   FDE_TERMS_COMPACT,
   FDE_TERMS_TAGS,
   BACKEND_TERMS_COMPACT,

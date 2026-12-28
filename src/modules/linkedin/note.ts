@@ -22,6 +22,9 @@ export function fitNote(text: string, limit = NOTE_LIMIT) {
 
 /** What you have built, in the few words that fit: the part that is most relevant to this person comes first. */
 function background(about: string) {
+  if (/\b(data engineer(?:ing)?|etl|analytics engineer|data pipelines?|snowflake|sql|postgres(?:ql)?|data ingestion|automated reporting)\b/i.test(about)) {
+    return "I build automated GSC/GA4 data pipelines and production Snowflake/SQL workflows";
+  }
   const project = pickProject(about);
   if (project.key === "mobius-mailer") return "I build email infrastructure on KumoMTA, plus AI agents and FDE-style integrations";
   if (project.key === "seo-platform") return "I build SEO automation, AI agents and FDE-style integrations in TypeScript";

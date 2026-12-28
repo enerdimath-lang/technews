@@ -1,5 +1,5 @@
 const axios = require('axios');
-const { SEARCH_TERMS_TAGS, BACKEND_TERMS_TAGS, FDE_TERMS_TAGS } = require('../config/searchTerms');
+const { SEARCH_TERMS_TAGS, BACKEND_TERMS_TAGS, FDE_TERMS_TAGS, DATA_ENGINEERING_TERMS } = require('../config/searchTerms');
 const profile = require('../config/profile');
 
 const { problem } = require('./sourceHealth');
@@ -19,7 +19,7 @@ const COUNT = 50;
 async function fetchJobs() {
   const allJobs = [];
 
-  for (const tag of [...(profile.byId('email-infrastructure') ? SEARCH_TERMS_TAGS : []), ...(profile.byId('backend-automation') ? BACKEND_TERMS_TAGS : []), ...(profile.byId('fde-ai') ? FDE_TERMS_TAGS : [])]) {
+  for (const tag of [...(profile.byId('email-infrastructure') ? SEARCH_TERMS_TAGS : []), ...(profile.byId('backend-automation') ? BACKEND_TERMS_TAGS : []), ...(profile.byId('fde-ai') ? FDE_TERMS_TAGS : []), ...(profile.byId('backend-automation') ? DATA_ENGINEERING_TERMS : [])]) {
     try {
       const response = await axios.get(API_URL, {
         params: { count: COUNT, tag },

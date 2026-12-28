@@ -38,6 +38,21 @@ test('backend titles need the right stack', () => {
   assert.ok(!inScope('Automation Engineer', 'PLC wiring'));
 });
 
+test('Data Engineering titles are searched and strongly scored in the backend profile', () => {
+  const terms = require('../src/config/searchTerms').DATA_ENGINEERING_TERMS;
+  assert.deepEqual(terms, ['Data Engineer', 'ETL Engineer', 'Data Pipeline Engineer', 'Analytics Engineer', 'Snowflake', 'SQL ETL', 'Python Data Pipeline']);
+  const locations = require('../src/services/linkedin').DATA_ENGINEERING_LOCATIONS;
+  assert.deepEqual(locations.map(({ location }) => location), ['India', 'Hyderabad, Telangana, India', 'Bengaluru, Karnataka, India', 'Worldwide']);
+  assert.equal(locations[0].params, '&f_WT=2');
+  assert.equal(locations[3].params, '&f_WT=2');
+
+  const description = 'Build SQL and PostgreSQL ETL data pipelines, API data ingestion in Python, Snowflake workflows, webhooks and automated reporting. 2+ years of experience.';
+  for (const title of ['Data Engineer', 'ETL Engineer', 'Data Pipeline Engineer', 'Analytics Engineer']) assert.ok(inScope(title, description), title);
+  const scored = matchJob(job('Data Engineer', description));
+  assert.equal(scored.profileId, 'backend-automation');
+  assert.ok(scored.score >= 85, String(scored.score));
+});
+
 test('the report speaks about the profile that matched', () => {
   const j = job('Backend Engineer');
   const r = analyzeJob(j, matchJob(j));

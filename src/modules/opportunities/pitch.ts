@@ -47,6 +47,7 @@ Return {"lines":[4 strings]}. Exactly 4 lines, each one sentence under 32 words:
 2. How ${project.name} shows the candidate has done that kind of work. Use only the facts above.
 3. One more relevant strength taken from the resume summary.
 4. A small next step: a 15-minute call or a live walkthrough of ${project.name}.
+For a data engineering role, foreground the candidate's hands-on automated GSC/GA4 pipelines and Snowflake/SQL workflows when relevant to the listing.
 Be honest and plain. Never invent employers, customers, revenue, metrics or years of experience. No greeting line by itself, no sign-off, no placeholders.`,
     { title: job.title, company: job.company, roleType: job.roleType, skillsAsked: job.skillsMatched, listing: truncate(job.description, 3000) },
     z.object({ lines: z.array(text(320)).min(3).transform((l) => l.slice(0, 4)) }),
