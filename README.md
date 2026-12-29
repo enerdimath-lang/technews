@@ -126,6 +126,12 @@ Long-pressing the installed icon on Android offers shortcuts to the 5-minute cha
 
 On any opportunity card, **Draft LinkedIn note** finds people at the company, asks for the person's first name and writes a note of at most 280 characters (LinkedIn allows 300). **New LinkedIn connection** on the LinkedIn notes page does the same for someone you found yourself. The note mentions only your real background (FDE-style integrations, AI agents, KumoMTA email infrastructure), leading with whichever fits the role. Each request is tracked as Draft, Sent, Accepted or Replied. Without `LLM_API_KEY` a built-in template writes the note.
 
+## Job & Retainer Copilot (n8n outreach)
+
+The **Job & Retainer Copilot** tab runs a small, safe outreach routine for remote startups and boutique agencies in the US, UK and EU: full-time roles, part-time retainers and white-label agency work. n8n collects 20 companies a day and sends each approved email in the company's own morning (9:00 to 11:30 local), with two follow-ups that stop the moment someone replies. You approve every pitch, and LinkedIn is always done by hand from a 20-a-day list.
+
+Every email is under 75 words, in plain English, and built around a real finding from a quick DNS and homepage check. Setup, the Gmail App Password steps and the API are in [docs/N8N_JOB_AUTOMATION_SETUP.md](docs/N8N_JOB_AUTOMATION_SETUP.md). The importable workflows are in [n8n-workflows/](n8n-workflows/).
+
 ## The 8:00 AM morning push
 
 `GET /api/cron/morning-brief` builds one plain-text message: the 5 highest-scoring new opportunities, 5 news lines, 1 speaking prompt, and any follow-ups that are due.

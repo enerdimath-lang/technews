@@ -4,6 +4,9 @@ import { isValidSessionToken, SESSION_COOKIE } from "@/modules/shared/session";
 
 /** These check their own secret (CRON_SECRET, INGEST_TOKEN or TELEGRAM_BOT_SECRET) and are called by machines, not browsers. */
 const TOKEN_PATHS = ["/api/cron/daily-sync", "/api/cron/morning-brief", "/api/ingest/note", "/api/webhooks/telegram"];
+/** Called by n8n, which sends the shared secret in X-N8N-SECRET. Each route checks it. */
+const N8N_PREFIX = "/api/jobs/n8n/";
+const isTokenPath = (pathname: string) => TOKEN_PATHS.includes(pathname) || pathname.startsWith(N8N_PREFIX);
 /** Open to everyone: the sign-in form and the two health checks, which reveal nothing. */
 const OPEN_PATHS = ["/login", "/api/auth/login", "/api/health", "/api/readyz"];
 
@@ -16,10 +19,10 @@ export function proxy(request: NextRequest) {
   };
   const isApi = pathname.startsWith("/api/");
 
-  if (!TOKEN_PATHS.includes(pathname) && isCrossSiteWrite(request.method, request.headers)) {
+  if (!isTokenPath(pathname) && isCrossSiteWrite(request.method, request.headers)) {
     return tagged(NextResponse.json({ error: "This request came from another website and was blocked." }, { status: 403 }));
   }
-  if (TOKEN_PATHS.includes(pathname) || OPEN_PATHS.includes(pathname) || isValidSessionToken(request.cookies.get(SESSION_COOKIE)?.value)) {
+  if (isTokenPath(pathname) || OPEN_PATHS.includes(pathname) || isValidSessionToken(request.cookies.get(SESSION_COOKIE)?.value)) {
     // Routes read the id from the request, so one id links the response header to the log lines.
     const headers = new Headers(request.headers);
     headers.set("x-request-id", requestId);

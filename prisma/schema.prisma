@@ -301,3 +301,191 @@ model LinkedInConnection {
   @@index([sentAt])
   @@index([opportunityId])
 }
+
+// ---------- Global Job & Retainer Copilot (n8n outreach engine) ----------
+// Value names are lowercase because n8n sends and reads them as plain JSON strings.
+
+enum JobTargetTrack {
+  startup_fulltime
+  startup_retainer
+  agency_whitelabel
+  live_social_signal
+}
+
+enum JobRegion {
+  US
+  UK
+  EU
+  GLOBAL
+}
+
+enum JobRemoteEligibility {
+  worldwide_confirmed
+  contractor_friendly
+  eor_signal
+  check_required
+}
+
+enum JobLeadSource {
+  yc_workatastartup
+  wellfound
+  greenhouse_lever
+  agency_directory
+  x_twitter_signal
+  funding_news
+  producthunt
+  manual
+}
+
+enum JobCompanyStatus {
+  discovered
+  enriched
+  draft_ready
+  approved
+  sent_initial
+  followup_1_sent
+  followup_2_sent
+  replied
+  interview_booked
+  completed_closed
+  skipped
+}
+
+enum JobEmailVerification {
+  verified
+  likely_valid
+  unverified
+  bounced
+}
+
+enum JobLinkedInStatus {
+  pending
+  connection_sent
+  connected
+  dm_sent
+  replied
+}
+
+enum JobMessageStatus {
+  draft
+  approved
+  scheduled
+  sent
+  failed
+  cancelled
+}
+
+enum JobRunStatus {
+  running
+  completed
+  partial_error
+}
+
+// One company found by the n8n collector. websiteUrl is the bare domain, so a company is never pitched twice.
+model JobTargetCompany {
+  id                String               @id @default(uuid()) @db.Uuid
+  companyName       String
+  // Normalised domain, e.g. "acme.com".
+  websiteUrl        String               @unique
+  targetTrack       JobTargetTrack       @default(startup_fulltime)
+  region            JobRegion            @default(GLOBAL)
+  timezone          String               @default("America/New_York")
+  remoteEligibility JobRemoteEligibility @default(check_required)
+  source            JobLeadSource        @default(manual)
+  roleTitle         String               @default("")
+  jobUrl            String?
+  companySize       String?
+  // 30 or more means the pitch offers a part-time interim retainer.
+  daysOpen          Int?
+  // A real finding from the DNS and homepage check, used as the tip in the pitch. Null when nothing was found.
+  siteAuditInsight  String?
+  loomVideoUrl      String?
+  notes             String               @default("")
+  status            JobCompanyStatus     @default(discovered)
+  // Always derived from status (src/modules/outreach/progress.ts).
+  progressPercent   Int                  @default(10)
+  discoveredAt      DateTime             @default(now())
+  enrichedAt        DateTime?
+  approvedAt        DateTime?
+  initialSentAt     DateTime?
+  followup1SentAt   DateTime?
+  followup2SentAt   DateTime?
+  repliedAt         DateTime?
+  completedAt       DateTime?
+  updatedAt         DateTime             @updatedAt
+  contacts          JobDecisionMaker[]
+  messages          JobOutreachMessage[]
+
+  @@index([status, discoveredAt])
+  @@index([targetTrack, region, status])
+  @@index([discoveredAt])
+  @@index([approvedAt])
+  @@index([repliedAt])
+}
+
+model JobDecisionMaker {
+  id                      String               @id @default(uuid()) @db.Uuid
+  companyId               String               @db.Uuid
+  company                 JobTargetCompany     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  fullName                String               @default("")
+  role                    String               @default("")
+  workEmail               String?
+  emailVerificationStatus JobEmailVerification @default(unverified)
+  linkedinUrl             String?
+  linkedinStatus          JobLinkedInStatus    @default(pending)
+  linkedinConnectedAt     DateTime?
+  linkedinDmSentAt        DateTime?
+  createdAt               DateTime             @default(now())
+  messages                JobOutreachMessage[]
+
+  @@index([companyId])
+  @@index([linkedinStatus, createdAt])
+  @@index([linkedinConnectedAt])
+  @@index([workEmail])
+}
+
+// stepNumber: 1 = first pitch, 2 = day 3 follow-up, 3 = day 7 part-time or white-label offer.
+model JobOutreachMessage {
+  id                     String           @id @default(uuid()) @db.Uuid
+  companyId              String           @db.Uuid
+  company                JobTargetCompany @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  contactId              String           @db.Uuid
+  contact                JobDecisionMaker @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  stepNumber             Int
+  subjectLine            String
+  emailBody              String
+  linkedinConnectionNote String           @default("")
+  linkedinFollowupDm     String           @default("")
+  scheduledSendAt        DateTime?
+  // Set when n8n is handed the message, so two overlapping runs cannot both send it.
+  claimedAt              DateTime?
+  sentAt                 DateTime?
+  status                 JobMessageStatus @default(draft)
+  errorMessage           String?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+
+  @@unique([companyId, stepNumber])
+  @@index([status, scheduledSendAt])
+  @@index([sentAt])
+  @@index([contactId])
+}
+
+// One row per IST calendar day, recounted from the tables above after every change.
+model JobAutomationRunLog {
+  id                 String       @id @default(uuid()) @db.Uuid
+  // IST calendar day (YYYY-MM-DD)
+  date               String       @unique
+  companiesCollected Int          @default(0)
+  emailsEnriched     Int          @default(0)
+  emailsApproved     Int          @default(0)
+  emailsSent         Int          @default(0)
+  followupsSent      Int          @default(0)
+  linkedinCompleted  Int          @default(0)
+  repliesReceived    Int          @default(0)
+  sendFailures       Int          @default(0)
+  runStatus          JobRunStatus @default(running)
+  startedAt          DateTime     @default(now())
+  completedAt        DateTime?
+  updatedAt          DateTime     @updatedAt
+}
