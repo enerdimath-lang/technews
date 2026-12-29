@@ -117,15 +117,18 @@ function decoded(response: IncomingMessage): Readable {
 }
 
 export type PageMeta = { title: string; description: string };
+export type PublicPage = { html: string; /** Milliseconds from the first request to the end of the HTML that was read. */ ms: number; /** The address after redirects. */ url: string };
 
 /**
- * Title and description of a link the user forwarded. Only public addresses are
- * connected to, every redirect is re-checked, and at most 512 KB is read.
+ * The HTML of a public page. Only public addresses are connected to, every
+ * redirect is re-checked, and at most 512 KB is read. Null when the page
+ * cannot be read or is not HTML.
  */
-export async function fetchPageMeta(rawUrl: string): Promise<PageMeta | null> {
+export async function fetchPublicHtml(rawUrl: string, timeoutMs = 8000): Promise<PublicPage | null> {
+  const started = Date.now();
   try {
     let url = safeUrl(rawUrl);
-    const signal = AbortSignal.timeout(8000);
+    const signal = AbortSignal.timeout(timeoutMs);
     for (let hop = 0; url && hop < 4; hop++) {
       const response = await getPublic(new URL(url), signal);
       const status = response.statusCode ?? 0;
@@ -145,15 +148,26 @@ export async function fetchPageMeta(rawUrl: string): Promise<PageMeta | null> {
         if (html.length > 512_000) break;
       }
       response.destroy();
-      const meta = (name: string) => {
-        const tag = new RegExp(`<meta[^>]+(?:name|property)=["'](?:og:)?${name}["'][^>]*>`, "i").exec(html)?.[0] ?? "";
-        return stripHtml(/content="([^"]*)"|content='([^']*)'/i.exec(tag)?.slice(1).find(Boolean) ?? "");
-      };
-      const title = meta("title") || stripHtml(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "");
-      return title ? { title: truncate(title, 200), description: truncate(meta("description"), 800) } : null;
+      return { html, ms: Date.now() - started, url };
     }
   } catch {
-    // A link without readable metadata is still worth saving.
+    // Unreachable, too slow or refused: the caller treats it as "no page".
   }
   return null;
+}
+
+/** The content of a <meta name|property="..."> tag, or "". */
+export function metaContent(html: string, name: string) {
+  const tag = new RegExp(`<meta[^>]+(?:name|property)=["'](?:og:)?${name}["'][^>]*>`, "i").exec(html)?.[0] ?? "";
+  return stripHtml(/content="([^"]*)"|content='([^']*)'/i.exec(tag)?.slice(1).find(Boolean) ?? "");
+}
+
+export const pageTitle = (html: string) => metaContent(html, "title") || stripHtml(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "");
+
+/** Title and description of a link the user forwarded. A link without readable metadata is still worth saving, so failures return null. */
+export async function fetchPageMeta(rawUrl: string): Promise<PageMeta | null> {
+  const page = await fetchPublicHtml(rawUrl);
+  if (!page) return null;
+  const title = pageTitle(page.html);
+  return title ? { title: truncate(title, 200), description: truncate(metaContent(page.html, "description"), 800) } : null;
 }

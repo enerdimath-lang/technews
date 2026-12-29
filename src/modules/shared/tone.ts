@@ -5,7 +5,7 @@
  */
 export const BANNED_PHRASES = [
   "I am writing because", "I would like to be considered", "Relevant proof", "About me:", "leverage", "delve",
-  "excited to connect", "I hope this finds you well", "I am reaching out", "passionate", "synergy", "esteemed",
+  "excited to connect", "I hope this finds you well", "I am reaching out", "passionate", "synergy", "esteemed", "thrilled",
 ] as const;
 
 export const soundsStiff = (text: string) => BANNED_PHRASES.some((phrase) => text.toLowerCase().includes(phrase.toLowerCase()));

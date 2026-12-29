@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, Download, Inbox, LogOut, Menu, MessagesSquare, Presentation, Radar, Search, UserPlus, Zap, type LucideIcon } from "lucide-react";
+import { Briefcase, Download, Inbox, LogOut, Menu, MessagesSquare, Presentation, Radar, Search, Send, UserPlus, Zap, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -17,6 +17,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   ] },
   { title: "Find and reach out", items: [
     { href: "/finder", label: "Job Finder", short: "Finder", icon: Search, tab: true },
+    { href: "/outreach", label: "Job & Retainer Copilot", short: "Copilot", icon: Send, tab: false },
     { href: "/linkedin", label: "LinkedIn notes", short: "LinkedIn", icon: UserPlus, tab: false },
   ] },
   { title: "Your work", items: [

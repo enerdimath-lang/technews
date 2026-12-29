@@ -1,0 +1,329 @@
+{
+  "name": "01 Daily startup & agency collector",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 01 Daily collector\nRuns at **7:30 AM IST** and when the app's **Run collector now** button is pressed.\n\n1. Open **Config** and set `appUrl`.\n2. Pick the **Command Center n8n secret** credential on the webhook and on **Send to app**.\n3. Open **Your lists** and add agencies, job boards and hand-picked leads.\n\nThe app keeps the first 20 new domains a day, drops US-only / W2 listings and never accepts a company twice.",
+        "height": 330,
+        "width": 460
+      },
+      "id": "71dea402-4ca4-4f32-a1a7-ccca1f2197ec",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "79eeba7f-c13d-404f-aa56-6cc06c1ced31",
+      "name": "Every day 7:30 AM IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "job-outreach-collect",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "752c415a-a5ee-4f60-aa7a-7a8c1927cb59",
+      "name": "Run now (from the app)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        500
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Command Center n8n secret"
+        }
+      },
+      "webhookId": "7bf94f15-fde4-4d94-a60d-4369195279f6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "63b4793f-3b02-462d-a269-3f1cbe23e7c2",
+              "name": "appUrl",
+              "value": "http://localhost:3000",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "01469533-9807-443b-ac29-d5f04bbc89d3",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Edit these three lists. Nothing else in the workflow needs changing.\n\n// Boutique US / UK / EU agencies (SEO, email, dev). Pitched for white-label overflow work.\nconst agencies = [\n  // { companyName: \"Example Agency\", websiteUrl: \"https://example-agency.com\", region: \"UK\" },\n];\n\n// Company career boards to watch. \"slug\" is the name in the board's address:\n// boards.greenhouse.io/<slug>  or  jobs.lever.co/<slug>\nconst boards = [\n  // { companyName: \"Example Co\", websiteUrl: \"https://example.com\", ats: \"greenhouse\", slug: \"exampleco\" },\n  // { companyName: \"Another Co\", websiteUrl: \"https://another.io\", ats: \"lever\", slug: \"another\" },\n];\n\n// Anything you found yourself: Wellfound listings, X / Twitter hiring posts, funding news.\n// source: \"wellfound\" | \"x_twitter_signal\" | \"funding_news\" | \"producthunt\" | \"manual\"\nconst manualLeads = [\n  // { companyName: \"Signal Co\", websiteUrl: \"https://signal.co\", roleTitle: \"AI Automation Engineer\", source: \"x_twitter_signal\", targetTrack: \"live_social_signal\", location: \"Remote, EU\", jobUrl: \"https://x.com/...\" },\n];\n\n// Roles worth a pitch.\nconst roleKeywords = \"forward[- ]deployed|fde|solutions? engineer|implementation engineer|ai (automation )?engineer|automation engineer|full[- ]?stack|product engineer|founding engineer|growth engineer|seo engineer|integration\";\n\nreturn [{ json: { agencies, boards, manualLeads, roleKeywords } }];"
+      },
+      "id": "87d48d30-1379-49aa-ac48-302c6ba4c0a0",
+      "name": "Your lists",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://yc-oss.github.io/api/companies/hiring.json",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "2fc14cd8-f08c-4a02-a63a-f339243f3429",
+      "name": "YC hiring list",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Small, remote-friendly YC companies that are hiring. The public list has no single role,\n// so the pitch opens with \"saw you're hiring at <company>\".\nlet companies = [];\ntry { companies = JSON.parse($input.first().json.data ?? \"[]\"); } catch (e) { companies = []; }\n\nconst wanted = /\\b(ai|artificial intelligence|b2b|saas|developer tools|api|automation|marketing|email|seo|analytics|data engineering|workflow|sales|customer support)\\b/i;\nconst size = (n) => (n <= 10 ? \"1-10\" : n <= 50 ? \"11-50\" : n <= 200 ? \"51-200\" : \"201+\");\n\nconst picked = companies\n  .filter((c) => c.isHiring && c.status === \"Active\" && c.website && c.team_size >= 2 && c.team_size <= 200)\n  .filter((c) => (c.regions ?? []).some((r) => /remote/i.test(r)))\n  .map((c) => ({ c, score: (wanted.test([c.one_liner, c.industry, ...(c.tags ?? [])].join(\" \")) ? 2 : 0) + (c.team_size <= 50 ? 1 : 0) + Math.random() }))\n  .sort((a, b) => b.score - a.score)\n  .slice(0, 80)\n  .map(({ c }) => ({\n    companyName: c.name,\n    websiteUrl: c.website,\n    targetTrack: \"startup_fulltime\",\n    source: \"yc_workatastartup\",\n    roleTitle: \"\",\n    jobUrl: c.url,\n    companySize: size(c.team_size),\n    location: [...(c.regions ?? []), c.all_locations ?? \"\"].join(\", \"),\n    description: c.one_liner ?? \"\",\n  }));\n\nreturn [{ json: { ycLeads: picked } }];"
+      },
+      "id": "266eb83b-6e64-4b2c-ae5a-552a873d21c1",
+      "name": "Pick YC startups",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One request per watched job board. With an empty list, one harmless request keeps the workflow moving.\nconst { boards } = $('Your lists').first().json;\nconst appUrl = $('Config').first().json.appUrl;\nconst url = (b) => b.ats === \"lever\" ? `https://api.lever.co/v0/postings/${b.slug}?mode=json` : `https://boards-api.greenhouse.io/v1/boards/${b.slug}/jobs?content=true`;\nif (!boards.length) return [{ json: { skip: true, url: `${appUrl}/api/health` } }];\nreturn boards.map((b) => ({ json: { ...b, url: url(b) } }));"
+      },
+      "id": "b145cfcd-a76d-422a-a9ef-d8494ec9a2f5",
+      "name": "Board requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          },
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "08ed6c94-2918-4126-a0ae-d52e967171cf",
+      "name": "Fetch board",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Puts every source in one list. Hand-picked leads go first, because the app keeps the first 20 new domains.\nconst lists = $('Your lists').first().json;\nconst keywords = new RegExp(`\\\\b(${lists.roleKeywords})\\\\b`, \"i\");\nconst requests = $('Board requests').all();\nconst responses = $input.all();\nconst strip = (html) => String(html ?? \"\").replace(/&amp;/g, \"&\").replace(/&lt;/g, \"<\").replace(/&gt;/g, \">\").replace(/<[^>]+>/g, \" \").replace(/&[a-z#0-9]+;/gi, \" \").replace(/\\s+/g, \" \").trim();\nconst daysSince = (date) => (date ? Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 86400000)) : null);\n\nconst boardLeads = [];\nrequests.forEach((request, i) => {\n  const board = request.json;\n  if (board.skip) return;\n  let body;\n  try { body = JSON.parse(responses[i]?.json?.data ?? \"null\"); } catch (e) { return; }\n  const jobs = board.ats === \"lever\"\n    ? (Array.isArray(body) ? body : []).map((j) => ({ title: j.text, url: j.hostedUrl, location: j.categories?.location ?? \"\", text: `${j.categories?.commitment ?? \"\"} ${j.descriptionPlain ?? \"\"}`, posted: j.createdAt }))\n    : (body?.jobs ?? []).map((j) => ({ title: j.title, url: j.absolute_url, location: j.location?.name ?? \"\", text: strip(j.content), posted: j.first_published ?? j.updated_at }));\n  // The longest-open matching role: a role open 30 days or more gets the part-time retainer pitch.\n  const match = jobs.filter((j) => keywords.test(j.title ?? \"\") && /remote|anywhere|worldwide|distributed/i.test(`${j.location} ${j.text}`))\n    .sort((a, b) => new Date(a.posted ?? Date.now()) - new Date(b.posted ?? Date.now()))[0];\n  if (!match) return;\n  boardLeads.push({ companyName: board.companyName, websiteUrl: board.websiteUrl, targetTrack: \"startup_fulltime\", source: \"greenhouse_lever\", roleTitle: match.title, jobUrl: match.url, daysOpen: daysSince(match.posted), location: match.location, description: match.text.slice(0, 6000) });\n});\n\nconst agencyLeads = lists.agencies.map((a) => ({ targetTrack: \"agency_whitelabel\", source: \"agency_directory\", roleTitle: \"\", ...a }));\nconst manualLeads = lists.manualLeads.map((m) => ({ source: \"manual\", ...m }));\nconst ycLeads = $('Pick YC startups').first().json.ycLeads ?? [];\n\n// Up to 6 agencies a day leaves room for startups in the daily 20.\nconst leads = [...manualLeads, ...boardLeads, ...agencyLeads.sort(() => Math.random() - 0.5).slice(0, 6), ...ycLeads].slice(0, 150);\nreturn [{ json: { leads, counts: { manual: manualLeads.length, boards: boardLeads.length, agencies: agencyLeads.length, yc: ycLeads.length } } }];"
+      },
+      "id": "c3034a1e-a5c8-4eb1-a5e4-c91992222d47",
+      "name": "Build leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.appUrl }}/api/jobs/n8n/ingest-leads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ leads: $json.leads }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a7f4775d-c51e-4eec-a5f2-cef7a65c8020",
+      "name": "Send to app",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Command Center n8n secret"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every day 7:30 AM IST": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now (from the app)": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Your lists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your lists": {
+      "main": [
+        [
+          {
+            "node": "YC hiring list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YC hiring list": {
+      "main": [
+        [
+          {
+            "node": "Pick YC startups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick YC startups": {
+      "main": [
+        [
+          {
+            "node": "Board requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Board requests": {
+      "main": [
+        [
+          {
+            "node": "Fetch board",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch board": {
+      "main": [
+        [
+          {
+            "node": "Build leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build leads": {
+      "main": [
+        [
+          {
+            "node": "Send to app",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "tags": []
+}

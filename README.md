@@ -126,6 +126,14 @@ Long-pressing the installed icon on Android offers shortcuts to the 5-minute cha
 
 On any opportunity card, **Draft LinkedIn note** finds people at the company, asks for the person's first name and writes a note of at most 280 characters (LinkedIn allows 300). **New LinkedIn connection** on the LinkedIn notes page does the same for someone you found yourself. The note mentions only your real background (FDE-style integrations, AI agents, KumoMTA email infrastructure), leading with whichever fits the role. Each request is tracked as Draft, Sent, Accepted or Replied. Without `LLM_API_KEY` a built-in template writes the note.
 
+## Job & Retainer Copilot (n8n outreach)
+
+The **Job & Retainer Copilot** tab runs a small, safe outreach routine for remote startups and boutique agencies in the US, UK and EU: full-time roles, part-time retainers and white-label agency work. n8n collects 20 companies a day and sends each approved email in the company's own morning (9:00 to 11:30 local), with two follow-ups that stop the moment someone replies. You approve every pitch, and LinkedIn is always done by hand from a 20-a-day list.
+
+Each company card shows a **fit score** (0 to 100, green from 75, amber from 50) with one sentence on the biggest match and any mismatch, and the best fits are listed first. **Tailor resume** on a card opens a one-page resume for that role, built only from the master profile you keep on the Portfolio tab: lines are reordered and the listing's keywords are put in bold, and nothing is ever added. Print it or save it as a PDF. The Portfolio tab takes `?focus=fde`, `ai`, `fullstack`, `seo` or `email` to put the matching headline and projects first. Set `PORTFOLIO_PUBLIC_URL` and each first email ends with a link to the matching view (see `.env.example`).
+
+Every email opens with the person's first name, is 40 to 65 words of plain English, and is signed off by name, so it reads like one person wrote it. There are three pitches: a hiring startup, a real DMARC or SPF finding from a quick DNS check, and overflow work for agencies and SEO or AI-search companies. Setup, the Gmail App Password steps and the API are in [docs/N8N_JOB_AUTOMATION_SETUP.md](docs/N8N_JOB_AUTOMATION_SETUP.md). The importable workflows are in [n8n-workflows/](n8n-workflows/).
+
 ## The 8:00 AM morning push
 
 `GET /api/cron/morning-brief` builds one plain-text message: the 5 highest-scoring new opportunities, 5 news lines, 1 speaking prompt, and any follow-ups that are due.

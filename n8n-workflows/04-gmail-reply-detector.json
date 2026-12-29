@@ -1,0 +1,155 @@
+{
+  "name": "04 Gmail reply detector",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 04 Reply detector\nWatches your Gmail inbox over IMAP and reports each new message's sender to the app. n8n's IMAP trigger is told about new mail as it arrives, which is faster than checking every 10 minutes.\n\n1. Open **Config**: set `appUrl` and `myEmail`.\n2. Pick your **Gmail IMAP** credential on the trigger (host imap.gmail.com, port 993, SSL, the same App Password).\n3. Pick the **Command Center n8n secret** credential on **Tell the app**.\n\nThe app matches the sender to a company you emailed and cancels its follow-ups at once. Mail from anyone else is ignored. No message text leaves n8n.",
+        "height": 380,
+        "width": 460
+      },
+      "id": "879ddcf5-7612-4d53-a213-5864a013c650",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "nothing",
+        "format": "simple",
+        "options": {}
+      },
+      "id": "eb96b485-0212-4385-ae6b-42cb8572b741",
+      "name": "New mail in Gmail (IMAP)",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        220,
+        400
+      ],
+      "credentials": {
+        "imap": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Gmail IMAP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "63b4793f-3b02-462d-a269-3f1cbe23e7c2",
+              "name": "appUrl",
+              "value": "http://localhost:3000",
+              "type": "string"
+            },
+            {
+              "id": "5034b68d-eea8-40fe-a92f-e48793198d0d",
+              "name": "myEmail",
+              "value": "you@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4b4aa824-23d9-4939-a58a-82bc1ba27ce2",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only the sender's address is passed on. Your own mail, bounces and no-reply robots are skipped.\nconst mine = String($('Config').first().json.myEmail).toLowerCase();\nconst out = [];\nfor (const item of $('New mail in Gmail (IMAP)').all()) {\n  const from = String(item.json.from ?? item.json.headers?.from ?? \"\");\n  const address = (/[^\\s<>\"]+@[^\\s<>\"]+/.exec(from) ?? [\"\"])[0].toLowerCase();\n  if (!address || address === mine || /mailer-daemon|postmaster|no-?reply|donotreply|notifications?@/.test(address)) continue;\n  out.push({ json: { fromEmail: address } });\n}\nreturn out;"
+      },
+      "id": "71b3cadb-1247-41c2-a1dc-ded8ee8bd65d",
+      "name": "Sender",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.appUrl }}/api/jobs/n8n/mark-replied",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ fromEmail: $json.fromEmail }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "5286a470-557b-44d9-a02c-4b9fbe1331a8",
+      "name": "Tell the app",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Command Center n8n secret"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "New mail in Gmail (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sender": {
+      "main": [
+        [
+          {
+            "node": "Tell the app",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "tags": []
+}
