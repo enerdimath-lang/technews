@@ -7,8 +7,11 @@ const TOKEN_PATHS = ["/api/cron/daily-sync", "/api/cron/morning-brief", "/api/in
 /** Called by n8n, which sends the shared secret in X-N8N-SECRET. Each route checks it. */
 const N8N_PREFIX = "/api/jobs/n8n/";
 const isTokenPath = (pathname: string) => TOKEN_PATHS.includes(pathname) || pathname.startsWith(N8N_PREFIX);
-/** Open to everyone: the sign-in form and the two health checks, which reveal nothing. */
-const OPEN_PATHS = ["/login", "/api/auth/login", "/api/health", "/api/readyz"];
+/**
+ * Open to everyone: the sign-in form, the two health checks, which reveal nothing, and the public
+ * portfolio page, which answers 404 unless PORTFOLIO_PUBLIC_URL points at it.
+ */
+const OPEN_PATHS = ["/login", "/api/auth/login", "/api/health", "/api/readyz", "/p"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

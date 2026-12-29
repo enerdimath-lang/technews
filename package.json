@@ -27,6 +27,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "tsx --test tests/*.test.ts",
     "test:smoke": "tsx scripts/smoke.mts",
+    "import:career-os": "tsx --env-file=.env scripts/import-career-os.mts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

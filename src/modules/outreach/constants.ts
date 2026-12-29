@@ -59,8 +59,13 @@ export type MessageStatusKey = "draft" | "approved" | "scheduled" | "sent" | "fa
 export const DAILY_TARGET = 20;
 /** Every email of a day, follow-ups included. */
 export const DAILY_SEND_CAP = 60;
-/** An email must have fewer words than this. */
-export const EMAIL_WORD_LIMIT = 75;
+/** The name every email is signed with. */
+export const SENDER_NAME = "Divya";
+/** The last two lines of every email. */
+export const EMAIL_SIGN_OFF = `Best,\n${SENDER_NAME}`;
+/** An email's own text, without the greeting and the sign-off, has between this many words. */
+export const EMAIL_WORD_MIN = 40;
+export const EMAIL_WORD_MAX = 65;
 /** LinkedIn allows 300 characters on a connection note; 220 keeps it short enough to read on a phone. */
 export const LINKEDIN_NOTE_LIMIT = 220;
 /** A role open this long gets the part-time interim retainer pitch. */
@@ -76,3 +81,18 @@ export const SEND_WINDOW = { start: 9 * 60, end: 11 * 60 + 30 } as const;
 export const SEND_GRACE_MINUTES = 20;
 
 export const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+
+/** True for an opening line such as "Hi Sam," or "Hi Acme team,". */
+export const isGreeting = (line: string) => /^Hi \S.{0,80},$/.test(line.trim());
+/** True when the email ends with the sign-off. */
+export const hasSignOff = (body: string) => body.trimEnd().replace(/\r\n/g, "\n").endsWith(`\n${EMAIL_SIGN_OFF}`);
+
+/** The email without its greeting line and its sign-off: the part the word limit counts. */
+export function emailCore(body: string) {
+  const lines = body.replace(/\r\n/g, "\n").trim().split("\n");
+  if (isGreeting(lines[0] ?? "")) lines.shift();
+  let text = lines.join("\n").trim();
+  if (text === EMAIL_SIGN_OFF) return "";
+  if (text.endsWith(`\n${EMAIL_SIGN_OFF}`)) text = text.slice(0, -EMAIL_SIGN_OFF.length);
+  return text.trim();
+}

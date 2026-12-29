@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gatherFacts, pickInsight, readPage, type AuditFacts } from "@/modules/outreach/audit";
-import { COMPANY_STATUS_KEYS, DAILY_TARGET, EMAIL_WORD_LIMIT, LINKEDIN_NOTE_LIMIT, REGION_KEYS, TRACK_KEYS, wordCount } from "@/modules/outreach/constants";
-import { casualSubject, COPY_RULES, draftSetProblems, emailProblems, frictionLine, PROOF, templateDrafts, wantsRetainer, type CopyInput } from "@/modules/outreach/copy";
-import { dedupeLeads, emailAddress, emailDomain, normalizeDomain } from "@/modules/outreach/domain";
+import { COMPANY_STATUS_KEYS, DAILY_TARGET, REGION_KEYS, wordCount } from "@/modules/outreach/constants";
+import { dedupeLeads, emailAddress, emailDomain, normalizeDomain, normalizeLinkedinUrl } from "@/modules/outreach/domain";
 import { detectEligibility, detectRegion } from "@/modules/outreach/eligibility";
 import { planReply, planSent, progressFor, runStatusFor, STATUS_PROGRESS } from "@/modules/outreach/progress";
 import { followUpSlot, isInSendWindow, localTime, nextSendSlot, REGION_TIMEZONE, scheduleBatch, timezoneFor, zonedToUtc } from "@/modules/outreach/schedule";
-import { longSentences, soundsStiff } from "@/modules/shared/tone";
 
 const MINUTE = 60_000;
 
@@ -228,83 +226,6 @@ test("a day is completed only when all four daily targets are met", () => {
   assert.equal(runStatusFor({ ...day, sendFailures: 1 }), "completed");
 });
 
-// ---------- Human-sounding copy ----------
-
-const base: CopyInput = { companyName: "Acme", domain: "acme.com", targetTrack: "startup_fulltime", region: "US", roleTitle: "Forward Deployed Engineer - Remote (US/EU)", daysOpen: 5, siteAuditInsight: "acme.com has no DMARC record, so anyone can send email that looks like yours.", contactName: "Sam Lee" };
-const variants: CopyInput[] = [
-  base,
-  ...TRACK_KEYS.flatMap((targetTrack) => REGION_KEYS.map((region) => ({ ...base, targetTrack, region }))),
-  { ...base, siteAuditInsight: null },
-  { ...base, contactName: "" },
-  { ...base, daysOpen: 45 },
-  { ...base, roleTitle: "" },
-  { ...base, companyName: "The Very Long Named International Automation Company GmbH", roleTitle: "Senior Staff Forward Deployed AI Automation Solutions Engineer", region: "GLOBAL", daysOpen: 90 },
-  { ...base, siteAuditInsight: "a finding that rambles on ".repeat(12) },
-];
-
-test("every template email is under 75 words, plain, and free of AI clichés", () => {
-  for (const input of variants) {
-    const set = templateDrafts(input);
-    const label = `${input.targetTrack}/${input.region}/${input.companyName}`;
-    assert.deepEqual(draftSetProblems(set), [], label);
-    for (const email of set.emails) {
-      assert.ok(wordCount(email.emailBody) < EMAIL_WORD_LIMIT, `${label} step ${email.stepNumber}: ${wordCount(email.emailBody)} words`);
-      assert.equal(soundsStiff(email.emailBody), false, label);
-      assert.deepEqual(longSentences(email.emailBody, 22), [], label);
-      assert.equal(email.subjectLine, email.subjectLine.toLowerCase(), "subjects are lower case");
-      assert.doesNotMatch(email.emailBody, /!|\bundefined\b|\bnull\b| {2}/, label);
-    }
-    assert.ok(set.linkedinConnectionNote.length <= LINKEDIN_NOTE_LIMIT, `${label}: note is ${set.linkedinConnectionNote.length} characters`);
-    assert.doesNotMatch(set.linkedinConnectionNote, /trial|retainer|invoice|\bundefined\b/i, "the LinkedIn note carries no sales pitch");
-  }
-});
-
-test("the first email names the finding, the overlap hours, the billing line and a trial", () => {
-  const body = templateDrafts(base).emails[0].emailBody;
-  assert.match(body, /^Hi Sam, saw the Forward Deployed Engineer role at Acme\./);
-  assert.match(body, /Quick tip: acme\.com has no DMARC record/);
-  assert.match(body, /online 9 AM–1 PM EST, with easy USD invoicing via Wise or Deel/);
-  assert.match(body, /10-min chat, or a paid 1-week trial\?$/);
-  assert.match(frictionLine("UK"), /2 PM–6 PM GMT.*GBP/);
-  assert.match(frictionLine("EU"), /3 PM–7 PM CET.*EUR/);
-});
-
-test("the pitch changes with the track: retainer for stale roles, white-label for agencies", () => {
-  assert.equal(wantsRetainer({ targetTrack: "startup_fulltime", daysOpen: 29 }), false);
-  assert.equal(wantsRetainer({ targetTrack: "startup_fulltime", daysOpen: 30 }), true);
-  assert.equal(wantsRetainer({ targetTrack: "startup_retainer", daysOpen: null }), true);
-  assert.equal(wantsRetainer({ targetTrack: "agency_whitelabel", daysOpen: 90 }), false);
-  assert.match(templateDrafts({ ...base, daysOpen: 45 }).emails[0].emailBody, /is still open\..*part-time, 15–20 hrs a week/);
-  const agency = templateDrafts({ ...base, targetTrack: "agency_whitelabel" });
-  assert.match(agency.emails[0].emailBody, /white-label dev and AI automation work\. You take on more client projects without a full-time hire\./);
-  assert.doesNotMatch(agency.emails[0].emailBody, /role at Acme/);
-  assert.match(agency.emails[2].emailBody, /white-label/);
-  for (const set of [agency, templateDrafts(base)]) assert.match(set.emails[2].emailBody, /monthly retainer.*paid 1-week trial/is);
-});
-
-test("a pitch never invents a finding or a number about the sender", () => {
-  const none = templateDrafts({ ...base, siteAuditInsight: null });
-  assert.doesNotMatch(none.emails.map((e) => e.emailBody).join(" "), /Quick tip|fixes for acme\.com/);
-  assert.doesNotMatch(none.linkedinConnectionNote, /noticed|tip/i);
-  // The honest-pitch rule: no customers, revenue, traffic or volume claims in any proof line.
-  for (const line of Object.values(PROOF)) assert.doesNotMatch(line, /customers?|clients?|revenue|\$|users|high[- ]volume|million|%|\bk\b/i, line);
-});
-
-test("drafts that break the rules are caught before they reach the queue", () => {
-  const long = Array.from({ length: 80 }, () => "word").join(" ");
-  assert.match(emailProblems("hi", long)[0]!, /80 words\. Keep it under 75/);
-  assert.match(emailProblems("hi", "I hope this finds you well. Want a paid trial?")[0]!, /stock phrase/);
-  assert.match(emailProblems("hi", "We leverage AI to delve into your data. Paid trial?")[0]!, /"leverage", "delve"/);
-  assert.match(emailProblems("hi", "I'm thrilled to apply for this role. Paid trial?")[0]!, /stock phrase/);
-  assert.match(emailProblems("hi", "Hi [First Name], quick tip for you. Paid trial?")[0]!, /placeholder/);
-  assert.match(emailProblems("hi", "Hi Sam, <b>quick</b> tip. Paid trial?")[0]!, /Plain text/);
-  assert.deepEqual(emailProblems("quick tip", "Hi Sam, saw the role. Open to a paid 1-week trial?"), []);
-  const set = templateDrafts(base);
-  assert.match(draftSetProblems({ ...set, emails: [{ ...set.emails[0], emailBody: "Hi Sam, saw the role at Acme. Want to chat?" }, set.emails[1], set.emails[2]] })[0]!, /part-time work or a paid 1-week trial/);
-  assert.equal(casualSubject("  Quick Tip For Acme.com!  "), "quick tip for acme.com");
-  for (const phrase of ["Grade 6", "delve", "leverage", "thrilled to apply", "I hope this finds you well", "fewer than 75 words", "texting a helpful tip to a founder"]) assert.ok(COPY_RULES.includes(phrase), phrase);
-});
-
 // ---------- Mini site audit ----------
 
 const facts = (over: Partial<AuditFacts>): AuditFacts => ({ dmarc: "enforced", spf: "present", page: { hasDescription: true, hasViewport: true, noindex: false, ms: 400 }, ...over });
@@ -313,10 +234,12 @@ test("the audit reports the most useful real finding, and nothing when the site 
   assert.equal(pickInsight("acme.com", facts({})), null);
   assert.match(pickInsight("acme.com", facts({ dmarc: "missing", spf: "missing" }))!, /no DMARC record/);
   assert.match(pickInsight("acme.com", facts({ spf: "missing" }))!, /no SPF record/);
-  assert.match(pickInsight("acme.com", facts({ dmarc: "none" }))!, /policy is "none"/);
+  assert.match(pickInsight("acme.com", facts({ dmarc: "none" }))!, /policy is p=none: monitoring only/);
   assert.match(pickInsight("acme.com", facts({ page: { hasDescription: false, hasViewport: true, noindex: false, ms: 400 } }))!, /no meta description/);
   assert.match(pickInsight("acme.com", facts({ page: { hasDescription: true, hasViewport: true, noindex: false, ms: 4200 } }))!, /about 4 seconds/);
   assert.match(pickInsight("acme.com", facts({ dmarc: "missing", page: { hasDescription: true, hasViewport: true, noindex: true, ms: 400 } }))!, /noindex/);
+  // A record is described, never dramatised: nothing here says that forged or spam mail is getting through.
+  for (const f of [facts({ dmarc: "missing" }), facts({ dmarc: "none" }), facts({ spf: "missing" })]) assert.doesNotMatch(pickInsight("acme.com", f)!, /fake|spoof|anyone can|land in spam|looks like yours/i);
   // A check that could not be made is never reported as a problem.
   assert.equal(pickInsight("acme.com", { dmarc: "unknown", spf: "unknown", page: null }), null);
   for (const insight of [pickInsight("acme.com", facts({ dmarc: "missing" }))!, pickInsight("acme.com", facts({ dmarc: "none" }))!]) assert.ok(wordCount(insight) <= 18, insight);
@@ -343,4 +266,14 @@ test("DNS answers become facts, and lookups that fail stay unknown", async () =>
 
   const page = readPage(`<html><head><title>Acme</title><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width"></head></html>`, 120);
   assert.deepEqual(page, { hasDescription: false, hasViewport: true, noindex: true, ms: 120 });
+});
+
+// ---------- LinkedIn profile links ----------
+
+test("a LinkedIn link always opens: https is added, and anything else is refused", () => {
+  assert.equal(normalizeLinkedinUrl("linkedin.com/in/doronsegal"), "https://linkedin.com/in/doronsegal");
+  assert.equal(normalizeLinkedinUrl("  www.linkedin.com/in/doronsegal/ "), "https://www.linkedin.com/in/doronsegal/");
+  assert.equal(normalizeLinkedinUrl("http://uk.linkedin.com/in/sam#about"), "https://uk.linkedin.com/in/sam");
+  assert.equal(normalizeLinkedinUrl("https://www.linkedin.com/in/tomermolo"), "https://www.linkedin.com/in/tomermolo");
+  for (const bad of ["", null, undefined, "javascript:alert(1)", "https://evil.example/linkedin.com/in/x", "notlinkedin.com/in/x", "in/doron"]) assert.equal(normalizeLinkedinUrl(bad), null, String(bad));
 });

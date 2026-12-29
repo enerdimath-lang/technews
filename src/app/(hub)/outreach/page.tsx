@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FilterSelect } from "@/modules/shared/components/Filters";
+import { FilterSelect, SearchBox } from "@/modules/shared/components/Filters";
 import { EmptyState } from "@/modules/shared/components/ui";
 import { requirePageSession } from "@/modules/shared/api";
 import { formatDay } from "@/modules/shared/dates";
 import { textParam } from "@/modules/shared/params";
-import { AutoRefresh, LinkedInCard, NeedsContactCard, ProgressBoard, ReadyCard, ReplyCard, ScheduledCard } from "@/modules/outreach/components/Copilot";
+import { AutoEnrichButton, AutoRefresh, CsvImport, FindEmailsButton, RewriteDraftsButton, RewriteNotesButton, LinkedInCard, NeedsContactCard, ProgressBoard, ReadyCard, ReplyCard, ScheduledCard } from "@/modules/outreach/components/Copilot";
 import { DAILY_TARGET, REGION_KEYS, TRACK_KEYS, TRACKS, type CompanyStatusKey } from "@/modules/outreach/constants";
+import { SIZE_LABELS } from "@/modules/outreach/importer";
 import { SENDING_STATUSES } from "@/modules/outreach/progress";
 import { formatLocalSend, TIMEZONE_LABEL } from "@/modules/outreach/schedule";
-import { getDashboard, linkedInQueue, listCompanies, runHistory } from "@/modules/outreach/service";
+import { countBrokenDrafts, countWithoutEmail, ensureFitScores, firstEmailPortfolioLine, getDashboard, linkedInQueue, listCompanies, runHistory } from "@/modules/outreach/service";
 
 export const metadata: Metadata = { title: "Global Job & Retainer Copilot" };
 
@@ -25,7 +26,7 @@ type TabKey = (typeof TABS)[number]["key"];
 const REPLY_STATUSES: CompanyStatusKey[] = ["replied", "interview_booked", "completed_closed"];
 const RUN_LABEL = { running: "In progress", completed: "Completed", partial_error: "Needs a look" } as const;
 
-type Params = Promise<{ tab?: string | string[]; targetTrack?: string | string[]; region?: string | string[] }>;
+type Params = Promise<{ tab?: string | string[]; targetTrack?: string | string[]; region?: string | string[]; size?: string | string[]; q?: string | string[] }>;
 
 export default async function OutreachPage({ searchParams }: { searchParams: Params }) {
   await requirePageSession();
@@ -33,9 +34,13 @@ export default async function OutreachPage({ searchParams }: { searchParams: Par
   const tab: TabKey = TABS.find((t) => t.key === textParam(params.tab))?.key ?? "ready";
   const targetTrack = TRACK_KEYS.find((k) => k === textParam(params.targetTrack));
   const region = REGION_KEYS.find((k) => k === textParam(params.region));
-  const filter = { targetTrack, region, take: 60 };
-  const filtered = Boolean(targetTrack || region);
+  const companySize = [...SIZE_LABELS, "unknown"].find((k) => k === textParam(params.size));
+  const search = textParam(params.q);
+  const filter = { targetTrack, region, companySize, search, take: 60 };
+  const filtered = Boolean(targetTrack || region || companySize || search);
 
+  // Companies saved before fit scoring existed get their score here, from what is already stored.
+  await ensureFitScores();
   const [dashboard, companies, queue, history, needContact] = await Promise.all([
     getDashboard(),
     tab === "ready" ? listCompanies({ ...filter, status: "draft_ready" })
@@ -45,6 +50,7 @@ export default async function OutreachPage({ searchParams }: { searchParams: Par
     tab === "history" ? runHistory() : null,
     tab === "ready" ? listCompanies({ ...filter, status: "discovered", take: 20 }) : null,
   ]);
+  const [brokenDrafts, withoutEmail] = tab === "ready" ? await Promise.all([countBrokenDrafts(), countWithoutEmail()]) : [0, 0];
   const { funnel } = dashboard;
   const counts: Record<TabKey, number | null> = {
     ready: funnel.draft_ready,
@@ -53,7 +59,7 @@ export default async function OutreachPage({ searchParams }: { searchParams: Par
     replies: REPLY_STATUSES.reduce((sum, s) => sum + funnel[s], 0),
     history: null,
   };
-  const href = (key: TabKey) => `/outreach?${new URLSearchParams({ tab: key, ...(targetTrack ? { targetTrack } : {}), ...(region ? { region } : {}) })}`;
+  const href = (key: TabKey) => `/outreach?${new URLSearchParams({ tab: key, ...(targetTrack ? { targetTrack } : {}), ...(region ? { region } : {}), ...(companySize ? { size: companySize } : {}), ...(search ? { q: search } : {}) })}`;
 
   return (
     <>
@@ -85,11 +91,16 @@ export default async function OutreachPage({ searchParams }: { searchParams: Par
         <>
           <div className="mb-5 flex flex-wrap gap-2">
             <FilterSelect name="targetTrack" label="Track" options={[{ value: "", label: "All tracks" }, ...TRACK_KEYS.map((k) => ({ value: k, label: TRACKS[k] }))]} />
-            <FilterSelect name="region" label="Region" options={[{ value: "", label: "All regions" }, ...REGION_KEYS.map((k) => ({ value: k, label: k === "GLOBAL" ? "Global" : k }))]} />
+            <FilterSelect name="region" label="Country or region" options={[{ value: "", label: "All regions" }, ...REGION_KEYS.map((k) => ({ value: k, label: k === "GLOBAL" ? "Global" : k }))]} />
+            <FilterSelect name="size" label="Company size" options={[{ value: "", label: "All sizes" }, ...SIZE_LABELS.map((s) => ({ value: s, label: `${s} people` })), { value: "unknown", label: "Size unknown" }]} />
+            <SearchBox placeholder="Search company, role, person or email" />
           </div>
+          {tab === "ready" && <CsvImport />}
+          {brokenDrafts > 0 && <RewriteDraftsButton broken={brokenDrafts} />}
+          {withoutEmail > 0 && <FindEmailsButton without={withoutEmail} />}
           {companies.items.length ? (
             <div className="grid items-start gap-4 lg:grid-cols-2">
-              {companies.items.map((c) => tab === "ready" ? <ReadyCard key={c.id} company={c} /> : tab === "scheduled" ? <ScheduledCard key={c.id} company={c} /> : <ReplyCard key={`${c.id}:${c.notes}`} company={c} />)}
+              {companies.items.map((c) => tab === "ready" ? <ReadyCard key={c.id} company={c} portfolioLine={firstEmailPortfolioLine(c).trim()} /> : tab === "scheduled" ? <ScheduledCard key={c.id} company={c} /> : <ReplyCard key={`${c.id}:${c.notes}`} company={c} />)}
             </div>
           ) : (
             <EmptyState title={filtered ? "Nothing matches these filters" : tab === "ready" ? "No drafts are waiting" : tab === "scheduled" ? "Nothing is scheduled" : "No replies yet"} clearHref={filtered ? `/outreach?tab=${tab}` : undefined}>
@@ -101,7 +112,8 @@ export default async function OutreachPage({ searchParams }: { searchParams: Par
           {needContact && needContact.items.length > 0 && (
             <section className="mt-8">
               <h2 className="text-xl font-bold">Waiting for a contact <span className="font-normal text-muted">({needContact.total})</span></h2>
-              <p className="mt-1 mb-4 text-sm text-muted">n8n looks for the founder or CTO of these (workflow 02). You can also add the person yourself, and the drafts are written straight away.</p>
+              <p className="mt-1 mb-4 text-sm text-muted">The button reads each company&apos;s YC page for the founder and LinkedIn link, and its website for a real email. No address is ever guessed: with none on the site, the founder goes to the LinkedIn queue only. n8n does the same every morning (workflow 02). You can also add the person yourself.</p>
+              <AutoEnrichButton waiting={needContact.total} />
               <div className="grid items-start gap-4 lg:grid-cols-2">{needContact.items.map((c) => <NeedsContactCard key={c.id} company={c} />)}</div>
             </section>
           )}
@@ -114,6 +126,7 @@ export default async function OutreachPage({ searchParams }: { searchParams: Par
           <section>
             <h2 className="text-xl font-bold">Today&apos;s connection requests <span className="font-normal text-muted">({queue.doneToday} of {DAILY_TARGET} done)</span></h2>
             <p className="mt-1 mb-4 text-sm text-muted">Copy the note, open the profile, press Connect and paste. Then mark it done. The list stops at {DAILY_TARGET} a day to keep your account safe.</p>
+            <div className="mb-4"><RewriteNotesButton /></div>
             {queue.todo.length ? <div className="grid items-start gap-4 lg:grid-cols-2">{queue.todo.map((c) => <LinkedInCard key={`${c.id}:${c.linkedinStatus}`} contact={c} />)}</div>
               : <EmptyState title={queue.left === 0 ? `All ${DAILY_TARGET} done for today` : "No one is waiting"}>{queue.left === 0 ? "Come back tomorrow for the next batch." : "People appear here once n8n finds their LinkedIn profile."}</EmptyState>}
           </section>

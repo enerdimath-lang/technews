@@ -104,7 +104,7 @@ After importing, nodes that need a credential show a warning. Open each one and 
 | File | Pick credentials on | Set in Config |
 | --- | --- | --- |
 | `01-daily-startup-and-agency-collector.json` | **Run now (from the app)**, **Send to app**: Header Auth | `appUrl` |
-| `02-founder-enrichment-and-human-pitch.json` | **Companies waiting**, **Save contact and write pitch**: Header Auth | `appUrl`, `hunterApiKey` |
+| `02-founder-enrichment-and-human-pitch.json` | **Find founders free (app)**, **Companies waiting**, **Save contact and write pitch**: Header Auth | `appUrl`, and `hunterApiKey` only if you want the paid fallback |
 | `03-timezone-smart-sender-and-followups.json` | **Due emails**, **Report to app**: Header Auth. **Send with Gmail**: SMTP | `appUrl`, `fromEmail` |
 | `04-gmail-reply-detector.json` | **New mail in Gmail (IMAP)**: IMAP. **Tell the app**: Header Auth | `appUrl`, `myEmail` |
 
@@ -119,11 +119,58 @@ Switch each workflow to **Active** when you are ready. Start with 01 and 02, loo
 
 ### Finding the founder (workflow 02)
 
-Workflow 02 uses [Hunter.io](https://hunter.io) Domain Search. Paste your key into `hunterApiKey`. Hunter's free plan allows only a small number of searches a month; check their pricing page for the current figure before you rely on 20 a day.
+Workflow 02 needs no paid lookup. Its first step, **Find founders free (app)**, asks the app to do three things for each waiting company, using plain page requests and no browser:
 
-With no key, the workflow does nothing and each company waits under **Waiting for a contact** on the Ready tab. There you can add the person by hand: name, role, work email, LinkedIn link. The drafts are written the moment you save.
+1. **Read the YC page.** For a company that came from the YC list, the app reads `ycombinator.com/companies/<name>` and takes the active founders, their titles, and their LinkedIn and X links. The CTO or technical co-founder is picked first, then any other founder. It also reads the open jobs: an engineering role that is not US-only is named in the pitch, and a US-only one never is.
+2. **Look for a real address on the company website.** Up to four pages, five seconds each, stopping at the first one that shows an address: the homepage, the careers or jobs page, the about or team page, then the contact page. Only addresses at the company's own domain are kept, including ones written as `jobs [at] acme [dot] com`. The address used is, in order: the founder's own, a hiring or founders inbox (`founders@`, `careers@`, `jobs@`, `hiring@`, `talent@`, `engineering@`), then a general one (`hello@`, `hi@`, `team@`, `info@`). `sales@`, `support@` and `press@` are never written to, and `noreply@`, `privacy@`, `legal@` and `abuse@` are ignored. The other addresses found are listed in the company's notes.
 
-The pitch itself is written by the app, not by n8n, so the rules live in one place (`src/modules/outreach/copy.ts`). With `LLM_API_KEY` set the AI writes it; without a key a built-in template does. Either way a draft is thrown away if it has 75 words or more, a sentence over 22 words, or a phrase such as "delve", "leverage", "thrilled to apply" or "I hope this finds you well".
+3. **When the website prints no address, look in two more public places.** First the public email on the company's GitHub profile, when the YC page or the website links to one: only the address the profile itself shows is read (never commit history), and only if it is at the company's own domain. Then a web search for `"@domain"`: only shared inboxes such as `hello@` or `careers@` are taken, results from contact-database sites are skipped because they print predicted addresses, and the address is saved as `unverified` with the page it was found on in the notes. Open that page before you approve. The search site blocks automated questions after about a dozen, so expect this source to find little; when it is blocked the app leaves it alone for half an hour.
+
+The **Look again for real emails** button on the Ready tab runs these checks for contacts that were saved for LinkedIn only.
+
+**No address is ever guessed.** The app does not build `first@domain` from a name, because a wrong guess bounces and bounces hurt how Gmail treats your account. When the website prints no address, the founder is saved with their name, role and LinkedIn link and no email. They show up in the LinkedIn queue straight away, and **Approve & schedule** stays off for that company until you add a real address.
+
+An address taken from the website or the company's GitHub profile is stored as `verified`. That means the company itself prints it; the mailbox is not tested.
+
+**LinkedIn notes.** Each person in the LinkedIn queue has a connection note of at most 220 characters with no job pitch: it only aims to earn the connection. **Copy note & open LinkedIn** copies the note first and then opens the profile; **Open profile** and the person's name are plain links, in case your browser blocks the new tab. **Rewrite LinkedIn notes** updates every note that has not been sent yet to the current wording.
+
+The **Auto-enrich waiting companies** button under **Waiting for a contact** on the Ready tab runs the same two steps on demand.
+
+**Hunter.io is now optional.** Paste a key into `hunterApiKey` and Hunter Domain Search is asked only about the companies the free steps found nobody for. Leave it empty and no credits are used.
+
+A company nobody was found for stays under **Waiting for a contact**. There you can add the person by hand: name, role, work email, LinkedIn link. The drafts are written the moment you save.
+
+The pitch itself is written by the app, not by n8n, so the rules live in one place (`src/modules/outreach/copy.ts`). With `LLM_API_KEY` set the AI writes it; without a key a built-in template does. Every email has the same shape, so it reads like one person wrote it: `Hi <first name>,` (or `Hi <company> team,` when the address is a shared inbox such as `careers@` or `hello@`, even if the founder's name is known), 40 to 65 words in short paragraphs, then `Best,` and your name. To change the name, edit `SENDER_NAME` in `src/modules/outreach/constants.ts`.
+
+There are three pitches, picked for each company:
+
+| Pitch | Who gets it | What it says |
+| --- | --- | --- |
+| Hiring startup | A startup with an open role, or one that is hiring | The role, your backend API, webhook and AI automation work, your overlap hours, and a 10-minute conversation or a paid 1-week trial. A role open 30 days or more also gets the part-time offer. |
+| Email finding | A startup whose domain has a DMARC or SPF problem | The finding, stated exactly: for example "DMARC policy is set to p=none. That is monitoring mode". Then your email infrastructure work and a 10-minute chat. |
+| Overflow work | An agency, or a company that sells SEO or AI-search products | SEO automation, AI visibility tracking and backend workflow work, offered white-label or as a 15 to 20 hour a week retainer. |
+
+The overlap hours and currency follow the company's region: EST and USD for the US, GMT and GBP for the UK, CET and EUR for the EU.
+
+A draft is thrown away, and you cannot save an edit, if it has no greeting or sign-off, fewer than 40 or more than 65 words between them, a sentence over 22 words, a phrase such as "delve", "leverage", "thrilled to apply" or "I hope this finds you well", or a claim that fake or spam email "gets through". A DNS record shows a setting, not what was delivered.
+
+### Working the Ready tab by hand
+
+- **Filters.** Track, country or region, company size and a search box (company, role, person or email) sit above the cards. They apply to every tab.
+- **Add an email.** A card with a founder but no address shows an email box and **Save**. If the scraper saw an address on the company's website, such as `support@`, a **Use support@…** button adds it in one click. Saving writes the drafts again, so the greeting matches the inbox.
+- **Send it yourself.** Under **Approve & schedule**: **Copy pitch**, **Open in Gmail** (a compose window with the address, subject and text filled in) and **Open in mail app**. After you send one this way, press **I sent it by hand**. The company then moves on like any other sent email and the scheduler cannot send it a second time. Its two follow-ups stay as drafts and are not sent automatically.
+- **Import a CSV.** **Import CSV (Apollo / Wellfound / YC)** reads a file with a company name column and a website column, plus name, title, email and LinkedIn columns when they are there. It keeps one contact per company, reads the first 200 rows, skips companies already in the pipeline, and leaves out any address the file marks as guessed, extrapolated, catch-all or unverified. The person and their LinkedIn link are still imported.
+
+### Moving from Career OS (the older app on port 3100)
+
+Career OS is the service in `services/job-finder`. Its saved companies are moved here with one command:
+
+```bash
+npm run import:career-os              # shows what would be imported, changes nothing
+npm run import:career-os -- --apply   # imports
+```
+
+It is safe to run again: a company whose domain is already here is skipped. Real addresses read from a company's website are kept. Guessed addresses are never carried over, though the founder's name and LinkedIn link are. A LinkedIn request already sent from Career OS is recorded as sent. Companies with no usable contact arrive under **Waiting for a contact**, where **Auto-enrich waiting companies** can look up the YC ones. Career OS itself is only read, never changed.
 
 ## 6. Test it once, end to end
 
@@ -171,15 +218,21 @@ Endpoints under `/api/jobs/n8n/` need the `X-N8N-SECRET` header. The others need
 | Endpoint | What it does |
 | --- | --- |
 | `POST /api/jobs/n8n/ingest-leads` | Body `{"leads":[{companyName, websiteUrl, roleTitle?, location?, description?, targetTrack?, region?, source?, jobUrl?, daysOpen?, companySize?}]}`. Drops US-only/W2 listings and known domains, keeps the first 20 new ones of the day, sets the timezone, runs the site check. The answer lists `accepted`, `duplicates`, `filteredOut`, `invalid` and `overQuota`. |
+| `POST /api/jobs/n8n/auto-enrich?limit=25` | Finds a contact for waiting companies from the YC page and the company website, then writes their drafts. No address is guessed. The answer lists `enriched`, `stillWaiting` and `remaining`. |
+| `POST /api/jobs/companies/auto-enrich` | The same, for the **Auto-enrich waiting companies** button (up to 40 at a time). |
 | `GET /api/jobs/n8n/pending-enrichment` | Companies still waiting for a contact. |
 | `POST /api/jobs/n8n/save-enrichment` | Body `{"companyId" or "websiteUrl", "contact": {fullName, role, workEmail, emailVerificationStatus, linkedinUrl}, "drafts"?}`. Saves the person and the three emails plus LinkedIn note. Drafts you send are checked; any that break a rule are replaced and the reasons are returned in `replacedBecause`. |
 | `GET /api/jobs/n8n/due-sends?limit=2` | Approved emails that are due now, inside the local morning and the daily limits. Each one returned is reserved for 30 minutes so it cannot be sent twice. |
 | `POST /api/jobs/n8n/mark-sent` | Body `{"messageId", "ok": true}` or `{"messageId", "ok": false, "error"}`. Moves the company forward and schedules the day 3 and day 7 follow-ups. Safe to call twice. |
 | `POST /api/jobs/n8n/mark-replied` | Body `{"fromEmail"}` or `{"companyId"}`. Sets the company to `replied` (85%) and cancels what has not gone out. |
 | `GET /api/jobs/dashboard` | Today's four counters, the funnel and the send queue. |
-| `GET /api/jobs/companies?targetTrack=&region=&status=&search=&page=` | The pipeline, filtered. |
+| `GET /api/jobs/companies?targetTrack=&region=&size=&status=&search=&page=` | The pipeline, filtered. `size` is `1-10`, `11-50`, `51-200`, `201+` or `unknown`. |
 | `POST /api/jobs/companies/approve-all-today`, `POST /api/jobs/companies/:id/approve` | Approve and schedule. |
 | `POST /api/jobs/companies/:id/contact` | Add a decision maker by hand. |
+| `PUT /api/jobs/companies/:id/email` | Body `{"workEmail"}`. Adds an address to a contact that had none and rewrites the drafts. |
+| `POST /api/jobs/companies/:id/sent-by-hand` | Records the first email as sent from your own mail window. |
+| `POST /api/jobs/companies/import-csv` | Body `{"csv": "<file text>", "source"?}`. Imports new companies; guessed addresses are left out. |
+| `POST /api/jobs/companies/find-emails`, `POST /api/jobs/companies/rewrite-drafts`, `POST /api/jobs/contacts/rewrite-linkedin-notes` | The **Look again for real emails**, **Rewrite these drafts** and **Rewrite LinkedIn notes** buttons. |
 | `PATCH /api/jobs/messages/:id` | Edit a draft, set `loomVideoUrl`, or `{"retry": true}` for a failed email. |
 | `PATCH /api/jobs/contacts/:id/linkedin-progress` | Body `{"status": "connection_sent" | "connected" | "dm_sent" | "replied" | "pending"}`. |
 | `PATCH /api/jobs/companies/:id/status` | Body `{"status": "replied" | "interview_booked" | "completed_closed" | "skipped", "notes"?}`. |
@@ -203,4 +256,5 @@ Progress by status: discovered 10, contact found 25, ready to approve 40, approv
 
 - The four workflow files were checked for valid structure, and the collector's code was run against the live YC list and a live Greenhouse board. They have not been run inside an n8n instance on this machine, so do the test in section 6 before you trust them with real sends. If your n8n version marks a node as outdated, open it and save it once.
 - The site check reports only what it can prove: a missing or weak DMARC record, a missing SPF record, a `noindex` homepage, a missing meta description or viewport tag, or a slow homepage response. When it finds nothing, the pitch has no tip. It never makes one up.
+- The free founder lookup was run against the live YC pages and websites of 19 real companies, without saving. It reads the data YC embeds in each company page; if YC changes that page, the lookup finds no founders and the companies simply stay under **Waiting for a contact**. An address read from a website is not tested against the mail server.
 - A bounced email is recorded as a failed send only if Gmail rejects it straight away. A bounce that arrives later as a separate message is ignored by the reply detector; mark that company skipped by hand.

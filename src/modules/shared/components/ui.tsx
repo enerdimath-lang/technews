@@ -3,6 +3,7 @@
 import { Check, Copy, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { copyText } from "@/modules/shared/components/client";
 
 export const TONES: Record<string, string> = {
   violet: "text-violet", blue: "text-blue", amber: "text-amber", green: "text-green", red: "text-red",
@@ -38,18 +39,13 @@ export function Dialog({ title, open, onClose, drawer = false, children }: { tit
 export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
+    setState((await copyText(text)) ? "copied" : "failed");
     setTimeout(() => setState("idle"), 2000);
   };
   return (
     <button type="button" onClick={copy} className="btn">
       {state === "copied" ? <Check size={16} /> : <Copy size={16} />}
-      <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Select and copy" : label}</span>
+      <span aria-live="polite">{state === "copied" ? "Copied ✓" : state === "failed" ? "Select and copy" : label}</span>
     </button>
   );
 }

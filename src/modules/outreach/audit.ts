@@ -17,14 +17,15 @@ const SLOW_MS = 3000;
 
 /**
  * The single most useful finding, as one plain sentence for the pitch, or null when the site
- * looks fine. Ordered by how much the founder would care: search visibility, then email
+ * looks fine. Each one says only what the record shows: p=none is monitoring mode, not proof that
+ * forged mail is delivered. Ordered by how much the founder would care: search visibility, then email
  * spoofing, then spam placement, then polish.
  */
 export function pickInsight(domain: string, facts: AuditFacts): string | null {
   if (facts.page?.noindex) return `the ${domain} homepage has a "noindex" tag, so Google is told to skip it.`;
-  if (facts.dmarc === "missing") return `${domain} has no DMARC record, so anyone can send email that looks like yours.`;
-  if (facts.spf === "missing") return `${domain} has no SPF record, so your emails are more likely to land in spam.`;
-  if (facts.dmarc === "none") return `${domain}'s DMARC policy is "none", so fake emails from your domain still get through.`;
+  if (facts.dmarc === "missing") return `${domain} has no DMARC record, so receivers get no policy for mail that fails SPF or DKIM.`;
+  if (facts.spf === "missing") return `${domain} has no SPF record, so receivers cannot check which servers may send its mail.`;
+  if (facts.dmarc === "none") return `${domain}'s DMARC policy is p=none: monitoring only, with no request to reject unauthenticated mail.`;
   if (facts.page && !facts.page.hasDescription) return `the ${domain} homepage has no meta description, so Google writes its own search snippet.`;
   if (facts.page && !facts.page.hasViewport) return `the ${domain} homepage has no mobile viewport tag, so it can look zoomed out on phones.`;
   if (facts.page && facts.page.ms >= SLOW_MS) return `the ${domain} homepage took about ${Math.round(facts.page.ms / 1000)} seconds to answer when I checked.`;

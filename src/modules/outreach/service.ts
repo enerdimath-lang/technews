@@ -5,16 +5,20 @@ import {
   COMPANY_STATUS_KEYS, DAILY_SEND_CAP, DAILY_TARGET, ELIGIBILITY_KEYS, EMAIL_VERIFICATION_KEYS, LINKEDIN_NOTE_LIMIT, LINKEDIN_STATUS_KEYS, REGION_KEYS, SOURCE_KEYS, TRACK_KEYS,
   type CompanyStatusKey, type LinkedInStatusKey, type RegionKey, type TrackKey,
 } from "@/modules/outreach/constants";
-import { casualSubject, draftSetProblems, emailProblems, noteProblems, writeDrafts, type DraftSet } from "@/modules/outreach/copy";
-import { dedupeLeads, emailAddress, emailDomain, normalizeDomain } from "@/modules/outreach/domain";
+import { draftSetProblems, tidySubject, emailProblems, noteProblems, templateDrafts, writeDrafts, type DraftSet } from "@/modules/outreach/copy";
+import { dedupeLeads, emailAddress, emailDomain, normalizeDomain, normalizeLinkedinUrl } from "@/modules/outreach/domain";
 import { detectEligibility, detectRegion } from "@/modules/outreach/eligibility";
+import { findContact, isSharedInbox, NOTES_HEADING, type FoundContact } from "@/modules/outreach/enrich";
+import type { ImportLead } from "@/modules/outreach/importer";
+import { keywordFit, scoreFits } from "@/modules/outreach/fit";
 import { FINAL_STATUSES, PENDING_MESSAGE_STATUSES, planReply, planSent, progressFor, runStatusFor, SENDING_STATUSES, type DayCounts } from "@/modules/outreach/progress";
 import { isInSendWindow, nextSendSlot, scheduleBatch, timezoneFor } from "@/modules/outreach/schedule";
+import { detectFocus, portfolioUrl } from "@/modules/portfolio/focus";
 import { ApiError } from "@/modules/shared/api";
 import { istDay, istDayStart, shiftDay } from "@/modules/shared/dates";
 import { db } from "@/modules/shared/db";
 import { log } from "@/modules/shared/logger";
-import { safeUrl } from "@/modules/shared/text";
+import { safeUrl, truncate } from "@/modules/shared/text";
 
 const MINUTE = 60_000;
 /** How long n8n holds a message it was handed before another run may take it. Longer than the longest wait between two sends. */
@@ -85,6 +89,7 @@ export const leadSchema = z.object({
   daysOpen: z.number().int().min(0).max(3650).nullish().transform((v) => v ?? undefined),
   /** Read for location rules and region, never stored. */
   location: z.string().max(300).nullish().transform((v) => v ?? ""),
+  /** Also kept as the company's jobDescription, for the fit score and the tailored resume. */
   description: z.string().max(20_000).nullish().transform((v) => v ?? ""),
 });
 export const ingestSchema = z.object({ leads: z.array(z.unknown()).max(200) });
@@ -126,13 +131,17 @@ export async function ingestLeads(rawLeads: unknown[]) {
   const accepted = fresh.slice(0, room);
   const overQuota = fresh.slice(room).map((l) => l.companyName);
 
-  const insights = await inBatches(accepted, 5, (lead) => auditSite(lead.domain));
+  const [insights, fits] = await Promise.all([
+    inBatches(accepted, 5, (lead) => auditSite(lead.domain)),
+    scoreFits(accepted.map((lead) => ({ roleTitle: lead.roleTitle, description: lead.description, targetTrack: lead.targetTrack ?? "startup_fulltime" }))),
+  ]);
   const rows = accepted.map((lead, i) => {
     const region: RegionKey = lead.region ?? detectRegion(lead.location);
     return {
       companyName: lead.companyName, websiteUrl: lead.domain, targetTrack: lead.targetTrack ?? "startup_fulltime", region, timezone: timezoneFor(region, lead.timezone),
       remoteEligibility: lead.eligibility ?? "check_required", source: lead.source ?? "manual", roleTitle: lead.roleTitle, jobUrl: safeUrl(lead.jobUrl), companySize: lead.companySize,
       daysOpen: lead.daysOpen, siteAuditInsight: insights[i], status: "discovered" as const, progressPercent: progressFor("discovered"),
+      jobDescription: lead.description.trim() ? truncate(lead.description.trim(), 8000) : null, fitScore: fits[i]?.fitScore ?? null, fitReason: fits[i]?.fitReason ?? "",
     };
   });
   // skipDuplicates covers two collector runs that arrive at the same moment.
@@ -171,17 +180,18 @@ export async function saveEnrichment(input: z.infer<typeof enrichmentSchema>) {
   const company = await db().jobTargetCompany.findUnique({ where: input.companyId ? { id: input.companyId } : { websiteUrl: domain! }, include: { contacts: { orderBy: { createdAt: "asc" }, take: 1 } } });
   if (!company) throw new ApiError(404, "That company is not in the pipeline. Ingest it first.");
   if (!["discovered", "enriched", "draft_ready"].includes(company.status)) throw new ApiError(409, `This company is already ${company.status}; its drafts can no longer be replaced.`);
-  const linkedinUrl = safeUrl(input.contact.linkedinUrl);
+  // "linkedin.com/in/sam" is saved with https:// so the link always opens.
+  const linkedinUrl = normalizeLinkedinUrl(input.contact.linkedinUrl) ?? safeUrl(input.contact.linkedinUrl);
   if (!input.contact.workEmail && !linkedinUrl) throw new ApiError(400, "A contact needs a work email or a LinkedIn link.");
 
-  const copyInput = { companyName: company.companyName, domain: company.websiteUrl, targetTrack: company.targetTrack, region: company.region, roleTitle: company.roleTitle, daysOpen: company.daysOpen, siteAuditInsight: company.siteAuditInsight, contactName: input.contact.fullName };
+  const copyInput = { companyName: company.companyName, domain: company.websiteUrl, targetTrack: company.targetTrack, region: company.region, roleTitle: company.roleTitle, daysOpen: company.daysOpen, siteAuditInsight: company.siteAuditInsight, contactName: input.contact.fullName, sharedInbox: isSharedInbox(input.contact.workEmail), noEmail: !input.contact.workEmail, about: company.jobDescription };
   let drafts: DraftSet & { ai: boolean };
   let suppliedProblems: string[] = [];
   const supplied: DraftSet | null = input.drafts ? {
     emails: [
-      { stepNumber: 1, subjectLine: casualSubject(input.drafts.step1.subjectLine), emailBody: input.drafts.step1.emailBody },
-      { stepNumber: 2, subjectLine: casualSubject(input.drafts.step2.subjectLine), emailBody: input.drafts.step2.emailBody },
-      { stepNumber: 3, subjectLine: casualSubject(input.drafts.step3.subjectLine), emailBody: input.drafts.step3.emailBody },
+      { stepNumber: 1, subjectLine: tidySubject(input.drafts.step1.subjectLine), emailBody: input.drafts.step1.emailBody },
+      { stepNumber: 2, subjectLine: tidySubject(input.drafts.step2.subjectLine), emailBody: input.drafts.step2.emailBody },
+      { stepNumber: 3, subjectLine: tidySubject(input.drafts.step3.subjectLine), emailBody: input.drafts.step3.emailBody },
     ],
     linkedinConnectionNote: input.drafts.linkedinConnectionNote, linkedinFollowupDm: input.drafts.linkedinFollowupDm,
   } : null;
@@ -204,6 +214,221 @@ export async function saveEnrichment(input: z.infer<typeof enrichmentSchema>) {
   await refreshRunLog();
   await mirrorToSheet("enrichment_saved", [company.id]);
   return { companyId: company.id, contactId: result.id, status: "draft_ready" as const, usedSuppliedDrafts, writtenByAi: drafts.ai, replacedBecause: suppliedProblems };
+}
+
+/**
+ * Writes the drafts again for companies that are waiting for approval, keeping each contact as it is.
+ * For drafts saved before the copy rules changed, which the approval check would now refuse.
+ * With `onlyBroken`, a draft that already passes every rule is left alone, so hand edits survive.
+ */
+export async function rewriteReadyDrafts(onlyBroken = true) {
+  const ready = await db().jobTargetCompany.findMany({ where: { status: "draft_ready" }, orderBy: { discoveredAt: "asc" }, take: 200, include: { contacts: { orderBy: { createdAt: "asc" }, take: 1 }, messages: true } });
+  let rewritten = 0;
+  let writtenByAi = 0;
+  const failed: string[] = [];
+  for (const company of ready) {
+    const contact = company.contacts[0];
+    if (!contact || (onlyBroken && !company.messages.some((m) => emailProblems(m.subjectLine, m.emailBody).length))) continue;
+    try {
+      const out = await saveEnrichment({ companyId: company.id, contact: { fullName: contact.fullName, role: contact.role, workEmail: contact.workEmail, emailVerificationStatus: contact.emailVerificationStatus, linkedinUrl: contact.linkedinUrl } });
+      rewritten++;
+      if (out.writtenByAi) writtenByAi++;
+    } catch (error) {
+      log.warn("outreach.rewrite_drafts_failed", { companyId: company.id, error: (error as Error).message });
+      failed.push(company.companyName);
+    }
+  }
+  return { ready: ready.length, rewritten, writtenByAi, failed };
+}
+
+// ---------- Imports: a CSV file, or the older Career OS app ----------
+
+/**
+ * Saves companies that came from a file or from another app. A domain already in the pipeline is
+ * left alone, so an import can be run again safely. A company with a contact gets its drafts
+ * written and goes to "Ready to approve"; one without waits for a contact.
+ * With `audit`, each new domain gets the DNS and homepage check, unless the lead brings its own finding.
+ */
+export async function importCompanies(leads: ImportLead[], options: { audit?: boolean } = {}) {
+  const domains = leads.map((l) => normalizeDomain(l.websiteUrl)).filter((d): d is string => d !== null);
+  const known = await db().jobTargetCompany.findMany({ where: { websiteUrl: { in: domains } }, select: { websiteUrl: true } });
+  const { fresh, duplicates, invalid } = dedupeLeads(leads, known.map((k) => k.websiteUrl));
+  const [insights, fits] = await Promise.all([
+    inBatches(fresh, 5, (lead) => (lead.siteAuditInsight !== undefined ? Promise.resolve(lead.siteAuditInsight) : options.audit ? auditSite(lead.domain) : Promise.resolve(null))),
+    scoreFits(fresh.map((lead) => ({ roleTitle: lead.roleTitle ?? "", description: lead.description ?? null, targetTrack: "startup_fulltime" as const }))),
+  ]);
+  const rows = fresh.map((lead, i) => {
+    const region: RegionKey = detectRegion(lead.location ?? "");
+    return {
+      companyName: lead.companyName.slice(0, 160), websiteUrl: lead.domain, targetTrack: "startup_fulltime" as const, region, timezone: timezoneFor(region), source: lead.source,
+      roleTitle: (lead.roleTitle ?? "").slice(0, 200), jobUrl: safeUrl(lead.jobUrl), companySize: lead.companySize ?? null, siteAuditInsight: insights[i] ?? null,
+      jobDescription: lead.description?.trim() ? truncate(lead.description.trim(), 8000) : null, fitScore: fits[i]?.fitScore ?? null, fitReason: fits[i]?.fitReason ?? "",
+      notes: (lead.notes ?? "").slice(0, 2000), status: "discovered" as const, progressPercent: progressFor("discovered"), ...(lead.discoveredAt ? { discoveredAt: lead.discoveredAt } : {}),
+    };
+  });
+  const created = await db().jobTargetCompany.createManyAndReturn({ data: rows, skipDuplicates: true, select: { id: true, websiteUrl: true } });
+  const idByDomain = new Map(created.map((c) => [c.websiteUrl, c.id]));
+  let withContact = 0;
+  let withEmail = 0;
+  const failed: string[] = [];
+  for (const lead of fresh) {
+    const companyId = idByDomain.get(lead.domain);
+    if (!companyId || !lead.contact) continue;
+    const { linkedinConnectedAt, ...contact } = lead.contact;
+    const input = enrichmentSchema.safeParse({ companyId, contact });
+    if (!input.success) { failed.push(lead.companyName); continue; }
+    try {
+      const saved = await saveEnrichment(input.data);
+      withContact++;
+      if (contact.workEmail) withEmail++;
+      // A request already sent from the old app is recorded on the day it was sent, so it is never sent twice.
+      if (linkedinConnectedAt) await db().jobDecisionMaker.update({ where: { id: saved.contactId }, data: { linkedinStatus: "connection_sent", linkedinConnectedAt } });
+    } catch (error) {
+      log.warn("outreach.import_contact_failed", { companyId, error: (error as Error).message });
+      failed.push(lead.companyName);
+    }
+  }
+  await refreshRunLog();
+  await mirrorToSheet("imported", created.map((c) => c.id));
+  log.info("outreach.companies_imported", { received: leads.length, created: created.length, withContact, withEmail, duplicates: duplicates.length });
+  return { received: leads.length, created: created.length, withContact, withEmail, waitingForContact: created.length - withContact, duplicates: duplicates.length, invalid, failed };
+}
+
+/**
+ * Adds or replaces the email address of a company's contact, then writes the drafts again so the
+ * greeting matches the inbox. An address that the company's own notes list as found on its website
+ * counts as verified; one typed by hand stays unverified.
+ */
+export async function setContactEmail(companyId: string, rawEmail: string) {
+  const workEmail = z.email("That does not look like an email address.").max(254).parse(rawEmail.trim().toLowerCase());
+  const company = await db().jobTargetCompany.findUniqueOrThrow({ where: { id: companyId }, select: { notes: true, contacts: { orderBy: { createdAt: "asc" }, take: 1 } } });
+  const contact = company.contacts[0];
+  if (!contact) throw new ApiError(409, "This company has no contact yet. Add the person first.");
+  const printed = new RegExp(`(^|[\\s,:])${workEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([\\s,.]|$)`, "i").test(company.notes);
+  return saveEnrichment({ companyId, contact: { fullName: contact.fullName, role: contact.role, linkedinUrl: contact.linkedinUrl, workEmail, emailVerificationStatus: printed ? "verified" : "unverified" } });
+}
+
+/**
+ * Records that the first email was sent by hand, from your own mail window. The company moves on
+ * like any other sent email, so it cannot be approved and sent a second time. The two follow-ups
+ * stay as drafts and are not sent automatically.
+ */
+export async function markSentByHand(companyId: string) {
+  const message = await db().jobOutreachMessage.findUnique({ where: { companyId_stepNumber: { companyId, stepNumber: 1 } }, select: { id: true, status: true, company: { select: { status: true } } } });
+  if (!message) throw new ApiError(404, "This company has no first email.");
+  if (message.status === "sent") return { ok: true, alreadyRecorded: true };
+  if (message.company.status !== "draft_ready") throw new ApiError(409, "This company is already approved, so the scheduler will send it. Use Stop & skip if you sent it yourself.");
+  return markSent({ messageId: message.id, ok: true });
+}
+
+/**
+ * Looks again for a real address for contacts that were saved for LinkedIn only: the website,
+ * the company's GitHub profile and web search results. When one is found it is saved and the
+ * drafts are written again, so the company can be approved. Nothing is guessed.
+ */
+export async function findMissingEmails(limit = 40, find: typeof findContact = findContact) {
+  const companies = await db().jobTargetCompany.findMany({
+    where: { status: "draft_ready", contacts: { some: {} }, NOT: { contacts: { some: { workEmail: { not: null } } } } }, orderBy: { updatedAt: "asc" }, take: limit,
+    select: { id: true, companyName: true, websiteUrl: true, jobUrl: true, notes: true, contacts: { orderBy: { createdAt: "asc" }, take: 1 } },
+  });
+  const found = await inBatches(companies, 4, (company): Promise<FoundContact | null> => find(company).catch(() => null));
+  const added: { companyName: string; workEmail: string; emailSource: FoundContact["emailSource"] }[] = [];
+  for (const [i, company] of companies.entries()) {
+    const hit = found[i];
+    const contact = company.contacts[0]!;
+    if (!hit?.contact.workEmail) continue;
+    try {
+      const input = enrichmentSchema.parse({ companyId: company.id, contact: { fullName: contact.fullName, role: contact.role, linkedinUrl: contact.linkedinUrl, workEmail: hit.contact.workEmail, emailVerificationStatus: hit.contact.emailVerificationStatus } });
+      await db().jobTargetCompany.update({ where: { id: company.id }, data: { notes: [company.notes.split(NOTES_HEADING)[0]!.trim(), hit.notes].filter(Boolean).join("\n\n").slice(0, 2000) } });
+      await saveEnrichment(input);
+      added.push({ companyName: company.companyName, workEmail: hit.contact.workEmail, emailSource: hit.emailSource });
+    } catch (error) {
+      log.warn("outreach.find_missing_email_failed", { companyId: company.id, error: (error as Error).message });
+    }
+  }
+  log.info("outreach.missing_emails_checked", { checked: companies.length, added: added.length });
+  return { checked: companies.length, added, stillWithout: companies.length - added.length };
+}
+
+/** How many companies waiting for approval have a contact with no email address. */
+export const countWithoutEmail = () => db().jobTargetCompany.count({ where: { status: "draft_ready", contacts: { some: {} }, NOT: { contacts: { some: { workEmail: { not: null } } } } } });
+
+/**
+ * Writes the LinkedIn connection note and follow-up DM again, in the current wording, for everyone
+ * who has not been sent a request yet. The emails are not touched. Notes for requests already
+ * sent stay as they were, so the record matches what the person received.
+ */
+export async function rewriteLinkedInNotes() {
+  const contacts = await db().jobDecisionMaker.findMany({
+    where: { linkedinStatus: "pending", company: { status: { notIn: ["skipped", "completed_closed"] } } }, take: 500,
+    select: { fullName: true, workEmail: true, company: { select: { companyName: true, websiteUrl: true, targetTrack: true, region: true, roleTitle: true, daysOpen: true, siteAuditInsight: true, jobDescription: true, messages: { where: { stepNumber: 1 }, select: { id: true, linkedinConnectionNote: true, linkedinFollowupDm: true } } } } },
+  });
+  let rewritten = 0;
+  for (const contact of contacts) {
+    const { messages, ...company } = contact.company;
+    const message = messages[0];
+    if (!message) continue;
+    const fresh = templateDrafts({ companyName: company.companyName, domain: company.websiteUrl, targetTrack: company.targetTrack, region: company.region, roleTitle: company.roleTitle, daysOpen: company.daysOpen, siteAuditInsight: company.siteAuditInsight, contactName: contact.fullName, sharedInbox: isSharedInbox(contact.workEmail), noEmail: !contact.workEmail, about: company.jobDescription });
+    if (fresh.linkedinConnectionNote === message.linkedinConnectionNote && fresh.linkedinFollowupDm === message.linkedinFollowupDm) continue;
+    await db().jobOutreachMessage.update({ where: { id: message.id }, data: { linkedinConnectionNote: fresh.linkedinConnectionNote, linkedinFollowupDm: fresh.linkedinFollowupDm } });
+    rewritten++;
+  }
+  return { checked: contacts.length, rewritten };
+}
+
+/** How many companies waiting for approval hold a draft that breaks the current copy rules. */
+export async function countBrokenDrafts() {
+  const messages = await db().jobOutreachMessage.findMany({ where: { company: { status: "draft_ready" } }, select: { companyId: true, subjectLine: true, emailBody: true }, take: 600 });
+  return new Set(messages.filter((m) => emailProblems(m.subjectLine, m.emailBody).length).map((m) => m.companyId)).size;
+}
+
+// ---------- Free enrichment: YC page and company website ----------
+
+/**
+ * Looks up a contact for the companies still waiting for one, using only public pages (see enrich.ts),
+ * and writes their drafts. A company nothing was found for goes to the back of the line, so the same
+ * few never block the rest.
+ */
+export async function autoEnrichWaiting(limit = 25, find: typeof findContact = findContact) {
+  const waiting = await db().jobTargetCompany.findMany({ where: { status: "discovered" }, orderBy: { updatedAt: "asc" }, take: limit, select: { id: true, companyName: true, websiteUrl: true, jobUrl: true, roleTitle: true, remoteEligibility: true, notes: true, targetTrack: true, jobDescription: true } });
+  // The lookups run five at a time; the saves run one by one, because each one recounts the day.
+  const found = await inBatches(waiting, 5, (company): Promise<FoundContact | null> => find(company).catch(() => null));
+  // What the YC page says about the company and its open role is new information, so the fit is scored again from it.
+  const described = waiting.map((company, i) => {
+    const hit = found[i];
+    const jobDescription = company.jobDescription ?? hit?.description ?? null;
+    return { roleTitle: company.roleTitle || hit?.role?.roleTitle || "", description: jobDescription, targetTrack: company.targetTrack, fresh: Boolean(hit && jobDescription && !company.jobDescription) };
+  });
+  const fits = await scoreFits(described.map((d) => (d.fresh ? d : { ...d, roleTitle: "", description: null })));
+  const enriched: { companyId: string; companyName: string; contactName: string; workEmail: string | null; emailSource: FoundContact["emailSource"]; hasLinkedin: boolean }[] = [];
+  const stillWaiting: { companyName: string; reason: string }[] = [];
+  for (const [i, company] of waiting.entries()) {
+    const hit = found[i];
+    const input = hit ? enrichmentSchema.safeParse({ companyId: company.id, contact: hit.contact }) : null;
+    if (!hit || !input?.success) {
+      await db().jobTargetCompany.updateMany({ where: { id: company.id, status: "discovered" }, data: { updatedAt: new Date() } });
+      stillWaiting.push({ companyName: company.companyName, reason: company.jobUrl?.includes("ycombinator.com") ? "No founder with a LinkedIn link on the YC page, and no address on the website." : "No address on the website, and no YC page to read founders from." });
+      continue;
+    }
+    try {
+      const notes = [company.notes.split(NOTES_HEADING)[0]!.trim(), hit.notes].filter(Boolean).join("\n\n").slice(0, 2000);
+      // The role is set before the drafts are written, so the pitch can name it.
+      await db().jobTargetCompany.update({ where: { id: company.id }, data: {
+        notes,
+        ...(hit.role && !company.roleTitle ? { roleTitle: hit.role.roleTitle } : {}),
+        ...(hit.role && company.remoteEligibility === "check_required" ? { remoteEligibility: hit.role.eligibility } : {}),
+        ...(described[i]!.fresh ? { jobDescription: described[i]!.description, ...(fits[i] ? fits[i] : {}) } : {}),
+      } });
+      await saveEnrichment(input.data);
+      enriched.push({ companyId: company.id, companyName: company.companyName, contactName: hit.contact.fullName, workEmail: hit.contact.workEmail, emailSource: hit.emailSource, hasLinkedin: Boolean(hit.contact.linkedinUrl) });
+    } catch (error) {
+      log.warn("outreach.auto_enrich_failed", { companyId: company.id, error: (error as Error).message });
+      stillWaiting.push({ companyName: company.companyName, reason: error instanceof ApiError ? error.message : "The contact was found, but saving it failed. Try again." });
+    }
+  }
+  const remaining = await db().jobTargetCompany.count({ where: { status: "discovered" } });
+  log.info("outreach.auto_enriched", { checked: waiting.length, enriched: enriched.length, remaining });
+  return { checked: waiting.length, enriched, stillWaiting, remaining };
 }
 
 // ---------- Approval ----------
@@ -272,7 +497,7 @@ export async function dueSends(limit: number, now = new Date()) {
   const due = await db().jobOutreachMessage.findMany({
     where: { status: "scheduled", scheduledSendAt: { lte: now }, OR: [{ claimedAt: null }, { claimedAt: { lt: staleClaim } }], company: { status: { in: SENDING_STATUSES } } },
     orderBy: { scheduledSendAt: "asc" }, take: 60,
-    include: { company: { select: { id: true, companyName: true, websiteUrl: true, timezone: true, loomVideoUrl: true } }, contact: { select: { fullName: true, workEmail: true, emailVerificationStatus: true } } },
+    include: { company: { select: { id: true, companyName: true, websiteUrl: true, timezone: true, loomVideoUrl: true, roleTitle: true, jobDescription: true } }, contact: { select: { fullName: true, workEmail: true, emailVerificationStatus: true } } },
   });
   // Claims still held by a run that is in the middle of sending count against the caps too.
   const inFlight = await db().jobOutreachMessage.findMany({ where: { status: "scheduled", claimedAt: { gte: staleClaim } }, select: { stepNumber: true } });
@@ -297,9 +522,16 @@ export async function dueSends(limit: number, now = new Date()) {
     allLeft--;
     if (m.stepNumber === 1) newLeft--;
     const loom = m.stepNumber === 1 && m.company.loomVideoUrl ? `\n\n60-sec walkthrough: ${m.company.loomVideoUrl}` : "";
-    messages.push({ messageId: m.id, companyId: m.company.id, companyName: m.company.companyName, stepNumber: m.stepNumber, to: m.contact.workEmail, toName: m.contact.fullName, subject: m.subjectLine, body: `${m.emailBody}${loom}`, timezone: m.company.timezone, scheduledSendAt: m.scheduledSendAt });
+    const portfolio = m.stepNumber === 1 ? firstEmailPortfolioLine(m.company) : "";
+    messages.push({ messageId: m.id, companyId: m.company.id, companyName: m.company.companyName, stepNumber: m.stepNumber, to: m.contact.workEmail, toName: m.contact.fullName, subject: m.subjectLine, body: `${m.emailBody}${portfolio}${loom}`, timezone: m.company.timezone, scheduledSendAt: m.scheduledSendAt });
   }
   return { messages, rescheduled, sentToday: allToday, newCompaniesToday: newToday, dailyTarget: DAILY_TARGET, dailySendCap: DAILY_SEND_CAP };
+}
+
+/** The line added under the first email: the portfolio page angled at this role. Empty until PORTFOLIO_PUBLIC_URL is set. */
+export function firstEmailPortfolioLine(company: { roleTitle: string; jobDescription: string | null }, base: string | undefined = process.env.PORTFOLIO_PUBLIC_URL) {
+  const url = portfolioUrl(detectFocus(company.roleTitle, company.jobDescription ?? ""), base);
+  return url ? `\n\nMy work: ${url}` : "";
 }
 
 // ---------- 4. Mark sent ----------
@@ -406,7 +638,7 @@ export async function updateMessage(id: string, input: z.infer<typeof messagePat
   }
   const editsText = input.subjectLine !== undefined || input.emailBody !== undefined || input.linkedinConnectionNote !== undefined || input.linkedinFollowupDm !== undefined;
   if (editsText && !PENDING_MESSAGE_STATUSES.includes(message.status)) throw new ApiError(409, `This email is already ${message.status} and can no longer be edited.`);
-  const subjectLine = input.subjectLine !== undefined ? casualSubject(input.subjectLine) : message.subjectLine;
+  const subjectLine = input.subjectLine !== undefined ? tidySubject(input.subjectLine) : message.subjectLine;
   const emailBody = input.emailBody ?? message.emailBody;
   const problem = [...(input.subjectLine !== undefined || input.emailBody !== undefined ? emailProblems(subjectLine, emailBody) : []), ...(input.linkedinConnectionNote ? noteProblems(input.linkedinConnectionNote) : [])][0];
   if (problem) throw new ApiError(400, problem);
@@ -480,16 +712,30 @@ export async function getDashboard(now = new Date()) {
 const companyInclude = { contacts: { orderBy: { createdAt: "asc" }, take: 1 }, messages: { orderBy: { stepNumber: "asc" } } } satisfies Prisma.JobTargetCompanyInclude;
 export type CompanyWithDetail = Prisma.JobTargetCompanyGetPayload<{ include: typeof companyInclude }>;
 
-export type CompanyFilter = { targetTrack?: TrackKey; region?: RegionKey; status?: CompanyStatusKey | CompanyStatusKey[]; search?: string; take?: number; skip?: number };
+/**
+ * Gives a keyword score to companies saved before scoring existed, or whose role was filled in later.
+ * It reads only what is already stored, so it is quick enough to run when the page loads.
+ */
+export async function ensureFitScores() {
+  const unscored = await db().jobTargetCompany.findMany({ where: { fitScore: null, OR: [{ roleTitle: { not: "" } }, { jobDescription: { not: null } }] }, take: 200, select: { id: true, roleTitle: true, jobDescription: true, targetTrack: true } });
+  for (const company of unscored) {
+    const fit = keywordFit({ roleTitle: company.roleTitle, description: company.jobDescription, targetTrack: company.targetTrack });
+    if (fit) await db().jobTargetCompany.updateMany({ where: { id: company.id, fitScore: null }, data: fit });
+  }
+  return unscored.length;
+}
+
+export type CompanyFilter = { targetTrack?: TrackKey; region?: RegionKey; status?: CompanyStatusKey | CompanyStatusKey[]; /** One of the size labels, or "unknown" for companies with no size. */ companySize?: string; search?: string; take?: number; skip?: number };
 
 export async function listCompanies(filter: CompanyFilter = {}) {
   const where: Prisma.JobTargetCompanyWhereInput = {
     targetTrack: filter.targetTrack, region: filter.region,
     status: Array.isArray(filter.status) ? { in: filter.status } : filter.status,
-    ...(filter.search ? { OR: [{ companyName: { contains: filter.search, mode: "insensitive" } }, { websiteUrl: { contains: filter.search.toLowerCase() } }, { roleTitle: { contains: filter.search, mode: "insensitive" } }] } : {}),
+    ...(filter.companySize ? { companySize: filter.companySize === "unknown" ? null : filter.companySize } : {}),
+    ...(filter.search ? { OR: [{ companyName: { contains: filter.search, mode: "insensitive" } }, { websiteUrl: { contains: filter.search.toLowerCase() } }, { roleTitle: { contains: filter.search, mode: "insensitive" } }, { contacts: { some: { OR: [{ fullName: { contains: filter.search, mode: "insensitive" } }, { workEmail: { contains: filter.search.toLowerCase() } }] } } }] } : {}),
   };
   const [items, total] = await Promise.all([
-    db().jobTargetCompany.findMany({ where, orderBy: [{ updatedAt: "desc" }], take: Math.min(filter.take ?? 50, 100), skip: filter.skip ?? 0, include: companyInclude }),
+    db().jobTargetCompany.findMany({ where, orderBy: [{ fitScore: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }], take: Math.min(filter.take ?? 50, 100), skip: filter.skip ?? 0, include: companyInclude }),
     db().jobTargetCompany.count({ where }),
   ]);
   return { items, total };
@@ -497,7 +743,7 @@ export async function listCompanies(filter: CompanyFilter = {}) {
 
 /** Contacts to reach by hand on LinkedIn, oldest first: today's to-do list, then people who still need a follow-up DM. */
 export async function linkedInQueue() {
-  const include = { company: { select: { id: true, companyName: true, websiteUrl: true, roleTitle: true, status: true, messages: { where: { stepNumber: 1 }, select: { id: true, linkedinConnectionNote: true, linkedinFollowupDm: true } } } } } satisfies Prisma.JobDecisionMakerInclude;
+  const include = { company: { select: { id: true, companyName: true, websiteUrl: true, roleTitle: true, status: true, fitScore: true, fitReason: true, messages: { where: { stepNumber: 1 }, select: { id: true, linkedinConnectionNote: true, linkedinFollowupDm: true } } } } } satisfies Prisma.JobDecisionMakerInclude;
   const active = { status: { notIn: ["discovered", "skipped", "completed_closed"] as CompanyStatusKey[] } };
   const [doneToday, todo, followUps] = await Promise.all([
     db().jobDecisionMaker.count({ where: { linkedinConnectedAt: todayRange() } }),

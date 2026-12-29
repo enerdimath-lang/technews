@@ -3,8 +3,8 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 02 Founder enrichment & pitch\nRuns at :45 past each hour from 7:45 to 11:45 AM IST.\n\n1. Open **Config**: set `appUrl` and paste a Hunter.io API key into `hunterApiKey`.\n2. Pick the **Command Center n8n secret** credential on the two app nodes.\n\nFor each company it finds the Founder / CTO / owner with a work email and LinkedIn link. The app then writes the under-75-word pitch, both follow-ups and the LinkedIn note, using its plain-English rules.\n\nNo Hunter key? Add contacts by hand in the app's **Ready to approve** tab.",
-        "height": 360,
+        "content": "## 02 Founder enrichment & pitch\nRuns at :45 past each hour from 7:45 to 11:45 AM IST.\n\n1. Open **Config** and set `appUrl`.\n2. Pick the **Command Center n8n secret** credential on the three app nodes.\n\n**Free step (no key needed):** the app reads each company's YC page for the founder or CTO and their LinkedIn link, and looks for a real email on the company website (homepage, careers, about, contact). It never guesses an address: with none on the site, the founder goes to the LinkedIn queue only.\n\n**Optional paid step:** paste a Hunter.io key into `hunterApiKey` and Hunter is asked only about the companies the free step could not solve. Leave it empty to spend no credits.\n\nThe app then writes the 40-to-65-word pitch (greeting by first name, signed off by name), both follow-ups and the LinkedIn note.",
+        "height": 460,
         "width": 460
       },
       "id": "f48d440e-8fde-409c-a7a9-06d09a328d44",
@@ -13,7 +13,7 @@
       "typeVersion": 1,
       "position": [
         200,
-        -120
+        -220
       ]
     },
     {
@@ -67,6 +67,32 @@
     },
     {
       "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.appUrl }}/api/jobs/n8n/auto-enrich?limit=25",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "3d0c5b7e-91a4-4f6c-8e2b-5a7f1c9d2e40",
+      "name": "Find founders free (app)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL",
+          "name": "Command Center n8n secret"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
         "method": "GET",
         "url": "={{ $('Config').first().json.appUrl }}/api/jobs/n8n/pending-enrichment?limit=20",
         "authentication": "genericCredentialType",
@@ -80,7 +106,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
+        880,
         400
       ],
       "credentials": {
@@ -92,14 +118,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const companies = $input.first().json.companies ?? [];\n// With no Hunter key there is nothing to look up: stop here and leave the companies for the app's manual form.\nif (!$('Config').first().json.hunterApiKey) return [];\nreturn companies.map((c) => ({ json: c }));"
+        "jsCode": "const companies = $input.first().json.companies ?? [];\n// These are the companies the free step found nobody for. With no Hunter key they stay in the app's manual form.\nif (!$('Config').first().json.hunterApiKey) return [];\nreturn companies.map((c) => ({ json: c }));"
       },
       "id": "09605be2-48e4-490b-ae03-ea9766f0cbd9",
       "name": "One per company",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
+        1100,
         400
       ]
     },
@@ -139,7 +165,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1100,
+        1320,
         400
       ],
       "onError": "continueRegularOutput"
@@ -153,7 +179,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1320,
+        1540,
         400
       ]
     },
@@ -181,7 +207,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1540,
+        1760,
         400
       ],
       "credentials": {
@@ -206,6 +232,17 @@
       ]
     },
     "Config": {
+      "main": [
+        [
+          {
+            "node": "Find founders free (app)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find founders free (app)": {
       "main": [
         [
           {

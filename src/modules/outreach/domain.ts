@@ -31,6 +31,26 @@ export function normalizeDomain(raw: string | null | undefined): string | null {
   return host;
 }
 
+/**
+ * A LinkedIn profile link that always opens: "linkedin.com/in/sam", "www.linkedin.com/in/sam" and
+ * "http://linkedin.com/in/sam" all become "https://www.linkedin.com/in/sam" style links with https.
+ * Null for anything that is not a LinkedIn address.
+ */
+export function normalizeLinkedinUrl(raw: string | null | undefined): string | null {
+  const text = (raw ?? "").trim();
+  if (!text) return null;
+  try {
+    const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text.replace(/^\/+/, "")}`);
+    const host = url.hostname.toLowerCase();
+    if (host !== "linkedin.com" && !host.endsWith(".linkedin.com")) return null;
+    url.protocol = "https:";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 /** The company domain of an email address, or null for personal mailboxes and malformed addresses. */
 export function emailDomain(address: string | null | undefined): string | null {
   const match = /<?([^\s<>@]+)@([^\s<>@]+)>?\s*$/.exec((address ?? "").trim().toLowerCase());
